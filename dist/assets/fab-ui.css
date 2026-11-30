@@ -300,10 +300,24 @@
    Mirrors the /what-we-make card: image, count badge, description and spec
    chips. Replaced the per-SKU price grid on the homepage (27 Sep 2026) - the
    owner wants categories first, individual products one click deeper.       */
+/* FOUR across on desktop, not three.
+   Why this is explicit counts rather than auto-fill: the old rule was
+   repeat(auto-fill,minmax(300px,1fr)), and .content-container caps at
+   1180px with 48px of padding, so the grid is 1084px wide on ANY desktop.
+   1084 / (300+20) = 3.4, so a 300px floor could only ever produce three
+   columns no matter how wide the monitor - which is exactly what the owner
+   was seeing. Measured at a 1600px viewport, not assumed.
+   Four columns need (1084 - 3*20) / 4 = 256px per card, so the floor has to
+   go anyway; fixed counts are predictable at every width and auto-fill is
+   not. minmax(0,1fr) rather than 1fr because a grid item's default
+   min-width:auto lets a long unbroken word push the track wider than its
+   share and overflow the row. */
 .fab-cat-grid{
   display:grid; gap:20px;
-  grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+  grid-template-columns:repeat(4,minmax(0,1fr));
 }
+@media(max-width:1180px){.fab-cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.fab-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .fab-cat{
   display:flex; flex-direction:column; overflow:hidden;
   background:#fff; border:1px solid #E7E5E0; border-radius:16px;
@@ -346,7 +360,65 @@
 .fab-cat-more span{font-weight:600; color:#141414}
 .fab-cat-more a{color:#3C6B4C; font-weight:600; text-decoration:none}
 .fab-cat-more a:hover{text-decoration:underline}
+/* At four across each card is ~256px instead of ~348px, so the body has to
+   give back some padding and a little type size or the description runs to
+   six or seven lines and the cards grow very tall. Scoped to the width where
+   four columns actually apply, so the 3- and 2-up layouts are untouched. */
+@media(min-width:1181px){
+  .fab-cat-body{padding:16px 16px 18px}
+  .fab-cat-body h3{font-size:1rem; margin-bottom:6px}
+  .fab-cat-body p{font-size:13px; line-height:1.55; margin-bottom:12px}
+  .fab-cat-foot span{font-size:10.5px; padding:3px 8px}
+}
 @media(max-width:640px){
   .fab-cat-grid{grid-template-columns:1fr; gap:16px}
   .fab-cat-body{padding:16px 16px 18px}
+}
+
+/* ── Capability marquee ───────────────────────────────────────────────────
+   The scrolling black strip of what we actually do. Every item links to a
+   page that EXISTS (checked against dist/ before writing them) - so besides
+   reading as a capability bar it spreads internal links to twelve service
+   pages that previously had very few, which is the same lever that moved
+   pages out of "Crawled - currently not indexed" on a sibling site.
+
+   Mechanics: the track holds the SAME set of items twice and slides exactly
+   -50%, so the second set is under the cursor at the moment the animation
+   restarts and the loop is seamless. Duplicating is why the set is marked
+   aria-hidden the second time - a screen reader should not read the list
+   twice.
+
+   width:max-content on the track, overflow:hidden on the strip. Without the
+   max-content the flex row would shrink to the container and the animation
+   would reveal blank space; without the overflow the duplicated set widens
+   the page and the whole document scrolls sideways on a phone.            */
+.fab-mq{background:#0A0A0A;overflow:hidden;position:relative;
+  border-top:1px solid rgba(255,255,255,.08);
+  border-bottom:1px solid rgba(255,255,255,.08)}
+.fab-mq__track{display:flex;width:max-content;
+  animation:fab-mq-roll 46s linear infinite}
+/* Pause on hover so a visitor can actually read and click an item. */
+.fab-mq:hover .fab-mq__track,
+.fab-mq:focus-within .fab-mq__track{animation-play-state:paused}
+.fab-mq__set{display:flex;align-items:center;flex:none}
+.fab-mq a{display:inline-flex;align-items:center;color:#fff;text-decoration:none;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:13px;font-weight:700;line-height:1;letter-spacing:.13em;
+  text-transform:uppercase;padding:17px 24px;white-space:nowrap;
+  transition:color .2s ease}
+.fab-mq a:hover,.fab-mq a:focus-visible{color:#9ED4AC}
+.fab-mq__sep{flex:none;display:inline-flex;align-items:center;opacity:.85}
+@keyframes fab-mq-roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* A continuously moving strip is exactly what this media query exists for.
+   Stopping it is not enough on its own: with the animation off the second
+   set would just sit there unreachable, so the strip becomes a normal
+   horizontally scrollable row instead. */
+@media(prefers-reduced-motion:reduce){
+  .fab-mq__track{animation:none;width:auto;overflow-x:auto;
+    scrollbar-width:none}
+  .fab-mq__track::-webkit-scrollbar{display:none}
+  .fab-mq__set[aria-hidden="true"]{display:none}
+}
+@media(max-width:640px){
+  .fab-mq a{font-size:11.5px;padding:14px 18px;letter-spacing:.1em}
 }
