@@ -86,3 +86,105 @@
 @media (prefers-reduced-motion:reduce){
   .fz-nav__menu,.fz-nav__toggle span,.fz-nav__menu a,.fz-nav__cta{transition:none}
 }
+
+/* ============================ CATEGORY MEGA-MENU ============================
+   Added Dec 2026. The bar carried 10 flat links and not one garment category,
+   while /custom-t-shirts had 7 inbound links and /premium-tshirts 5 - the
+   money pages were the most buried pages on the site. Being in this bar is
+   worth ~150 sitewide inbound links, and before this only /what-we-make (154)
+   and /sportswear-catalog (129) had it.
+
+   THE PANEL IS FULL-WIDTH, NOT ANCHORED TO ITS TRIGGER, and that is a
+   deliberate choice rather than a style: a two-column panel hung off the
+   last item on the right ("Services") runs past the viewport edge at any
+   width where the bar is still horizontal, and the usual fix - a right-align
+   class on the last few items - breaks the moment the item order changes.
+   Anchoring to .fz-nav instead cannot overflow at any width.
+
+   .fz-nav is position:sticky, which makes it the containing block for these
+   absolutely positioned panels. If that ever changes to static, the panels
+   escape to the page and this file is where to look. */
+
+/* position:STATIC, not relative. The panel below is absolutely
+   positioned and must resolve against .fz-nav (the sticky bar), not
+   against this 50px-wide trigger. Setting position:relative here is
+   the obvious thing to write and it rendered the Men's panel 50px
+   wide - measured, not guessed. */
+.fz-nav__drop{position:static;display:flex;align-items:center}
+
+/* The trigger is a <button>, not an <a>. It opens a menu, it does not go
+   anywhere, and the scoped reset above strips every default button style. */
+.fz-nav__droptog{display:flex;align-items:center;gap:5px;cursor:pointer;
+  color:rgba(255,255,255,.78);font:inherit;font-size:11px;font-weight:500;
+  letter-spacing:.6px;text-transform:uppercase;white-space:nowrap;
+  background:none;border:0;padding:6px 0;
+  border-bottom:1.5px solid transparent;transition:color .18s,border-color .18s}
+.fz-nav__droptog:hover,.fz-nav__droptog:focus-visible{color:#fff}
+.fz-nav__droptog svg{width:9px;height:9px;flex:0 0 9px;
+  transition:transform .2s;opacity:.7}
+.fz-nav__drop[data-open] .fz-nav__droptog{color:#fff;border-bottom-color:#4A7C59}
+.fz-nav__drop[data-open] .fz-nav__droptog svg{transform:rotate(180deg)}
+/* the section a visitor is inside stays marked while they browse it */
+.fz-nav__droptog[data-section="current"]{color:#fff;border-bottom-color:rgba(74,124,89,.55)}
+
+.fz-nav__panel{position:absolute;top:100%;left:0;right:0;
+  background:#0E0E0E;border-top:1px solid rgba(255,255,255,.09);
+  border-bottom:1px solid rgba(255,255,255,.12);
+  box-shadow:0 22px 44px rgba(0,0,0,.45);
+  opacity:0;visibility:hidden;transform:translateY(-6px);
+  transition:opacity .16s ease,transform .16s ease,visibility .16s;
+  z-index:1}
+.fz-nav__drop[data-open] .fz-nav__panel{opacity:1;visibility:visible;
+  transform:translateY(0)}
+
+.fz-nav__panelin{max-width:1200px;margin:0 auto;padding:26px 20px 30px;
+  display:flex;gap:46px;flex-wrap:wrap}
+.fz-nav__col{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fz-nav__colh{color:#fff;font-size:10px;font-weight:700;letter-spacing:1.3px;
+  text-transform:uppercase;padding:0 0 9px;margin-bottom:5px;
+  border-bottom:1px solid rgba(255,255,255,.12)}
+/* The panel links are deliberately NOT uppercase 11px like the bar: a
+   40-link panel set in tracked caps is unreadable as a list. */
+.fz-nav__panel a{color:rgba(255,255,255,.7);font-size:13px;font-weight:400;
+  letter-spacing:0;text-transform:none;padding:7px 0;border-bottom:0;
+  white-space:nowrap;transition:color .15s,padding-left .15s}
+.fz-nav__panel a:hover,.fz-nav__panel a:focus-visible{color:#fff;padding-left:4px}
+.fz-nav__panel a.fz-nav__all{color:#8FBF9F;font-weight:600;margin-top:4px}
+.fz-nav__panel a.fz-nav__all:hover{color:#B4D8C0}
+.fz-nav__panel a[aria-current="page"]{color:#fff;border-bottom:0}
+
+@media (max-width:900px){
+  /* Inside the drawer the panels become plain accordions. position:static
+     is required: the drawer itself scrolls, and an absolutely positioned
+     panel would sit on top of the links below it instead of pushing them
+     down. */
+  /* THE DRAWER IS A COLUMN FLEX CONTAINER WITH max-height:80vh, SO ITS
+     ITEMS SHRINK BY DEFAULT. With flat links that never showed; with an
+     open panel inside a drop it does. Measured at 375px: the Men's drop
+     needed 415px, flex-shrink squeezed its BOX to 343px while its content
+     kept its own height, and "Polos" and "All Menswear" drew on top of the
+     WOMEN'S and KIDS rows below. The panel's own overflow:hidden cannot
+     help - the box it clips to is the squeezed one.
+     flex-shrink:0 on every drawer child moved the next row from y=413 to
+     y=485, exactly the panel's bottom edge. */
+  .fz-nav__menu>*{flex-shrink:0}
+  .fz-nav__drop{display:block}
+  .fz-nav__droptog{width:100%;justify-content:space-between;font-size:13px;
+    padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .fz-nav__drop[data-open] .fz-nav__droptog{border-bottom-color:#4A7C59}
+  .fz-nav__panel{position:static;opacity:1;visibility:visible;transform:none;
+    box-shadow:none;border:0;background:none;
+    max-height:0;overflow:hidden;transition:max-height .24s ease}
+  .fz-nav__drop[data-open] .fz-nav__panel{max-height:1400px}
+  .fz-nav__panelin{display:block;padding:2px 0 6px;max-width:none}
+  .fz-nav__col{display:block}
+  .fz-nav__colh{font-size:9px;color:rgba(255,255,255,.45);padding:12px 0 6px;
+    margin:0;border-bottom:0}
+  .fz-nav__panel a{display:block;font-size:13px;padding:11px 0 11px 14px;
+    border-bottom:1px solid rgba(255,255,255,.05);white-space:normal}
+  .fz-nav__panel a:hover,.fz-nav__panel a:focus-visible{padding-left:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fz-nav__panel,.fz-nav__droptog,.fz-nav__droptog svg,.fz-nav__panel a{
+    transition:none}
+}

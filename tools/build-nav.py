@@ -44,7 +44,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
 APPLY = '--apply' in sys.argv
-VER = '20261114'   # bump whenever site-nav/site-motion assets change:
+VER = '20261201'   # bump whenever site-nav/site-motion assets change:
                        # they are served immutable for a year under a fixed
                        # filename, so an unchanged ?v= reaches nobody who has
                        # visited before - the edge keeps answering HIT.
@@ -87,6 +87,166 @@ EN = [
     ('About', '/about'),
 ]
 EN_CTA = 'Get a Quote'
+
+# ------------------------------------------------------------- mega-menu
+# Added Dec 2026. The flat EN bar above is KEPT, not deleted: it is still the
+# shape used by the six translated pages, and it is the record of what the
+# bar was. For English pages the five entries below replace most of it.
+#
+# WHY. Measured across the 155 pages before this change, counting how many
+# pages link to each page:
+#
+#     /what-we-make                154   <- in the bar
+#     /sportswear-catalog          129   <- in the bar
+#     /custom-hoodie-manufacturer   15
+#     /custom-t-shirts               7
+#     /custom-tracksuits             6
+#     /custom-jackets                6
+#     /custom-joggers                6
+#     /premium-tshirts               5
+#
+# Being in this bar is worth about 150 inbound links, and the two pages that
+# had it were the two generic ones. Every page named below already existed
+# and carries 777-1451 words; nothing here links to a stub.
+#
+# EVERY DESTINATION IS CHECKED TO EXIST before anything is written (see
+# check_mega_targets). A menu pointing at a 404 is worse than no menu: it is
+# shipped on 154 pages at once and it tells a crawler the site is broken.
+#
+# THE SAME GARMENT PAGE APPEARS UNDER MEN'S, WOMEN'S AND KIDS. That is
+# intentional and was the owner's choice: /custom-hoodie-manufacturer is one
+# page covering all three, not three pages. Duplicate links from one page are
+# collapsed by search engines and cost nothing; what they buy is a visitor
+# finding hoodies from whichever column they opened.
+#
+# THE SIX TRANSLATED PAGES DO NOT GET THIS MENU. Their labels in LANGS were
+# read verbatim off their own landing pages and none of them is my
+# translation. "Women's", "Tracksuits" and "Puff Print" in six languages
+# would be, and a guessed category name on a commercial nav is worse than an
+# English bar that is known to be correct. They keep the flat nav above.
+#
+# (label, section href, columns) - columns is None for a plain bar link.
+# A column is (heading or None, [(label, href), ...]).
+MEGA = [
+    ("Men's", '/mens-collection', [
+        (None, [
+            ('T-Shirts', '/custom-t-shirts'),
+            ('Hoodies', '/custom-hoodie-manufacturer'),
+            ('Tracksuits', '/custom-tracksuits'),
+            ('Joggers', '/custom-joggers'),
+            ('Jackets', '/custom-jackets'),
+            ('Fleece', '/custom-fleece'),
+            ('Outerwear', '/custom-outerwear'),
+            ('Polos', '/custom-golf-polos'),
+        ]),
+    ], ('All Menswear', '/mens-collection')),
+
+    ("Women's", '/womens-collection', [
+        (None, [
+            ('T-Shirts', '/custom-t-shirts'),
+            ('Hoodies', '/custom-hoodie-manufacturer'),
+            ('Tracksuits', '/custom-tracksuits'),
+            ('Joggers', '/custom-joggers'),
+            ('Jackets', '/custom-jackets'),
+            ('Activewear', '/activewear-manufacturer'),
+            ('Plus Size', '/plus-size'),
+            ('Intimate &amp; Lounge', '/intimate-apparel'),
+        ]),
+    ], ("All Womenswear", '/womens-collection')),
+
+    ('Kids', '/kids-clothing', [
+        (None, [
+            ('T-Shirts', '/custom-t-shirts'),
+            ('Hoodies', '/custom-hoodie-manufacturer'),
+            ('Tracksuits', '/custom-tracksuits'),
+            ('Jackets', '/custom-jackets'),
+            ('Fleece', '/custom-fleece'),
+            ('Teamwear', '/custom-teamwear'),
+            ('School &amp; Club Kits', '/university-club-kits'),
+        ]),
+    ], ('All Kidswear', '/kids-clothing')),
+
+    ('Sportswear', '/sportswear-catalog', [
+        ('Team Sports', [
+            ('Soccer', '/soccer-kits'),
+            ('Football', '/football-kits'),
+            ('Basketball', '/basketball-kits'),
+            ('Baseball', '/baseball-kits'),
+            ('Cricket', '/cricket-uniform-manufacturer'),
+            ('Rugby', '/rugby-kit-manufacturer'),
+            ('Volleyball', '/custom-volleyball-uniforms'),
+        ]),
+        ('More Sports', [
+            ('Esports', '/custom-esports-jerseys'),
+            ('Cheer', '/custom-cheer-uniforms'),
+            ('Fightwear', '/fightwear-manufacturer'),
+            ('Track', '/custom-track-uniforms'),
+            ('Lacrosse', '/custom-lacrosse-uniforms'),
+            ('Custom Jerseys', '/custom-jerseys'),
+            ('Team Uniforms', '/team-uniform-manufacturer'),
+        ]),
+    ], ('Full Sportswear Catalogue', '/sportswear-catalog')),
+
+    ('Services', '/what-we-make', [
+        ('Manufacturing', [
+            ('Private Label', '/private-label-clothing-manufacturer'),
+            ('Cut &amp; Sew', '/cut-and-sew-manufacturer'),
+            ('Sublimation', '/sublimation-printing'),
+            ('Embroidery', '/embroidery-digitizing'),
+            ('Puff Print', '/puff-print-streetwear'),
+            ('Custom Patches', '/custom-patches'),
+            ('Custom Fabric', '/custom-fabric-development'),
+        ]),
+        ('Uniforms &amp; Work', [
+            ('Workwear', '/custom-workwear'),
+            ('Medical Scrubs', '/medical-scrubs'),
+            ('Streetwear', '/streetwear-manufacturer'),
+            ('Premium Hoodies', '/premium-hoodies'),
+            ('Premium T-Shirts', '/premium-tshirts'),
+            ('Bulk &amp; Wholesale', '/bulk-clothing-manufacturer'),
+        ]),
+        ('Tools &amp; Company', [
+            ('Kit Designer', '/team-designer'),
+            ('Tech Pack Template', '/tech-pack-template'),
+            ('MOQ Calculator', '/moq-calculator'),
+            ('Order a Sample', '/sample-order'),
+            ('Blog', '/blog'),
+            ('About', '/about'),
+        ]),
+    ], ('All Collections', '/what-we-make')),
+]
+
+# Plain links that stay in the bar beside the five menus. /design is here
+# and NOT buried in a panel for the reason recorded above: it produced 0 of
+# 224 leads while it was linked from 0 navs, and that was a discoverability
+# fault, not a tool fault.
+EN_FLAT = [
+    ('Design', '/design'),
+    ('Pricing', '/pricing'),
+]
+
+CHEVRON = ('<svg viewBox="0 0 10 6" fill="none" aria-hidden="true">'
+           '<path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.6"'
+           ' stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def check_mega_targets():
+    """Every menu destination must exist. Fatal, before anything is written."""
+    bad = []
+    for label, href, cols, allrow in MEGA:
+        targets = [href, allrow[1]] + [h for _c, items in cols for _l, h in items]
+        for t in targets:
+            if not (DIST / t.strip('/') / 'index.html').exists():
+                bad.append('%s -> %s' % (label, t))
+    for _l, h in EN_FLAT:
+        if not (DIST / h.strip('/') / 'index.html').exists():
+            bad.append('bar -> %s' % h)
+    if bad:
+        sys.exit('FATAL: menu points at pages that do not exist:\n  '
+                 + '\n  '.join(bad))
+    n = sum(1 + 1 + sum(len(i) for _c, i in c) for _l, _h, c, _a in MEGA)
+    print('mega-menu: %d destinations, all present' % (n + len(EN_FLAT)))
+
 
 # Read verbatim off each language's own landing page on 10 Nov 2026.
 # Nothing in this table is my translation.
@@ -135,12 +295,54 @@ def nav_html(page_path, lang):
         rel = ' rel="nofollow"' if href.startswith('/?from=') else ''
         return '<a href="%s"%s%s>%s</a>' % (esc(href), rel, extra, esc(label))
 
+    def here(href):
+        return href != '/' and href.rstrip('/') == page_path.rstrip('/')
+
     out = []
-    for label, href in links:
-        cur = ''
-        if href != '/' and href.rstrip('/') == page_path.rstrip('/'):
-            cur = ' aria-current="page"'
-        out.append(anchor(label, href, cur))
+    if lang in LANGS:
+        for label, href in links:
+            out.append(anchor(label, href, ' aria-current="page"' if here(href) else ''))
+    else:
+        # Labels in MEGA/EN_FLAT are author-written constants and already
+        # carry their own entities (Cut &amp; Sew). They are emitted
+        # VERBATIM - running esc() over them would ship "&amp;amp;".
+        # Hrefs still go through esc().
+        for i, (label, sec_href, cols, allrow) in enumerate(MEGA):
+            pid = 'fz-panel-%d' % i
+            inner = []
+            for heading, items in cols:
+                col = ['<div class="fz-nav__col">']
+                if heading:
+                    col.append('<span class="fz-nav__colh">%s</span>' % heading)
+                for l, h in items:
+                    cur = ' aria-current="page"' if here(h) else ''
+                    col.append('<a href="%s"%s>%s</a>' % (esc(h), cur, l))
+                col.append('</div>')
+                inner.append(''.join(col))
+            al, ah = allrow
+            inner.append('<div class="fz-nav__col">'
+                         '<a class="fz-nav__all" href="%s"%s>%s &rarr;</a>'
+                         '</div>'
+                         % (esc(ah), ' aria-current="page"' if here(ah) else '', al))
+
+            # Mark the section the visitor is inside. Checked against every
+            # destination in the panel, not just the section href, so a
+            # visitor on /custom-joggers sees Men's and Women's marked.
+            in_section = here(sec_href) or here(ah) or any(
+                here(h) for _c, items in cols for _l, h in items)
+            mark = ' data-section="current"' if in_section else ''
+
+            out.append(
+                '<div class="fz-nav__drop">'
+                '<button class="fz-nav__droptog" type="button"'
+                ' aria-expanded="false" aria-controls="%s"%s>%s%s</button>'
+                '<div class="fz-nav__panel" id="%s">'
+                '<div class="fz-nav__panelin">%s</div></div></div>'
+                % (pid, mark, label, CHEVRON, pid, ''.join(inner)))
+
+        for label, href in EN_FLAT:
+            out.append(anchor(label, href, ' aria-current="page"' if here(href) else ''))
+
     out.append('<a class="fz-nav__cta" href="%s" rel="nofollow">%s</a>'
                % (esc(quote), esc(cta)))
 
@@ -175,6 +377,8 @@ JS_TAG = ''.join('<script src="/assets/%s?v=%s" defer></script>' % (n, VER)
                  for k, n in ASSETS if k == 'js')
 
 HEADER_RE = re.compile(r'<header[\s>].*?</header>', re.S)
+
+check_mega_targets()
 
 stats = {'replaced': 0, 'inserted': 0, 'skipped': 0, 'already': 0}
 problems = []
