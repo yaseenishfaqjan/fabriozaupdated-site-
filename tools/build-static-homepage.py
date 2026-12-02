@@ -68,6 +68,20 @@ OUT = SRC if APPLY else DIST / 'index-static-preview.html'
 VER = '20261202'
 
 
+GUIDE_CARD_CLAIMS = [
+    ('A 12-page PDF with real factory-direct prices for 60+ products, MOQ breakdowns, volume discount tiers, and shipping cost estimates to major markets.',
+     'A 12-page PDF with our real factory-direct prices at eight quantity tiers, the minimums behind them, sampling costs, lead times and the landed-cost maths.'),
+    ('Complete price list for 60+ products',
+     'Every core product priced, 8 quantity tiers each'),
+    ('MOQ and volume discount calculator',
+     'Minimums and the fixed volume discount ladder'),
+    ('Shipping cost estimates (USA, UK, EU, AU)',
+     'Freight, duty and landed cost, with worked examples'),
+    ('Decoration pricing (print, embroidery, sublimation)',
+     'What decoration is included: print, embroidery, sublimation'),
+]
+
+
 def js_string(s):
     """A JS string literal. Written with chr() rather than escapes:
     this file is edited through shell heredocs, which eat one layer of
@@ -259,6 +273,38 @@ def clean_capture(html):
     hook(r'(<div) class="fixed bottom-0 left-0 right-0 z-50 bg-ink-black',
          'data-fab="stickybar"', 'sticky bottom bar')
     hook(r'(<section)[^>]*id="calculator"', 'data-fab="calc"', 'calculator')
+
+    # ---- the pricing-guide card's own date ----
+    # The card advertises the PDF that tools/build-pricing-guide.py produces.
+    # It said "Updated July 2026" while no PDF existed at all; now that one
+    # does, a card and a cover disagreeing about the edition is the first
+    # thing a reader checks. The page count is NOT touched - the builder of
+    # the PDF refuses to write anything other than 12 pages, so the card's
+    # "12 pages" is enforced at the other end.
+    # ---- what the pricing-guide card promises ----
+    # The card claimed "60+ products" and per-market shipping estimates. The
+    # site's own price list has 20 rows and there is no 60-product list
+    # anywhere, so the guide could not have met that without inventing
+    # prices. The copy is brought down to what tools/build-pricing-guide.py
+    # actually produces instead. Each claim must be found exactly once:
+    # a promise that silently fails to update is the whole problem here.
+    for was, now in GUIDE_CARD_CLAIMS:
+        if html.count(was) != 1:
+            die('pricing-guide card: %r appears %d times (want 1)'
+                % (was[:48], html.count(was)))
+        html = html.replace(was, now, 1)
+    notes.append('rewrote %d pricing-guide card claims to match the PDF'
+                 % len(GUIDE_CARD_CLAIMS))
+
+    stamp = 'PDF | 12 pages | Updated December 2026'
+    for old_stamp in ('PDF | 12 pages | Updated July 2026',):
+        if old_stamp in html:
+            html = html.replace(old_stamp, stamp, 1)
+            notes.append('restamped the pricing-guide card')
+    if stamp not in html:
+        die('the pricing-guide card no longer carries a date stamp this '
+            'script recognises - check what the card says before shipping '
+            'a guide it does not match')
 
     # ---- the two forms: which form_type the CRM files their leads under ----
     # This is not cosmetic. admin/leads.php groups by form_type, reports.php

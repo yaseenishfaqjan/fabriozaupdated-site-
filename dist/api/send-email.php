@@ -19,6 +19,15 @@ require __DIR__. '/mailer.php';   // shared mailer: smtpSend, logEmail, buildNot
 require __DIR__. '/db.php';
 require __DIR__. '/uploads.php';  // lead attachments (base64 -> /var/data/uploads)
 
+/* The homepage lead magnet. Its form_type is set by the data-fab-form
+   attribute the static homepage carries, and it is the string the CRM has
+   always filed these under - do not "tidy" it without migrating the rows.
+   The PDF is built by tools/build-pricing-guide.py from the prices on
+   /pricing, so the guide cannot drift from the site. */
+const FAB_GUIDE_FORM = 'Free Pricing Guide Download';
+const FAB_GUIDE_URL  = 'https://fabrioza.com/downloads/'
+                     . 'fabrioza-2026-pricing-guide.pdf';
+
 header('Content-Type: application/json');
 $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
 $allowedOrigins = ['https://fabrioza.com', 'https://www.fabrioza.com', 'http://localhost:8080', 'http://localhost:8085'];
@@ -249,7 +258,12 @@ if (fab_resend_enabled() || $SMTP_PASS !== '') {
         logEmail($db, $leadId, $to, $notifSubject, $sent, $err);
         $notifSent = $notifSent || $sent;
     }
-    $autoSubject = 'Thank you for contacting FABRIOZA - We will respond within 24 hours';
+    // The guide form promises a PDF and tells the visitor to check their
+    // email. A subject saying "we will respond within 24 hours" does not
+    // look like the thing they asked for, so it would not get opened.
+    $autoSubject = ($formType === FAB_GUIDE_FORM)
+        ? 'Your 2026 FABRIOZA Pricing Guide (PDF inside)'
+        : 'Thank you for contacting FABRIOZA - We will respond within 24 hours';
     [$autoSent, $autoErr] = fab_send($clientEmail, $clientName ?: 'there', $autoSubject,
         getAutoReplyTemplate($clientName, $formType), $TO_EMAIL, 'FABRIOZA');
     logEmail($db, $leadId, $clientEmail, $autoSubject, $autoSent, $autoErr);
@@ -326,6 +340,18 @@ body{margin:0;padding:0;background:#f4f4f2;font-family:-apple-system,BlinkMacSys
 </div>
 <div class='content'>
 <p>Hi ". h($firstName). ",</p>
+". ($formType === FAB_GUIDE_FORM ? "
+<p>Here is the guide &mdash; 12 pages, and the price list in it is the same one we quote from. No form behind it, no 'contact us for pricing'.</p>
+<div class='links'>
+<a href='". FAB_GUIDE_URL. "'>Download the 2026 Pricing Guide (PDF)</a>
+</div>
+<div class='facts'>
+<div><b>Inside:</b> 19 products priced at 8 quantity tiers, FOB factory</div>
+<div><b>Plus:</b> minimums, sampling costs, lead times and the landed-cost maths</div>
+<div><b>Page 10:</b> freight and duty, which is the part most brands leave out</div>
+</div>
+<p>If you already know what you want made, reply to this email with the garment, the quantity and any artwork you have &mdash; a logo, a sketch, or a photo of something similar. We come back within one working day with a real quote, not an auto-generated one.</p>
+" : "
 <p>Thanks for getting in touch. Your enquiry has reached us and a real person will reply within <strong>one working day</strong> &mdash; not an auto-quote, an actual answer to what you asked.</p>
 <div class='facts'>
 <div><b>Minimum order:</b> from 20 pieces</div>
@@ -338,6 +364,7 @@ body{margin:0;padding:0;background:#f4f4f2;font-family:-apple-system,BlinkMacSys
 <a class='alt' href='https://fabrioza.com/brand-launch'>Starting a brand from scratch?</a>
 </div>
 <p>If you already have artwork, reply to this email and attach it &mdash; a logo, a sketch or a photo of something similar all work.</p>
+"). "
 <div class='sig'>
 <b>The FABRIOZA team</b><br>
 info@fabrioza.com &middot; +92 312 4815601<br>
