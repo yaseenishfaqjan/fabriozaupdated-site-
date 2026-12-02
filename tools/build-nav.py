@@ -386,9 +386,16 @@ problems = []
 pages = sorted(DIST.glob('**/index.html'))
 for p in pages:
     rel = p.relative_to(DIST).parent
-    if str(rel) == '.':
-        continue  # the React homepage renders its own nav from the bundle
-    page_path = '/' + rel.as_posix()
+    # The homepage is in, since 2 Dec 2026. It used to be skipped because it
+    # rendered its own nav out of the React bundle; it is static now and
+    # carries the same .fz-nav bar, so excluding it meant the page most
+    # likely to need a menu change was the only one this generator could not
+    # reach.
+    #
+    # page_path is special-cased deliberately: rel is '.' here, so
+    # '/' + rel.as_posix() gives '/.', and the CTA would read
+    # "/?from=/.#contact" on this page and nowhere else. Nothing errors.
+    page_path = '/' if str(rel) == '.' else '/' + rel.as_posix()
     # newline='' so Python performs no line-ending translation on read or
     # write; this repo has mixed CRLF/LF per file and git converts nothing.
     with open(p, 'r', encoding='utf-8', newline='') as fh:
@@ -454,7 +461,7 @@ for p in pages:
         with open(p, 'w', encoding='utf-8', newline='') as fh:
             fh.write(s2)
 
-print('pages considered : %d (the React homepage is excluded)' % (len(pages) - 1))
+print('pages considered : %d (the homepage included)' % len(pages))
 print('header replaced  : %d' % stats['replaced'])
 print('header inserted  : %d  (pages that had none)' % stats['inserted'])
 print('already fz-nav   : %d  (re-run, refreshed)' % stats['already'])
