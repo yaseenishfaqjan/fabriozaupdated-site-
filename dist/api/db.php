@@ -23,6 +23,21 @@ function crm_db(): PDO {
     $pdo = new PDO('sqlite:' . $dir . '/fabrioza_crm.db');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    /* FIRST, before any other statement. SQLite's default busy timeout is
+       ZERO: two requests writing at the same moment give the loser
+       "SQLITE_BUSY: database is locked" with no wait at all. Measured
+       2 Dec 2026 - 25 concurrent writes, 11 lost.
+
+       It has to come before journal_mode, and that ordering is the whole
+       fix. `PRAGMA journal_mode=WAL` TAKES A WRITE LOCK itself, so with the
+       timeout set after it, every concurrent connection raced on the
+       journal_mode line and threw inside crm_db() before the timeout it was
+       about to set could apply. With the two lines swapped: 25 of 25 stored.
+
+       This protects every writer, not just the error collector - the
+       expensive version of this race is a LEAD arriving while the inbox
+       importer or a webhook is writing. */
+    $pdo->exec('PRAGMA busy_timeout = 5000');
     $pdo->exec('PRAGMA journal_mode=WAL');
     $pdo->exec('PRAGMA foreign_keys=ON');
 
@@ -91,7 +106,18 @@ function crm_db(): PDO {
     }
     if ($version < 2) {
         // Phase C: pause flag stops automated follow-up sequences per lead
-        $pdo->exec('ALTER TABLE leads ADD COLUMN sequences_paused INTEGER DEFAULT 0');
+        //
+        // Guarded like the ALTERs in v5-v7, and for a reason this one was
+        // missing: the migration block is LAZY and runs on whichever request
+        // opens the database first. If several arrive at once on a database
+        // that has not migrated yet, they all read the same user_version and
+        // all run this - one wins and the rest died on "duplicate column name:
+        // sequences_paused", taking the whole request with them. Measured
+        // 2 Dec 2026 with 20 parallel requests against a fresh volume.
+        // Every other step here is already idempotent (CREATE TABLE IF NOT
+        // EXISTS, guarded ALTER), so this was the only crash in the chain.
+        try { $pdo->exec('ALTER TABLE leads ADD COLUMN sequences_paused INTEGER DEFAULT 0'); }
+        catch (Throwable $e) { /* already present */ }
         $pdo->exec('PRAGMA user_version = 2');
         $version = 2;
     }
@@ -224,6 +250,40 @@ function crm_db(): PDO {
         $pdo->exec('PRAGMA user_version = 9');
         $version = 9;
     }
+    if ($version < 10) {
+        // Client-side JavaScript errors, reported by assets/error-tracker.js.
+        //
+        // ONE ROW PER DISTINCT FAULT, not per occurrence. A broken script on
+        // a busy page would otherwise write a row per pageview and make this
+        // the largest table in the database inside a week - the same reason
+        // popup_stats aggregates. `fingerprint` is a hash of the message plus
+        // the script and line, so `seen` counts how often it happened and
+        // last_seen says whether it is still happening.
+        //
+        // No raw IP and no user id: ip_hash only, same as leads.
+        $pdo->exec("
+        CREATE TABLE IF NOT EXISTS client_errors (
+          fingerprint TEXT PRIMARY KEY,
+          first_seen  DATETIME DEFAULT CURRENT_TIMESTAMP,
+          last_seen   DATETIME DEFAULT CURRENT_TIMESTAMP,
+          seen        INTEGER NOT NULL DEFAULT 1,
+          kind        TEXT,
+          message     TEXT NOT NULL,
+          source      TEXT,
+          line        INTEGER,
+          col         INTEGER,
+          stack       TEXT,
+          page        TEXT,
+          user_agent  TEXT,
+          ip_hash     TEXT,
+          resolved    INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE INDEX IF NOT EXISTS idx_cerr_last ON client_errors(last_seen);
+        CREATE INDEX IF NOT EXISTS idx_cerr_open ON client_errors(resolved, last_seen);
+        ");
+        $pdo->exec('PRAGMA user_version = 10');
+        $version = 10;
+    }
     return $pdo;
 }
 
@@ -257,6 +317,18 @@ function crm_rate_limit_ok(PDO $db, string $ipHash, int $max = 5, int $windowSec
     $row = $db->prepare('SELECT count, window_start FROM rate_limits WHERE ip_hash = ?');
     $row->execute([$ipHash]);
     $r = $row->fetch();
+    /* THIS LINE IS LOAD-BEARING, and busy_timeout cannot replace it.
+       fetch() takes one row and leaves the cursor open, which keeps a READ
+       transaction - and a read snapshot - alive on this connection. The
+       UPDATE below then has to upgrade that stale snapshot to a write, and
+       SQLite refuses an upgrade IMMEDIATELY (SQLITE_BUSY_SNAPSHOT) rather
+       than waiting, because waiting cannot help: the snapshot is already
+       out of date. No busy timeout applies to it.
+       Measured 2 Dec 2026, 25 concurrent requests: 13 threw "database is
+       locked" HERE, on the rate limiter, not on the insert they were for.
+       Every public form goes through this function, so the same race can
+       drop a LEAD. */
+    $row->closeCursor();
     $now = time();
     if (!$r) {
         $db->prepare('INSERT INTO rate_limits (ip_hash, count, window_start) VALUES (?, 1, CURRENT_TIMESTAMP)')

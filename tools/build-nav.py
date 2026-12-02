@@ -44,7 +44,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = ROOT / 'dist'
 APPLY = '--apply' in sys.argv
-VER = '20261201'   # bump whenever site-nav/site-motion assets change:
+VER = '20261203'   # bump whenever site-nav/site-motion assets change:
                        # they are served immutable for a year under a fixed
                        # filename, so an unchanged ?v= reaches nobody who has
                        # visited before - the edge keeps answering HIT.
@@ -367,10 +367,33 @@ def nav_html(page_path, lang):
 ASSETS = [
     ('css', 'site-nav.css'),
     ('css', 'site-motion.css'),
+    # First of the scripts deliberately: it drains the queue the head
+    # snippet filled, so faults are reported before the other two have had
+    # a chance to add their own.
+    ('js', 'error-tracker.js'),
     ('js', 'site-nav.js'),
     ('js', 'site-motion.js'),
     ('js', 'quote-drawer.js'),
 ]
+
+# The error QUEUE, injected into <head> so it is listening before any other
+# script on the page - including the inline ones, which run during parsing
+# and therefore before every deferred file. It does the minimum: catch, and
+# hand over to error-tracker.js once that has loaded. All the real logic
+# (filtering, dedupe, sending) is in the cached file, not repeated into 156
+# pages.
+#
+# A single line with no newline, like everything else this script injects,
+# because line endings are mixed per file here and git converts nothing.
+ERR_SNIPPET = (
+    '<script>window.__fabErrQ=[];(function(){function q(t,e){try{'
+    'if(window.__fabErrDrain){window.__fabErrDrain(t,e);return}'
+    'if(window.__fabErrQ.length<20){window.__fabErrQ.push({type:t,e:e})}'
+    '}catch(x){}}'
+    "addEventListener('error',function(e){q('error',e)},true);"
+    "addEventListener('unhandledrejection',function(e){q('unhandledrejection',e)})"
+    '})();</script>'
+)
 CSS_LINK = ''.join('<link rel="stylesheet" href="/assets/%s?v=%s">' % (n, VER)
                    for k, n in ASSETS if k == 'css')
 JS_TAG = ''.join('<script src="/assets/%s?v=%s" defer></script>' % (n, VER)
@@ -442,14 +465,16 @@ for p in pages:
     # would have been skipped and never received it. Strip-and-rewrite means
     # a re-run always produces the current set, whatever a page has now.
     s2 = re.sub(r'<link rel="stylesheet" href="/assets/site-(?:nav|motion)\.css\?v=[^"]*">', '', s2)
-    s2 = re.sub(r'<script src="/assets/(?:site-nav|site-motion|quote-drawer)\.js\?v=[^"]*" defer></script>', '', s2)
+    s2 = re.sub(r'<script src="/assets/(?:error-tracker|site-nav|site-motion|quote-drawer)\.js\?v=[^"]*" defer></script>', '', s2)
+    # the head snippet too, matched on its own marker
+    s2 = re.sub(r'<script>window\.__fabErrQ=\[\];.*?</script>', '', s2, flags=re.S)
 
     hm = re.search(r'</head>', s2, re.I)
     if not hm:
         problems.append('%s: no </head> - SKIPPED' % page_path)
         stats['skipped'] += 1
         continue
-    s2 = s2[:hm.start()] + CSS_LINK + s2[hm.start():]
+    s2 = s2[:hm.start()] + ERR_SNIPPET + CSS_LINK + s2[hm.start():]
 
     bm = re.search(r'</body>', s2, re.I)
     if bm:
