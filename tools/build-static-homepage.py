@@ -296,6 +296,15 @@ def clean_capture(html):
     notes.append('rewrote %d pricing-guide card claims to match the PDF'
                  % len(GUIDE_CARD_CLAIMS))
 
+    # ---- the sticky bar's scarcity line ----
+    # It read "Limited Q3 Slots" into December, having been wrong since
+    # October. A hard-coded quarter rots and nobody is reminded, so it is
+    # replaced with a line that cannot go out of date rather than bumped to
+    # the next quarter, which would be wrong again in weeks.
+    if 'Limited Q3 Slots' in html:
+        html = html.replace('Limited Q3 Slots', 'Limited Production Slots')
+        notes.append('replaced the stale quarter label on the sticky bar')
+
     stamp = 'PDF | 12 pages | Updated December 2026'
     for old_stamp in ('PDF | 12 pages | Updated July 2026',):
         if old_stamp in html:
@@ -540,6 +549,10 @@ def main():
     h1 = re.findall(r'(?s)<h1[^>]*>(.*?)</h1>', out)
     if len(h1) != 1:
         p.append('%d <h1> tags (want 1)' % len(h1))
+    q = re.findall(r'Q[1-4]\s+[Ss]lots', out)
+    if q:
+        p.append('a dated quarter label is back on the page (%s) - it will '
+                 'be wrong within weeks and nobody will notice' % ', '.join(q))
     if 'ld+json-disabled' in out:
         p.append('the disabled JSON-LD survived')
     if '555-0192' in out:
