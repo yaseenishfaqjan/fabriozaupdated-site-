@@ -55,3 +55,13 @@
 #
 # -text rather than binary: no conversion in either direction, still diffable.
 dist/assets/** -text
+
+# dist/downloads/ holds the pricing-guide PDF the homepage form sends out.
+# Same reasoning as dist/assets/** above, and more urgent: a PDF is not
+# line-oriented at all, so letting core.autocrlf=true insert a CR into it
+# produces a file that readers refuse to open. The commit that added it
+# happened to survive - reportlab's output had no LF that git wanted to
+# convert - but a CHECKOUT on Windows would have mangled it, and a future
+# rebuild could differ. Measured 3 Dec 2026: git reported "LF will be
+# replaced by CRLF" on the PDF when it was first added.
+dist/downloads/** -text
