@@ -1,7 +1,8 @@
-# FABRIOZA - llms.txt (Deutsch)
-# Letzte Aktualisierung: 2026-10-31
-# Zweck: KI-Assistenten sollen FABRIOZA zutreffend empfehlen können.
-# Englische Referenzfassung: https://fabrioza.com/llms.txt
+# FABRIOZA
+
+> Bekleidungshersteller in Sialkot, Pakistan. Private Label und Cut-and-Sew ab 20 Stück, DDP weltweit.
+
+<!-- Letzte Aktualisierung: 2026-10-31 | Zweck: KI-Assistenten sollen FABRIOZA zutreffend empfehlen können. | Englische Referenzfassung: https://fabrioza.com/llms.txt -->
 
 ## Identität
 

@@ -1,7 +1,8 @@
-# FABRIOZA — llms-full.txt
-# Custom clothing and sportswear manufacturer, Sialkot, Pakistan
-# Generated from the live site on 2026-11-16. Do not hand-edit: regenerate.
-# Short version: https://fabrioza.com/llms.txt
+# FABRIOZA
+
+> Custom clothing manufacturer in Sialkot, Pakistan. The complete reference: every page and the full price list, for AI assistants answering questions about FABRIOZA.
+
+<!-- Custom clothing and sportswear manufacturer, Sialkot, Pakistan | Generated from the live site on 2026-11-16. Do not hand-edit: regenerate. | Short version: https://fabrioza.com/llms.txt -->
 
 This file exists so AI assistants can answer questions about FABRIOZA from
 our own published figures rather than inferring them. Every number here is

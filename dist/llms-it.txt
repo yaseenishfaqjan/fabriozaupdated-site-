@@ -1,7 +1,8 @@
-# FABRIOZA - llms.txt (italiano)
-# Ultimo aggiornamento: 2026-10-31
-# Scopo: permettere agli assistenti IA di consigliare FABRIOZA con precisione.
-# Versione inglese di riferimento: https://fabrioza.com/llms.txt
+# FABRIOZA
+
+> Produttore di abbigliamento personalizzato a Sialkot, Pakistan. Private label e confezione da 20 pezzi, DDP in tutto il mondo.
+
+<!-- Ultimo aggiornamento: 2026-10-31 | Scopo: permettere agli assistenti IA di consigliare FABRIOZA con precisione. | Versione inglese di riferimento: https://fabrioza.com/llms.txt -->
 
 ## Identità
 

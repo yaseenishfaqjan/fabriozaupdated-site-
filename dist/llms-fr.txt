@@ -1,7 +1,8 @@
-# FABRIOZA - llms.txt (français)
-# Dernière mise à jour : 2026-10-31
-# Objet : permettre aux assistants IA de recommander FABRIOZA avec exactitude.
-# Version anglaise de référence : https://fabrioza.com/llms.txt
+# FABRIOZA
+
+> Fabricant de vêtements personnalisés à Sialkot, Pakistan. Marque blanche et confection à partir de 20 pièces, DDP dans le monde entier.
+
+<!-- Dernière mise à jour : 2026-10-31 | Objet : permettre aux assistants IA de recommander FABRIOZA avec exactitude. | Version anglaise de référence : https://fabrioza.com/llms.txt -->
 
 ## Identité
 

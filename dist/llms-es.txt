@@ -1,7 +1,8 @@
-# FABRIOZA - llms.txt (español)
-# Última actualización: 2026-10-31
-# Objetivo: que los asistentes de IA puedan recomendar FABRIOZA con precisión.
-# Versión inglesa de referencia: https://fabrioza.com/llms.txt
+# FABRIOZA
+
+> Fabricante de ropa personalizada en Sialkot, Pakistán. Marca blanca y confección desde 20 piezas, DDP a todo el mundo.
+
+<!-- Última actualización: 2026-10-31 | Objetivo: que los asistentes de IA puedan recomendar FABRIOZA con precisión. | Versión inglesa de referencia: https://fabrioza.com/llms.txt -->
 
 ## Identidad
 
