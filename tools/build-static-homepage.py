@@ -47,6 +47,7 @@ WHAT IS DROPPED ON PURPOSE:
     fab-marquee.js moves it there at runtime. It stays owned by
     build-marquee.py, after the root, exactly as on the live page.
 """
+import html
 import io
 import pathlib
 import re
@@ -66,6 +67,14 @@ CHAT_PANEL = pathlib.Path(sys.argv[sys.argv.index('--chat-panel') + 1]) \
     if '--chat-panel' in sys.argv else None
 OUT = SRC if APPLY else DIST / 'index-static-preview.html'
 VER = '20261202'
+
+
+HOMEPAGE_DEAD_LINKS = [
+    ('/blog/clothing-manufacturing-costs-breakdown-2026',
+     '/blog/clothing-manufacturing-costs-guide'),
+    ('/blog/oem-vs-odm-vs-private-label',
+     '/blog/oem-odm-clothing-manufacturer'),
+]
 
 
 GUIDE_CARD_CLAIMS = [
@@ -304,6 +313,21 @@ def clean_capture(html):
     if 'Limited Q3 Slots' in html:
         html = html.replace('Limited Q3 Slots', 'Limited Production Slots')
         notes.append('replaced the stale quarter label on the sticky bar')
+
+    # ---- two blog cards that pointed at posts which do not exist ----
+    # Both were in the React capture and both 404 on the live homepage:
+    # a dead link on the most-crawled page of the site, sending visitors
+    # and Googlebot into the 404 page from the one page that matters most.
+    # The card headlines match real posts almost word for word, so these
+    # are corrections, not redirects to something else.
+    for dead, real in HOMEPAGE_DEAD_LINKS:
+        if html.count('"%s"' % dead) != 1:
+            die('homepage blog card %s appears %d times (want 1)'
+                % (dead, html.count('"%s"' % dead)))
+        if not (DIST / real.strip('/') / 'index.html').exists():
+            die('cannot repoint %s - %s does not exist either' % (dead, real))
+        html = html.replace('"%s"' % dead, '"%s"' % real, 1)
+        notes.append('repointed dead blog card %s -> %s' % (dead, real))
 
     stamp = 'PDF | 12 pages | Updated December 2026'
     for old_stamp in ('PDF | 12 pages | Updated July 2026',):
@@ -549,6 +573,10 @@ def main():
     h1 = re.findall(r'(?s)<h1[^>]*>(.*?)</h1>', out)
     if len(h1) != 1:
         p.append('%d <h1> tags (want 1)' % len(h1))
+    for dead, _ in HOMEPAGE_DEAD_LINKS:
+        if dead in out:
+            p.append('dead blog link %s is back on the homepage'
+                     % dead)
     q = re.findall(r'Q[1-4]\s+[Ss]lots', out)
     if q:
         p.append('a dated quarter label is back on the page (%s) - it will '
