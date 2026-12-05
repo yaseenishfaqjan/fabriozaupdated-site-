@@ -5,20 +5,47 @@
  * page looks identical without a rebuild.
  */
 
-/* The React nav was position:fixed and floated transparently over the hero.
- * The shared .fz-nav bar is position:sticky, so it OCCUPIES 64px above the
- * hero instead of overlaying it. A hero still asking for 100dvh would then
- * make the page 64px taller than the viewport and put a scrollbar on a
- * screen that should have none. */
+/* HOMEPAGE ONLY: the bar floats transparently over the hero, as the React
+ * nav did, and goes solid once you scroll past it. This file is loaded by
+ * the homepage alone, so the other 155 pages keep the ordinary solid bar -
+ * they have no hero for it to float over.
+ *
+ * Taken from the bundle rather than guessed. The React nav was
+ *   `fixed top-0 left-0 w-full z-50 transition-all duration-300`
+ * plus `bg-transparent`, swapped for a solid background once
+ * `window.scrollY > 100`. The 100px threshold below is that same number.
+ *
+ * The shared bar is position:sticky and opaque #0A0A0A, so it sat ABOVE the
+ * hero and pushed it down - which is the change that made the page feel
+ * wrong. Fixed positioning takes it out of the flow again and the hero gets
+ * the whole viewport back.
+ *
+ * Its text is already white and the dropdown panels carry their own #0E0E0E
+ * background, so nothing becomes unreadable while the bar itself is clear. */
+header.fz-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  background: transparent;
+  border-bottom-color: transparent;
+  transition: background-color .3s ease, border-color .3s ease,
+              box-shadow .3s ease;
+}
+
+/* Solid once scrolled - home-static.js adds the class - and also whenever a
+ * mega-menu is open, because a transparent bar row with a solid panel
+ * hanging under it reads as a floating slab. */
+header.fz-nav.fz-nav--solid,
+header.fz-nav:has(.fz-nav__drop[data-open]) {
+  background: #0A0A0A;
+  border-bottom-color: rgba(255, 255, 255, .09);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+}
+
+/* The hero takes the whole viewport again, with the bar over it. */
 #root > header.fz-nav + section,
 #root section:first-of-type.min-h-\[100dvh\] {
-  min-height: calc(100dvh - 64px);
-}
-@media (max-width: 900px) {
-  #root > header.fz-nav + section,
-  #root section:first-of-type.min-h-\[100dvh\] {
-    min-height: calc(100dvh - 64px);
-  }
+  min-height: 100dvh;
 }
 
 /* The sticky bottom bar is translated off-screen until the visitor has

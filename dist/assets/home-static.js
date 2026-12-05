@@ -85,6 +85,19 @@
     }));
   }
 
+  /* --------------------------------------------- nav over the hero */
+  // The bar is transparent over the hero and solid once you are past it.
+  // 100px is the bundle's own threshold (window.scrollY > 100), not a
+  // number chosen here. CSS does the colour; this only sets the class.
+  var nav = $('header.fz-nav');
+  if (nav) {
+    var navState = function () {
+      nav.classList.toggle('fz-nav--solid', window.scrollY > 100);
+    };
+    addEventListener('scroll', navState, { passive: true });
+    navState();   // a reload halfway down the page must not start clear
+  }
+
   /* ------------------------------------------------------ scroll progress */
   var bar = $('[data-fab="progress"]');
   if (bar) {

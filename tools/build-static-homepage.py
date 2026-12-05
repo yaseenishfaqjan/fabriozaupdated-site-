@@ -66,7 +66,7 @@ CAPTURE = pathlib.Path(sys.argv[sys.argv.index('--capture') + 1]) \
 CHAT_PANEL = pathlib.Path(sys.argv[sys.argv.index('--chat-panel') + 1]) \
     if '--chat-panel' in sys.argv else None
 OUT = SRC if APPLY else DIST / 'index-static-preview.html'
-VER = '20261202'
+VER = '20261206'
 
 
 HOMEPAGE_DEAD_LINKS = [
