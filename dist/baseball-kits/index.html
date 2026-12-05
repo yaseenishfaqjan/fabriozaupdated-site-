@@ -1055,7 +1055,7 @@ body:not(:has(.scroll-top)) .wa-fab{bottom:16px}}
   if(!f.checkValidity()){f.reportValidity();return}
   var d=new FormData(f);
   var body={form_type:'Quote',name:d.get('name')||'',email:d.get('email')||'',
-    company:d.get('company')||'',country:'United Kingdom',product_type:'Custom clothing (UK)',
+    company:d.get('company')||'',country:'',product_type:'Baseball uniforms',
     quantity:d.get('quantity')||'',message:d.get('message')||'',
     source_page:'/baseball-kits',gdpr_consent:d.get('privacy')?true:false};
   if(window.fabAttribution) window.fabAttribution(body);

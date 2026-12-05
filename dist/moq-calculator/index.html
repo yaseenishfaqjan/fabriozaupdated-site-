@@ -466,7 +466,7 @@ function calculate() {
   if(!f.checkValidity()){f.reportValidity();return}
   var d=new FormData(f);
   var body={form_type:'Quote',name:d.get('name')||'',email:d.get('email')||'',
-    company:d.get('company')||'',country:'United Kingdom',product_type:'Custom clothing (UK)',
+    company:d.get('company')||'',country:'',product_type:'MOQ / pricing enquiry',
     quantity:d.get('quantity')||'',message:d.get('message')||'',
     source_page:'/moq-calculator',gdpr_consent:d.get('privacy')?true:false};
   if(window.fabAttribution) window.fabAttribution(body);
