@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outranking Mughal Apparel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a single measured column, section-numbered like a factory report.
+   Palette keyed to FABRIOZA's own green against a cool industrial grey. */
+:root{
+  --page:#f7f8f7;
+  --card:#ffffff;
+  --ink:#16191c;
+  --dim:#5c646c;
+  --line:#dfe3e0;
+  --accent:#3f6b4c;
+  --accent-soft:#e9f0eb;
+  --done:#2e7d4f;
+  --warn:#9a6a05;
+  --crit:#b03030;
+  --display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --body:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --page:#121416; --card:#191c1f; --ink:#eef0f1; --dim:#9aa3ab;
+    --line:#2c3135; --accent:#7fb292; --accent-soft:#1d2a22;
+    --done:#6dbd8c; --warn:#d9a640; --crit:#e2706c; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --page:#121416; --card:#191c1f; --ink:#eef0f1; --dim:#9aa3ab;
+  --line:#2c3135; --accent:#7fb292; --accent-soft:#1d2a22;
+  --done:#6dbd8c; --warn:#d9a640; --crit:#e2706c; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);
+  font-family:var(--body);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding-inline:max(18px,env(safe-area-inset-left));
+  padding-block:48px 72px}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(2.1rem,6vw,3.3rem);
+  line-height:1.08;margin:0 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,3.6vw,2rem);
+  line-height:1.2;margin:0 0 6px;text-wrap:balance}
+h3{font-size:1rem;font-weight:600;margin:26px 0 8px;text-wrap:balance}
+p{margin:0 0 14px;max-width:66ch}
+ul{margin:0 0 14px;padding-left:20px;max-width:66ch}
+li{margin-bottom:7px}
+a{color:var(--accent)}
+.lede{font-size:1.1rem;color:var(--dim);max-width:62ch}
+.eyebrow{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:26px;margin-bottom:34px}
+.meta{font-family:var(--mono);font-size:.75rem;color:var(--dim);margin-top:16px}
+section{margin-top:46px;scroll-margin-top:20px}
+.sechead{display:flex;gap:14px;align-items:baseline;border-top:1px solid var(--line);
+  padding-top:22px;margin-bottom:14px}
+.num{font-family:var(--mono);font-size:.8rem;color:var(--accent);
+  font-weight:500;padding-top:6px}
+/* tiles */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;margin:20px 0 6px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:14px 16px}
+.tile .v{font-size:1.75rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile .k{font-size:.78rem;color:var(--dim);margin-top:3px}
+.tile .n{font-size:.72rem;color:var(--dim);margin-top:6px;font-family:var(--mono)}
+.tile.bad .v{color:var(--crit)}
+.tile.ok .v{color:var(--done)}
+/* tables */
+.scroll{overflow-x:auto;margin:16px 0 8px;border:1px solid var(--line);border-radius:7px;
+  background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:430px}
+th,td{text-align:left;padding:9px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.73rem;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);
+  font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+code,.mono{font-family:var(--mono);font-size:.86em;
+  background:var(--accent-soft);padding:1px 5px;border-radius:3px;
+  overflow-wrap:anywhere}
+/* status */
+.pill{display:inline-block;font-family:var(--mono);font-size:.68rem;letter-spacing:.07em;
+  text-transform:uppercase;padding:2px 8px;border-radius:99px;white-space:nowrap;
+  border:1px solid currentColor;font-weight:500}
+.p-done{color:var(--done)} .p-now{color:var(--crit)} .p-next{color:var(--warn)}
+.p-you{color:var(--accent)}
+.note{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:0 7px 7px 0;padding:14px 18px;margin:18px 0}
+.note p:last-child{margin-bottom:0}
+.note strong{font-weight:600}
+.note.alarm{border-left-color:var(--crit)}
+.steps{list-style:none;padding:0;margin:14px 0}
+.steps li{display:flex;gap:13px;padding:11px 0;border-bottom:1px solid var(--line);
+  margin:0;align-items:baseline}
+.steps li:last-child{border-bottom:0}
+.steps .w{font-family:var(--mono);font-size:.72rem;color:var(--accent);
+  min-width:62px;flex-shrink:0;padding-top:3px}
+.steps .t{flex:1;min-width:0}
+.steps .t b{font-weight:600;display:block}
+.steps .t span{color:var(--dim);font-size:.9rem}
+footer{margin-top:54px;border-top:1px solid var(--line);padding-top:20px;
+  font-size:.82rem;color:var(--dim)}
+@media (max-width:560px){
+  .sechead{flex-direction:column;gap:2px}
+  .num{padding-top:0}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <p class="eyebrow">FABRIOZA · Search plan</p>
+  <h1>Outranking Mughal Apparel</h1>
+  <p class="lede">Everything measured on fabrioza.com, what has already been fixed,
+     and the order to do the rest in. Every figure here comes from your own
+     Semrush project or from the site's own files.</p>
+  <p class="meta">6 December 2026 · Semrush project 32262119 · US database · 156 pages built</p>
+</header>
+
+<section>
+  <div class="sechead"><span class="num">01</span><div>
+    <h2>Where you stand today</h2></div></div>
+
+  <div class="tiles">
+    <div class="tile bad"><div class="v">0</div><div class="k">of 93 keywords in the top 10</div><div class="n">1 at 11–20, 77 at 21–100</div></div>
+    <div class="tile bad"><div class="v">7</div><div class="k">Authority Score</div><div class="n">low · 2.3K ref domains</div></div>
+    <div class="tile"><div class="v">89%</div><div class="k">Site Health</div><div class="n">top 10% of sites: 92%</div></div>
+    <div class="tile"><div class="v">1</div><div class="k">transactional keyword</div><div class="n">vs 60 informational</div></div>
+  </div>
+
+  <p>You are indexed everywhere and visible nowhere. 77 of your 93 US keywords
+     sit between position 21 and 100 — Google knows every page exists and
+     ranks almost none of them on page one. That is an authority problem, not
+     a content problem, and it is why adding more pages has not worked.</p>
+
+  <div class="note alarm">
+    <p><strong>The number that does not add up.</strong> 2,300 referring domains
+    across 2,600 backlinks is about 1.1 links per domain. A real profile that
+    size averages 5–50 and scores 25–40 on authority, not 7. That shape is what
+    scraper and blast links look like, and it may be actively suppressing you.
+    <strong>This is unproven</strong> — Semrush's Backlink Audit has never been
+    set up on your account, so the toxicity figures showing in that panel are
+    Semrush's own demo data, not yours. Proving it is step one.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><span class="num">02</span><div>
+    <h2>Your 108 errors are mostly one setting</h2></div></div>
+
+  <div class="scroll"><table>
+    <thead><tr><th>What Semrush reports</th><th class="n">Count</th><th>What it actually is</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Broken internal links</td><td class="n">83</td>
+        <td>Every one is the same URL, <code>/cdn-cgi/l/email-protection</code>.
+            Cloudflare rewriting your <code>info@fabrioza.com</code> footer link,
+            counted once per page. Not a site fault.</td>
+        <td><span class="pill p-you">Your call</span></td></tr>
+      <tr><td>Invalid structured data</td><td class="n">24</td>
+        <td>Three fields: <code>shippingRate</code> missing,
+            <code>addressCountry</code> missing, and <code>paymentAccepted</code>
+            used on <code>Organization</code>, where Schema.org does not define it.</td>
+        <td><span class="pill p-done">Fixed</span></td></tr>
+      <tr><td>4xx error</td><td class="n">1</td><td>One page returning an error code.</td>
+        <td><span class="pill p-next">Queued</span></td></tr>
+      <tr><td>llms.txt formatting</td><td class="n">1</td><td>The AI-crawler file has a syntax problem.</td>
+        <td><span class="pill p-next">Queued</span></td></tr>
+      <tr><td>Unminified JS and CSS</td><td class="n">599</td>
+        <td>The bulk of the 699 warnings. Real but low value — it affects load
+            speed slightly, not rankings, and your Site Performance already
+            scores 94%.</td>
+        <td><span class="pill p-next">Low priority</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <p><strong>Switching off Cloudflare's Email Address Obfuscation clears 77% of
+     your errors in one click</strong> (Cloudflare → Scrape Shield). The trade is
+     that <code>info@fabrioza.com</code> becomes scrapeable, so it is a spam
+     decision rather than an SEO one. Your address is already published in plain
+     text in the pricing guide and your schema, so the obfuscation is buying
+     little.</p>
+
+  <h3>Already fixed and deployed this week</h3>
+  <ul>
+    <li>All 24 structured-data errors, at every occurrence: 19 shipping blocks and 18 pages cleaned.</li>
+    <li>Two dead blog links on the homepage, both 404ing from your most-crawled page.</li>
+    <li>The homepage rebuilt as real HTML: <strong>408 → 3,348 crawlable words</strong>, 41 → 91 internal links.</li>
+    <li>The nav restored to floating over the hero, with the full category menu kept.</li>
+    <li>First-party error tracking, which found two database faults that could have dropped real enquiries.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="sechead"><span class="num">03</span><div>
+    <h2>Mughal Apparel, measured</h2></div></div>
+
+  <p>The comparison is not what the dashboard summary suggests. In the US
+     database <strong>you rank for more keywords than they do</strong> — 83 unique
+     against their 28. They convert theirs into traffic and you do not, and you
+     share <em>zero</em> keywords, which means you are not competing with them so
+     much as standing in a different place.</p>
+
+  <div class="tiles">
+    <div class="tile ok"><div class="v">83</div><div class="k">your unique US keywords</div></div>
+    <div class="tile"><div class="v">28</div><div class="k">theirs you are missing</div></div>
+    <div class="tile"><div class="v">0</div><div class="k">keywords you share</div></div>
+  </div>
+
+  <h3>What they hold that you should take</h3>
+  <p>Of their 28, about half are noise — other brands' product names, a pop-culture
+     jacket, their own company name. These are the ones that matter, with
+     difficulty scores out of 100:</p>
+
+  <div class="scroll"><table>
+    <thead><tr><th>Cluster</th><th class="n">Volume</th><th class="n">Difficulty</th><th>Why you can win it</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Uniform manufacturer in France</strong><br><span style="color:var(--dim);font-size:.85em">6 near-identical phrasings</span></td>
+        <td class="n">~250</td><td class="n">1–11</td>
+        <td>Almost no competition, and you already publish in French — but you have
+            country pages for the US, UK, Canada, Germany, UAE and Australia and
+            <strong>none for France</strong>.</td></tr>
+      <tr><td><strong>Pakistan clothing manufacturer</strong><br><span style="color:var(--dim);font-size:.85em">3 phrasings, CPC $1.95–2.15</span></td>
+        <td class="n">300</td><td class="n">18–23</td>
+        <td>The most commercially loaded term in the whole gap. Buyers searching
+            this are sourcing. Mughal owns it outright.</td></tr>
+      <tr><td><strong>Bomber jacket fabric</strong><br><span style="color:var(--dim);font-size:.85em">3 phrasings</span></td>
+        <td class="n">230</td><td class="n">7–20</td>
+        <td>You make bomber jackets and price them at $32. You have the
+            spec knowledge and no page that answers the question.</td></tr>
+      <tr><td><strong>Coverall vs overall</strong></td><td class="n">430</td><td class="n">10–18</td>
+        <td>Workwear buyers deciding what to order. You manufacture both.</td></tr>
+      <tr><td><strong>French terry hoodie</strong></td><td class="n">70</td><td class="n">0</td>
+        <td>Zero difficulty. French terry is in your own hoodie spec at 280–350gsm.</td></tr>
+      <tr><td><strong>Heat transfer vs DTG</strong></td><td class="n">70</td><td class="n">0</td>
+        <td>Zero difficulty, $2.31 CPC. You run both lines in-house.</td></tr>
+      <tr><td><strong>Basketball wear manufacturers</strong></td><td class="n">50</td><td class="n">1</td>
+        <td>You have a basketball kit page already. This is nearly free.</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note">
+    <p><strong>The pattern.</strong> Every winnable cluster is a question about a
+    material or a process that you answer every day on the phone. None of it
+    needs new capability — it needs the answers written down on pages that do
+    not yet exist.</p>
+  </div>
+</section>
+
+<section>
+  <div class="sechead"><span class="num">04</span><div>
+    <h2>The biggest problem on your own site</h2></div></div>
+
+  <p>Seven pages are 47–55% identical to each other:
+     <span class="mono">custom-fleece</span>,
+     <span class="mono">custom-joggers</span>,
+     <span class="mono">custom-jackets</span>,
+     <span class="mono">custom-outerwear</span>,
+     <span class="mono">custom-workwear</span>,
+     <span class="mono">custom-tracksuits</span>,
+     <span class="mono">custom-t-shirts</span>.</p>
+
+  <p>Each one carries <strong>exactly 16 shared blocks and only 6–8 unique ones</strong>
+     — roughly 70% template, 30% content. These are your core commercial pages,
+     which is where "55 commercial keywords, 1 visit" comes from. Google picks one
+     and ignores the rest.</p>
+
+  <p>The unique 30% is genuinely expert: how anti-pill grade changes the price,
+     that bonding fleece to a woven face roughly doubles fabric cost, why screen
+     print breaks up on fleece pile and embroidery does not. <strong>The job is to
+     invert the ratio, not to write more pages.</strong> Only 7 of your 156 are
+     affected; the rest are unique.</p>
+</section>
+
+<section>
+  <div class="sechead"><span class="num">05</span><div>
+    <h2>Order of work</h2></div></div>
+
+  <ul class="steps">
+    <li><span class="w">Week 1</span><span class="t"><b>Prove or clear the backlink profile</b>
+      <span>Set up Backlink Audit and cross-check against Google Search Console's
+      own link report. If the 2,300 domains are junk, disavow. Nothing else moves
+      until authority is unblocked.</span></span></li>
+    <li><span class="w">Week 1</span><span class="t"><b>Fix the measurement</b>
+      <span>Position Tracking is set to Pakistan while your buyers are in the
+      US, UK and EU. The crawl limit is 100 pages against a 156-page site. The
+      Meta Pixel has never worked — it still runs
+      <code>FB_PIXEL_ID_PLACEHOLDER</code>.</span></span></li>
+    <li><span class="w">Week 1</span><span class="t"><b>Clear the remaining errors</b>
+      <span>Cloudflare toggle (83), the one 4xx, the llms.txt syntax.</span></span></li>
+    <li><span class="w">Week 2</span><span class="t"><b>Build the France page</b>
+      <span>Six keywords at difficulty 1–11 with no competition, and you already
+      have French content. The fastest ranking win available.</span></span></li>
+    <li><span class="w">Week 2–3</span><span class="t"><b>De-duplicate the seven garment pages</b>
+      <span>Cut the repeated blocks to one canonical version, expand the expert
+      material that is already there.</span></span></li>
+    <li><span class="w">Week 3–4</span><span class="t"><b>Take the Pakistan manufacturer cluster</b>
+      <span>300 searches a month at $2 CPC, bought by people actively sourcing.</span></span></li>
+    <li><span class="w">Week 4+</span><span class="t"><b>Write the material answers</b>
+      <span>Bomber jacket fabric, coverall vs overall, French terry, heat transfer
+      vs DTG. Four clusters, all difficulty 0–20, all things you already know.</span></span></li>
+    <li><span class="w">Ongoing</span><span class="t"><b>Fill the service gaps</b>
+      <span>Caps and headwear (you price them at $8.50 and have no page, while a
+      Sialkot competitor ranks), screen printing, DTF and DTG — three of your own
+      eight production lines with no page each.</span></span></li>
+  </ul>
+</section>
+
+<section>
+  <div class="sechead"><span class="num">06</span><div>
+    <h2>What only you can supply</h2></div></div>
+  <ul>
+    <li><strong>The real Meta Pixel ID.</strong> Facebook and Instagram tracking has never run.</li>
+    <li><strong>Which certifications you actually hold</strong> — GOTS, OEKO-TEX, BSCI, WRAP, ISO.
+        B2B buyers filter on these and it makes a strong page, but nothing gets
+        published for a certificate you do not have.</li>
+    <li><strong>Search Console, Bing Webmaster, Clarity and Analytics.</strong> Sign in to
+        each once in the browser pane and the session carries. Google covers both
+        Search Console and Analytics; one Microsoft login covers both Bing and
+        Clarity.</li>
+  </ul>
+
+  <div class="note">
+    <p><strong>On the 10,000 target.</strong> Ten thousand sessions and large B2B
+    clients pull in different directions. Your split is 60 informational keywords
+    against one transactional: content like "how to start a clothing brand" is
+    what reaches 10,000, and it brings students who want 20 pieces. A distributor
+    ordering 50,000 units searches differently and in far smaller numbers. Both
+    are buildable, on separate tracks — but the number that should be reported
+    each month is qualified enquiries, not sessions.</p>
+  </div>
+</section>
+
+<footer>
+  Figures from Semrush project 32262119 (US database, crawl of 6 December 2026),
+  the Keyword Gap report against mughalapparel.com, and a direct audit of all 156
+  built pages in the repository. Backlink toxicity is stated as unproven because
+  Backlink Audit has not been run on this account.
+</footer>
+
+</div>
+</body>
+</html>
