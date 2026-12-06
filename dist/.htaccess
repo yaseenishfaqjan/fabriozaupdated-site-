@@ -105,6 +105,9 @@ ErrorDocument 404 /404.html
 
   # --- 5b. Cannibalization consolidation (2026-07-26): twin/near-twin posts
   # merged into their canonical winners. Keep single-hop, longest slug first. ---
+  # 2026-12-06: twin posts, both titled "Low MOQ Clothing Manufacturer".
+  # Kept the 1,224-word one (8 inbound links); retired the 890-word one.
+  RewriteRule ^blog/low-moq-clothing-manufacturer-50-pieces/?$ https://fabrioza.com/blog/low-moq-clothing-manufacturer [R=301,L]
   RewriteRule ^blog/custom-clothing-manufacturer-sialkot-pakistan/?$ https://fabrioza.com/blog/custom-clothing-manufacturer-pakistan [R=301,L]
   RewriteRule ^blog/private-label-clothing-manufacturer-pakistan/?$ https://fabrioza.com/private-label-clothing-manufacturer [R=301,L]
   RewriteRule ^blog/clothing-manufacturer-for-startups-pakistan/?$ https://fabrioza.com/clothing-manufacturer-for-startups [R=301,L]
