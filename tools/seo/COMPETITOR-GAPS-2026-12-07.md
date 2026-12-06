@@ -45,12 +45,23 @@ finds nothing at all.
 
 Five competitors carry review markup on-page (`mughalapparel`,
 `abdulraheemind`, `shahmeerindustry`, `camouflage.pk`,
-`activewearmanufacturer`). But **none of the 13 has a Trustpilot page** —
-`PENDING.md` names two Sialkot firms that do (Dravelle Industry, Qamar
-Exports), and neither is in this tracked set.
+`activewearmanufacturer`). None of the 13 tracked has a Trustpilot page.
 
-So this is not catch-up, it is an open position. It is also the one trust
-signal that needs no customer consent, because the customer publishes it.
+**CORRECTED 7 Dec 2026 — "an open position" overstated it.** A search for
+Fabrioza's own review presence turned up a Sialkot peer outside the tracked
+13, **Oita Sports Industries, with roughly 95 Trustpilot reviews at about
+4.5**. `PENDING.md` already named two more with thin pages (Dravelle
+Industry 3.7/1 review, Qamar Exports 3.5/1). So the bar is not "nobody has
+done this" — a direct peer has won it properly, which makes this more urgent,
+not less.
+
+Those Trustpilot figures are **as reported by search results and were NOT
+independently verified**: trustpilot.com answers automated requests with a
+403 bot wall, and that was not worked around. Treat the numbers as
+indicative; confirm in a normal browser before quoting them to anyone.
+
+It remains the one trust signal that needs no customer consent, because the
+customer publishes it, not you.
 
 ### 1b. Fabric library — the most contested gap Fabrioza lacks
 
