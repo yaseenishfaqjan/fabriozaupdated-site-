@@ -56,3 +56,63 @@ sialkotsamplemasters.com
 Semrush's own suggestions under the Pakistan database were `daraz.pk`,
 `instagram.com`, `youtube.com` and similar — noise from the local database,
 not competitors. Expect better suggestions once the target is the US.
+
+---
+
+## The US campaign that replaced it (6 Dec 2026)
+
+Live. `fabrioza.com-1` / fid `14545259` / campaign `32263625_5938765`.
+Target: **United States (Google), English, Desktop** — country-wide, not a
+city, because the business sells B2B across the US.
+
+### Why this is a second project and not the old campaign retargeted
+
+**A Position Tracking target's location is fixed at creation.** There is no
+edit control on the target row — only "Move to project...", a greyed-out
+"+ Add new target" and an upgrade CTA. The plan allows **1 target per
+project** (`Targets (1/1)`); 10 per project needs Pro+.
+
+So the Pakistan campaign could not be pointed at the US. And the only
+deletion Semrush offers is **"Delete project"**, whose own dialog warns it
+takes Site Audit, Backlink Audit and everything else with it — the original
+project holds the 156-page crawl at 89% health and the Backlink Audit the
+disavow file came from, so deleting it was refused. The Pakistan campaign is
+therefore **left in place and ignored**; it costs nothing and its visibility
+was 0% anyway.
+
+### The trap: the dashboard "Set up" button picks a country for you
+
+Clicking **Set up** on the project dashboard's Visibility card creates the
+campaign immediately with **no location prompt** — it chose *United Kingdom*
+and pulled in 36 keywords of its own. A first attempt was lost that way and
+the throwaway project had to be deleted.
+
+The real wizard is reached from the **Position Tracking tool** instead
+(`semrush.com/tracking/?fid=<fid>` → the project's own "Set up" button in
+the campaign list). That one has a **Targeting step with an empty Location
+field** before any keywords are chosen. Use that route.
+
+### Keywords (10, volumes/KD from the US database)
+
+| keyword | US volume | KD |
+|---|---|---|
+| low moq clothing manufacturer usa | 140 | 9 |
+| clothing manufacturers low moq | 50 | 4 |
+| clothing manufacturers for startups | 480 | 21 |
+| custom clothing manufacturer | 480 | 22 |
+| custom clothing manufacturers | 1,600 | 26 |
+| custom sportswear manufacturer | 590 | 21 |
+| sportswear manufacturer | 720 | 24 |
+| sportswear manufacturing | 320 | 13 |
+| t shirt clothing manufacturers | 480 | 8 |
+| pakistan clothing manufacturers | — | — |
+
+Only 3 of the old Pakistan list's 10 were US B2B buyer terms, so changing the
+country alone would still have measured the wrong things.
+
+### Still to do
+
+**Competitors are not added yet.** The settings gear is inert while the first
+crawl runs ("Gathering keywords data: 0/10"); add them once it completes.
+The nine from the Pakistan campaign are listed above — `mughalapparel.com`
+is the one that matters.
