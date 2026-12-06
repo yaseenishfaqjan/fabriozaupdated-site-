@@ -19,7 +19,7 @@ read directly out of the pages linked beside it.
 - The 20-piece premium is credited back on a first order of 50 or more.
 - Volume discount: 10% at 100, 20% at 250, 30% at 500, 40% at 1,000+.
   Source: https://fabrioza.com/sampling-and-moq
-- Sample lead time: 5–7 business days, dispatched by DHL.
+- Sample lead time: 4 days, dispatched by DHL.
 - Sample fee: quoted per garment up front, 100% credited toward production
   from 50 pieces.
 - Payment terms: 50% deposit, 50% before shipping. Bank transfer or card.
@@ -32,26 +32,26 @@ read directly out of the pages linked beside it.
 Columns: product | MOQ | 20 pcs | at MOQ | 100 | 250 | 500 | lead time | includes
 Source: https://fabrioza.com/pricing
 
-- Trial Order (Any Product) 20 pcs to test quality before bulk — how it works | MOQ 20 pcs | 20pc +20% of the MOQ price | atMOQ Quoted in 24h | 100 — | 250 — | 500 Premium credited at bulk | 2-3 weeks | Same 4-stage QC
-- Heavyweight T-Shirt 180-220gsm cotton, oversized/boxy fit | MOQ 50 pcs | 20pc $11.40 | atMOQ $9.50 | 100 $8.55 | 250 $7.60 | 500 $6.65 | 2-3 weeks | Custom label
-- Premium Hoodie 280-350gsm French terry/fleece | MOQ 50 pcs | 20pc $19.20 | atMOQ $16.00 | 100 $14.40 | 250 $12.80 | 500 $11.20 | 3-4 weeks | Custom label
-- Crewneck Sweatshirt 260-300gsm fleece lined | MOQ 50 pcs | 20pc $18.00 | atMOQ $15.00 | 100 $13.50 | 250 $12.00 | 500 $10.50 | 3-4 weeks | Custom label
-- Sports Jersey (Sublimated) Polyester, all-over print, names/numbers | MOQ 20 sets | 20pc $18.00 | atMOQ $18.00 | 100 $16.20 | 250 $14.40 | 500 $12.60 | 2-3 weeks | Full customization
-- Soccer Kit (Full Set) Jersey + shorts + socks, sublimated | MOQ 15 sets | 20pc $20.00 | atMOQ $20.00 | 100 $18.00 | 250 $16.00 | 500 $14.00 | 2-3 weeks | Full set included
-- Tracksuit Set Zip jacket + matching joggers | MOQ 50 sets | 20pc $26.40 | atMOQ $22.00 | 100 $19.80 | 250 $17.60 | 500 $15.40 | 3-4 weeks | Custom label
-- Gym / Activewear Set Leggings + sports bra, seamless | MOQ 50 sets | 20pc $18.00 | atMOQ $15.00 | 100 $13.50 | 250 $12.00 | 500 $10.50 | 3-4 weeks | Custom label
-- Corporate Polo Shirt Cotton pique, embroidered logo | MOQ 50 pcs | 20pc $15.60 | atMOQ $13.00 | 100 $11.70 | 250 $10.40 | 500 $9.10 | 2-3 weeks | Embroidery
-- Bomber / Varsity Jacket Wool body, leather sleeves, chenille | MOQ 50 pcs | 20pc $38.40 | atMOQ $32.00 | 100 $28.80 | 250 $25.60 | 500 $22.40 | 4-5 weeks | Chenille patches
-- Baseball Cap 3D puff embroidery, snapback | MOQ 100 pcs | 20pc — | atMOQ $8.50 | 100 $7.65 | 250 $6.80 | 500 $5.95 | 2-3 weeks | Full embroidery
-- Streetwear Acid Wash Tee Garment dyed, vintage finish, boxy | MOQ 50 pcs | 20pc $13.20 | atMOQ $11.00 | 100 $9.90 | 250 $8.80 | 500 $7.70 | 3-4 weeks | Custom label
-- Windbreaker Jacket Lightweight nylon, water-resistant | MOQ 50 pcs | 20pc $22.80 | atMOQ $19.00 | 100 $17.10 | 250 $15.20 | 500 $13.30 | 3-4 weeks | Custom label
-- Joggers / Sweatpants 280-350gsm French terry, cuffed, zip pockets | MOQ 50 pcs | 20pc $14.40 | atMOQ $12.00 | 100 $10.80 | 250 $9.60 | 500 $8.40 | 3-4 weeks | Custom label
-- Fleece Jacket Full-zip polar fleece, 280-320gsm, anti-pill | MOQ 50 pcs | 20pc $20.40 | atMOQ $17.00 | 100 $15.30 | 250 $13.60 | 500 $11.90 | 3-4 weeks | Custom label
-- Work Trousers Poly-cotton, knee-pad pockets, triple-stitched | MOQ 50 pcs | 20pc $18.00 | atMOQ $15.00 | 100 $13.50 | 250 $12.00 | 500 $10.50 | 3-4 weeks | Custom label
-- Work Jacket Canvas or softshell, reinforced, multi-pocket | MOQ 50 pcs | 20pc $28.80 | atMOQ $24.00 | 100 $21.60 | 250 $19.20 | 500 $16.80 | 4-5 weeks | Custom label
-- Hi-Vis Safety Vest Polyester mesh, reflective tape, zip front | MOQ 50 pcs | 20pc $9.60 | atMOQ $8.00 | 100 $7.20 | 250 $6.40 | 500 $5.60 | 2-3 weeks | Reflective tape
-- Cut & Sew Custom Design From pattern to finished garment | MOQ 100 pcs | 20pc — | atMOQ $12.00+ | 100 $10.80+ | 250 $9.60+ | 500 $8.40+ | 4-5 weeks | Pattern making
-- Cycling Jersey Full sublimation, 3 rear pockets | MOQ 50 pcs | 20pc $22.80 | atMOQ $19.00 | 100 $17.10 | 250 $15.20 | 500 $13.30 | 2-3 weeks | Full sublimation
+- Trial Order (Any Product) 20 pcs to test quality before bulk — how it works | MOQ 20 pcs | 20pc +20% of the MOQ price | atMOQ Quoted in 24h | 100 — | 250 — | 500 Premium credited at bulk | 7 days | Same 4-stage QC
+- Heavyweight T-Shirt 180-220gsm cotton, oversized/boxy fit | MOQ 50 pcs | 20pc $11.40 | atMOQ $9.50 | 100 $8.55 | 250 $7.60 | 500 $6.65 | 7 days | Custom label
+- Premium Hoodie 280-350gsm French terry/fleece | MOQ 50 pcs | 20pc $19.20 | atMOQ $16.00 | 100 $14.40 | 250 $12.80 | 500 $11.20 | 7 days | Custom label
+- Crewneck Sweatshirt 260-300gsm fleece lined | MOQ 50 pcs | 20pc $18.00 | atMOQ $15.00 | 100 $13.50 | 250 $12.00 | 500 $10.50 | 7 days | Custom label
+- Sports Jersey (Sublimated) Polyester, all-over print, names/numbers | MOQ 20 sets | 20pc $18.00 | atMOQ $18.00 | 100 $16.20 | 250 $14.40 | 500 $12.60 | 7 days | Full customization
+- Soccer Kit (Full Set) Jersey + shorts + socks, sublimated | MOQ 15 sets | 20pc $20.00 | atMOQ $20.00 | 100 $18.00 | 250 $16.00 | 500 $14.00 | 7 days | Full set included
+- Tracksuit Set Zip jacket + matching joggers | MOQ 50 sets | 20pc $26.40 | atMOQ $22.00 | 100 $19.80 | 250 $17.60 | 500 $15.40 | 7 days | Custom label
+- Gym / Activewear Set Leggings + sports bra, seamless | MOQ 50 sets | 20pc $18.00 | atMOQ $15.00 | 100 $13.50 | 250 $12.00 | 500 $10.50 | 7 days | Custom label
+- Corporate Polo Shirt Cotton pique, embroidered logo | MOQ 50 pcs | 20pc $15.60 | atMOQ $13.00 | 100 $11.70 | 250 $10.40 | 500 $9.10 | 7 days | Embroidery
+- Bomber / Varsity Jacket Wool body, leather sleeves, chenille | MOQ 50 pcs | 20pc $38.40 | atMOQ $32.00 | 100 $28.80 | 250 $25.60 | 500 $22.40 | 7 days | Chenille patches
+- Baseball Cap 3D puff embroidery, snapback | MOQ 100 pcs | 20pc — | atMOQ $8.50 | 100 $7.65 | 250 $6.80 | 500 $5.95 | 7 days | Full embroidery
+- Streetwear Acid Wash Tee Garment dyed, vintage finish, boxy | MOQ 50 pcs | 20pc $13.20 | atMOQ $11.00 | 100 $9.90 | 250 $8.80 | 500 $7.70 | 7 days | Custom label
+- Windbreaker Jacket Lightweight nylon, water-resistant | MOQ 50 pcs | 20pc $22.80 | atMOQ $19.00 | 100 $17.10 | 250 $15.20 | 500 $13.30 | 7 days | Custom label
+- Joggers / Sweatpants 280-350gsm French terry, cuffed, zip pockets | MOQ 50 pcs | 20pc $14.40 | atMOQ $12.00 | 100 $10.80 | 250 $9.60 | 500 $8.40 | 7 days | Custom label
+- Fleece Jacket Full-zip polar fleece, 280-320gsm, anti-pill | MOQ 50 pcs | 20pc $20.40 | atMOQ $17.00 | 100 $15.30 | 250 $13.60 | 500 $11.90 | 7 days | Custom label
+- Work Trousers Poly-cotton, knee-pad pockets, triple-stitched | MOQ 50 pcs | 20pc $18.00 | atMOQ $15.00 | 100 $13.50 | 250 $12.00 | 500 $10.50 | 7 days | Custom label
+- Work Jacket Canvas or softshell, reinforced, multi-pocket | MOQ 50 pcs | 20pc $28.80 | atMOQ $24.00 | 100 $21.60 | 250 $19.20 | 500 $16.80 | 7 days | Custom label
+- Hi-Vis Safety Vest Polyester mesh, reflective tape, zip front | MOQ 50 pcs | 20pc $9.60 | atMOQ $8.00 | 100 $7.20 | 250 $6.40 | 500 $5.60 | 7 days | Reflective tape
+- Cut & Sew Custom Design From pattern to finished garment | MOQ 100 pcs | 20pc — | atMOQ $12.00+ | 100 $10.80+ | 250 $9.60+ | 500 $8.40+ | 7 days | Pattern making
+- Cycling Jersey Full sublimation, 3 rear pockets | MOQ 50 pcs | 20pc $22.80 | atMOQ $19.00 | 100 $17.10 | 250 $15.20 | 500 $13.30 | 7 days | Full sublimation
 
 20 pcs is our trial tier for new brands — the same production line and the same 4-stage QC at a 20% premium, which is credited back on your first order of 50 or more. Volume discount is 10% at 100, 20% at 250, 30% at 500 and 40% at 1,000+ — the same ladder published on our Sampling & MOQ policy . Prices above are per unit, FOB factory. Ask for a DDP quote and we add freight and duty so the figure you see is your landed cost.
 
@@ -61,7 +61,7 @@ Source: https://fabrioza.com/pricing
 
 - [About FABRIOZA — The Factory, The Process, The Facts](https://fabrioza.com/about): Who FABRIOZA is: a cut-and-sew clothing factory in Sialkot, Pakistan - 50,000+ pieces/month capacity, 8 specialized lines, 4-stage QC.
 - [Clothing Manufacturing Blog: Guides for Brands](https://fabrioza.com/blog): Practical guides on clothing manufacturing: how to start a brand, find a manufacturer, understand MOQ, fabric GSM, tech packs, costs, and printing methods.
-- [Frequently Asked Questions | MOQ, Samples, Lead Times, Duty](https://fabrioza.com/faq): FABRIOZA FAQ: MOQ from 20 pieces, 50 for bulk pricing, sample costs and credits, 2-4 week production, 4-stage QC, payment terms.
+- [Frequently Asked Questions | MOQ, Samples, Lead Times, Duty](https://fabrioza.com/faq): FABRIOZA FAQ: MOQ from 20 pieces, 50 for bulk pricing, sample costs and credits, 7 days production, 4-stage QC, payment terms.
 - [Custom Clothing Manufacturer in Sialkot | MOQ from 20 Pieces](https://fabrioza.com/): Premium B2B clothing manufacturer for custom sportswear, team uniforms, streetwear and private label apparel. MOQ from 20 pieces. Factory-direct pricing.
 - [MOQ Calculator | Estimate Your Clothing Manufacturing Costs](https://fabrioza.com/moq-calculator): Free MOQ calculator for clothing manufacturing. Estimate costs at 50, 100, 250, 500, and 1000 pieces. Compare pricing by garment type. Free tool from FABRIOZA.
 - [Payment Terms & Order Protection](https://fabrioza.com/order-protection): How FABRIOZA protects your order: 50% deposit, card payment with chargeback recourse, a free remake if bulk does not match your approved sample.
@@ -69,8 +69,8 @@ Source: https://fabrioza.com/pricing
 - [Privacy Policy](https://fabrioza.com/privacy): FABRIOZA privacy policy. Learn how we protect your data and personal information.
 - [How Custom Clothing Manufacturing Works](https://fabrioza.com/process): How custom clothing manufacturing works at FABRIOZA: design to delivered stock in about 5 weeks.
 - [20-Piece Trial Order | Test Our Quality Before Bulk](https://fabrioza.com/sample-order): Order a 20-piece trial run before committing to bulk. Same fabrics, same production line, same 4-stage QC as a 5,000-piece order.
-- [How Much Does a Clothing Sample Cost? MOQ & Lead Times](https://fabrioza.com/sampling-and-moq): FABRIOZA's sampling and MOQ terms in plain numbers: pre-production sample by DHL with the cost quoted up front, 5-7 day sample turnaround, MOQ from 20 pieces.
-- [Small Batch Clothing Manufacturer — 20 to 500 Pieces](https://fabrioza.com/small-batch-clothing-manufacturer): Small batch clothing manufacturer in Sialkot, Pakistan: runs from 20 pieces (trial) and 50 pieces (standard), published prices, samples in 5-7 days.
+- [How Much Does a Clothing Sample Cost? MOQ & Lead Times](https://fabrioza.com/sampling-and-moq): FABRIOZA's sampling and MOQ terms in plain numbers: pre-production sample by DHL with the cost quoted up front, 4 days sample turnaround, MOQ from 20 pieces.
+- [Small Batch Clothing Manufacturer — 20 to 500 Pieces](https://fabrioza.com/small-batch-clothing-manufacturer): Small batch clothing manufacturer in Sialkot, Pakistan: runs from 20 pieces (trial) and 50 pieces (standard), published prices, samples in 4 days.
 - [Free Tech Pack Template | Clothing Manufacturing Guide](https://fabrioza.com/tech-pack-template): Download a free tech pack template for clothing manufacturing. Includes measurement specs, BOM, construction details. Used by the brands we manufacture for.
 - [What We Make | Product Categories](https://fabrioza.com/what-we-make): Complete catalog of clothing manufacturing capabilities. Sportswear, streetwear, women's fashion, blazers, medical scrubs, premium dresses, and more.
 
