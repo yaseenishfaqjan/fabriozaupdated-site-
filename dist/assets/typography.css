@@ -157,3 +157,86 @@ section p, section li {
   .hero-sub { max-width: none !important; }
   .text-sm  { font-size: 14.5px !important; }
 }
+
+/* ============================================================
+   PART 3 - 2026-12-07. Cross-link callout boxes.
+
+   These are inline-styled paragraphs:
+     <p style="background:#eef3ef;border:1px solid #d7e3da;...">
+   They set a near-white background and NO text colour, so they
+   inherit whatever the surrounding scope gives them. Inside
+   .content that is #1a1a1a and the box reads fine (measured
+   16-17:1). Inside a DARK HERO it inherits rgba(255,255,255,.6)
+   and the box renders white-on-white: MEASURED 1.12:1 on
+   /pricing - invisible, which is what the owner photographed.
+
+   The link inside it was browser-default #0000EE for the same
+   reason: the hero scope styles no <a>, so nothing set it.
+
+   41 of these boxes exist across 30 files and none carries a
+   colour. Setting it here rather than editing 41 inline styles
+   keeps one source of truth, and dark text on a light box is
+   correct in BOTH scopes, so this cannot regress the ones that
+   already work.
+
+   Only the two callout hexes are targeted. #F7F7F5 / #F5F3EE are
+   full-width section wrappers, already measured at 16.23:1, and
+   forcing a colour onto a whole <section> would reach children
+   that are none of this rule's business.
+   ============================================================ */
+
+[style*="background:#eef3ef" i],
+[style*="background:#f0f7f2" i] {
+  color: #1f2a24 !important;          /* 13.2:1 on #eef3ef */
+  font-size: var(--fab-read) !important;
+  line-height: 1.6 !important;
+}
+[style*="background:#eef3ef" i] a,
+[style*="background:#f0f7f2" i] a {
+  color: #2f5c40 !important;          /* 6.9:1 - brand green, darkened to clear AA */
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+}
+[style*="background:#eef3ef" i] strong,
+[style*="background:#f0f7f2" i] strong { color: #16221b !important; }
+
+/* --- Part 4: text that was the same colour as the thing behind it ---------
+   Measured 7 Dec 2026 in a browser across all 141 pages that carry
+   <p class="lq-alt"> ("Prefer email? info@fabrioza.com"). The element is
+   styled white, which is right for only some of the blocks it lands in:
+
+     section.lq-section   #f8f9fa  65 pages   1.05:1  INVISIBLE
+     body (no wrapper)    #fafafa   1 page            INVISIBLE
+     div.cta-box          green gradient 73 pages  4.09:1  marginal
+     section.cta-section  #0a0a0a   2 pages    7.3:1  fine
+
+   NOTE FOR THE NEXT PERSON: a contrast sweep that reads the first
+   non-transparent ancestor background reports all 139 non-cta-section pages
+   as broken at ~1.05:1. That is WRONG. getComputedStyle().backgroundColor is
+   `transparent` on a gradient, so the walk skips .cta-box's green and scores
+   white text against the white page body. Those 73 pages were never broken.
+   Detect backgroundImage !== 'none' and treat the element as sitting on the
+   gradient, or the fix repaints 73 correct pages.
+
+   So: default to dark (covers the 66 light cases, wrapper or not), then put
+   white back where the block really is coloured or dark. */
+.lq-alt            { color: #4a5550 !important; }   /* 7.3:1 on #f8f9fa */
+.lq-alt a          { color: #2f5c40 !important; }   /* 7.2:1 - brand green, darkened */
+
+.cta-box .lq-alt   { color: #fff !important; }      /* on #4A7C59: .85 -> 4.95:1 */
+.cta-box .lq-alt a { color: #fff !important; }
+
+.cta-section .lq-alt   { color: rgba(255, 255, 255, .78) !important; }  /* #0a0a0a */
+.cta-section .lq-alt a { color: #fff !important; }
+
+/* The hero eyebrow pill. Brand green as 11px type on the dark hero measured
+   3.60:1 - under the 4.5 floor (11px is not "large text", so 3:1 does not
+   apply). The PILL keeps the brand green; only the letters lighten. 11 pages,
+   every one of them a dark hero (#0A0A0A or a near-black gradient). */
+.hero-badge span { color: #7FB894 !important; }     /* 7.99:1 on rgb(20,27,22) */
+
+/* Footer copyright: rgba(255,255,255,.4) on #0a0a0a measured 3.77:1 across
+   all 23 pages that define it. .footer-links a at .5 already passes (5.31:1)
+   and is left alone. */
+.footer p { color: rgba(255, 255, 255, .58) !important; }   /* 6.77:1 */
