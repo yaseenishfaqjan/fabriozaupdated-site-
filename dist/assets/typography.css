@@ -1,0 +1,83 @@
+/* ============================================================
+   FABRIOZA - readable typography layer
+   Added 2026-12-06. Measured cause on the live site: 103 links at
+   13px, 90 spans at 11px, 50 at 10px, and 35 H3 headings at 14px -
+   SMALLER than the 16px body text. Body copy was fine; almost
+   nothing used it.
+
+   SELECTORS: this site has no <main> (1 page) and almost no
+   <article> (5 pages). Real content wrappers are .content (94
+   pages) and .content-container (20). Scoping to <main> silently
+   matched nothing - verified in a browser before shipping.
+
+   DELIBERATELY NOT TOUCHED: .hero (own type scale, 142 pages),
+   nav, footer, badges, chips, pills, marquee and table cells -
+   those are sized to fit a container and enlarging them overflows
+   the component.
+
+   !important is required because page <style> blocks and inline
+   style= attributes set these sizes directly (the pricing page
+   alone has 37 inline font-size attributes).
+   ============================================================ */
+
+:root { --fab-read: 17px; --fab-read-lh: 1.65; }
+
+/* --- reading text ------------------------------------------- */
+.content p,      .content li,
+.content-container p, .content-container li,
+main p, main li,
+article p, article li,
+section p, section li {
+  font-size: var(--fab-read) !important;
+  line-height: var(--fab-read-lh) !important;
+}
+
+/* --- heading hierarchy --------------------------------------
+   H3 measured at 14px. A heading must never be smaller than the
+   paragraph under it.                                           */
+.content h2, .content-container h2, main h2, article h2, section h2 {
+  font-size: clamp(1.5rem, 2.4vw, 2rem) !important; line-height: 1.25 !important;
+}
+.content h3, .content-container h3, main h3, article h3, section h3 {
+  font-size: clamp(1.1875rem, 1.6vw, 1.375rem) !important; line-height: 1.3 !important;
+}
+.content h4, .content-container h4, main h4, article h4, section h4 {
+  font-size: 1.0625rem !important; line-height: 1.35 !important;
+}
+.content h2, .content h3, .content h4,
+.content-container h2, .content-container h3 { text-wrap: balance; }
+
+/* --- line length --------------------------------------------
+   FAQ answers measured 1083px at a 1920px viewport, ~130
+   characters per line. Comfortable reading is 65-75.            */
+.content p, .content-container p, main p, article p { max-width: 72ch; }
+
+/* --- never shrink these back -------------------------------- */
+.site-footer p, .site-footer li,
+.fz-nav p, .fz-nav li,
+.hero p, .hero li { font-size: revert !important; line-height: revert !important; max-width: none; }
+
+/* --- small print floor --------------------------------------- */
+.content small, .content-container small { font-size: 0.875rem !important; line-height: 1.5 !important; }
+
+/* --- content gutter and measure ------------------------------
+   PRE-EXISTING BUG, found 6 Dec 2026 and confirmed on the live
+   site: .content is max-width:none with padding:0, so at a 1440px
+   viewport the body text ran the full 1425px, touching both screen
+   edges, at roughly 200 characters per line. This is what "looks
+   bad on PC" was. Tables sit inside .table-wrap so narrowing the
+   column is safe.                                                */
+.content, .content-container {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: max(24px, env(safe-area-inset-left, 0px));
+}
+@media (max-width: 768px) {
+  .content, .content-container { padding-inline: max(18px, env(safe-area-inset-left, 0px)); }
+}
+
+/* --- phones --------------------------------------------------- */
+@media (max-width: 768px) {
+  :root { --fab-read: 16px; }
+  .content p, .content-container p, main p, article p { max-width: none; }
+}
