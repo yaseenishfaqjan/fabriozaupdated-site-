@@ -110,9 +110,24 @@ field** before any keywords are chosen. Use that route.
 Only 3 of the old Pakistan list's 10 were US B2B buyer terms, so changing the
 country alone would still have measured the wrong things.
 
-### Still to do
+### Competitors: 13 of 20, added 6 Dec 2026
 
-**Competitors are not added yet.** The settings gear is inert while the first
-crawl runs ("Gathering keywords data: 0/10"); add them once it completes.
-The nine from the Pakistan campaign are listed above — `mughalapparel.com`
-is the one that matters.
+All nine Pakistani peers from the old campaign, `mughalapparel.com`
+included, plus four genuine US-market rivals the US database surfaced and
+the Pakistan database never could: `mfgmerch.com`, `fullspeed100.com`,
+`argylehaus.com`, `activewearmanufacturer.com`.
+
+Two UI traps when adding them. **Enter does not submit** — five domains
+typed with newlines concatenated into one string and added nothing. And
+clicking into a field that already holds text appends rather than
+replaces. Set the value with the tool's own form input and click the `+`,
+one domain at a time; the last add of a long run silently fails often
+enough that the count is worth re-reading after each batch.
+
+### Baseline on day one
+
+Visibility **0%**, Estimated Traffic **0**, Average Position **100.00** for
+United States (Google) Desktop. That is the honest starting line: the site
+ranks nowhere in the US for these ten terms today, which is the thing being
+fixed, not a measurement fault. Semrush says more data appears the day
+after creation.
