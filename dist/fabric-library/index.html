@@ -372,7 +372,7 @@ cotton can feel better than a 220 GSM basic. Full detail in the
   var body={form_type:'Quote',name:d.get('name')||'',email:d.get('email')||'',
     company:d.get('company')||'',country:'',product_type:'Sampling & MOQ',
     quantity:d.get('quantity')||'',message:d.get('message')||'',
-    source_page:'/sampling-and-moq',gdpr_consent:d.get('privacy')?true:false};
+    source_page:'/fabric-library',gdpr_consent:d.get('privacy')?true:false};
   if(window.fabAttribution) window.fabAttribution(body);
   b.disabled=true; b.textContent='Sending…';
   fetch('/api/csrf.php',{credentials:'same-origin'}).then(function(r){return r.json()})
