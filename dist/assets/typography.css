@@ -81,3 +81,79 @@ section p, section li {
   :root { --fab-read: 16px; }
   .content p, .content-container p, main p, article p { max-width: none; }
 }
+
+/* ============================================================
+   PART 2 - added 2026-12-07 after the owner reviewed the desktop
+   hero. Three separate complaints, three different causes.
+
+   MEASURED, not guessed (1600x830, real browser, video frames
+   sampled from the <canvas> at t=0/1.5/3/4.5s):
+
+   1. "font is white and does not look good"
+      The hero subhead is rgba(255,255,255,0.74) over a PLAYING
+      video, and the scrim behind it is the weakest point of
+      bg-gradient-to-b from-black/80 VIA-BLACK/50 to-black/85 -
+      the 50% stop lands at 47% down the section, which is exactly
+      where the subhead sits. The video also brightens a lot as it
+      plays: its brightest pixel goes from rgb(147,132,97) at t=0
+      to rgb(252,238,219) at t=4.5s. Subhead contrast therefore
+      SWINGS 6.51 -> 4.55 : 1 across one 6-second loop, and 4.55 is
+      a hair over the 4.5 AA floor. Text that changes legibility
+      while you read it is the "doesn't look good" feeling.
+
+   2. "text needs to be bigger"
+      H1 was 56px at a 1600px viewport; subhead 17px; the two hero
+      CTAs 12px (#root .btn-* forces 0.75rem and beats .text-sm).
+
+   3. MY OWN REGRESSION from Part 1. This hero is
+      <section class="relative min-h-[100dvh] ..."> - NOT .hero -
+      so the "section p" rule above leaked in: it pushed the
+      11px .hero-trust line to 17px and pulled the 18px subhead
+      DOWN to 17px. Both are now set explicitly instead of being
+      left to a generic selector. #root exists on exactly 1 file
+      (the homepage), so these are safely scoped.
+   ============================================================ */
+
+/* --- hero: NOT here ------------------------------------------
+   Everything hero-specific lives in assets/fab-ui.css, which is
+   loaded by exactly one page (the homepage) and already owned the
+   hero block. Putting it here too meant two override layers with
+   escalating selectors fighting each other - and fab-ui's
+   "#root h1.hero-headline" (1,1,1) beats anything reasonable this
+   file can write, so the copy that lived here simply lost and
+   looked like it had not been applied.
+   ------------------------------------------------------------ */
+
+/* --- site-wide small-text floor -------------------------------
+   515 visible text nodes under 16px on the homepage alone:
+   2 at 9px, 96 at 10px, 86 at 11px, 95 at 12px, 102 at 13px,
+   67 at 14px. Part 1 only reached <p> and <li>, and this is
+   nearly all <div>/<span> carrying Tailwind utilities.           */
+.text-\[9px\]  { font-size: 11px !important; }
+.text-\[10px\] { font-size: 11.5px !important; }
+.text-\[11px\] { font-size: 12.5px !important; }
+.text-label    { font-size: 12.5px !important; }
+.text-xs       { font-size: 13.5px !important; line-height: 1.45 !important; }
+.text-sm       { font-size: 15px !important;   line-height: 1.5 !important; }
+
+/* --- navigation ----------------------------------------------
+   .fz-nav sets "font-size:100%" on every descendant, so these
+   need the explicit override.                                    */
+.fz-nav__droptog    { font-size: 13px !important; }
+.fz-nav__menu a     { font-size: 13px !important; }
+.fz-nav__panel a    { font-size: 14.5px !important; }
+.fz-nav__colh       { font-size: 11.5px !important; }
+.fz-nav__brand span { font-size: 17px !important; }
+
+/* --- category cards ------------------------------------------- */
+.fab-cat-foot span  { font-size: 12.5px !important; }
+
+/* --- narrow screens: back off so the nav and chips still fit --- */
+@media (max-width: 1100px) {
+  .fz-nav__droptog { font-size: 12px !important; }
+  .fz-nav__menu a  { font-size: 12px !important; }
+}
+@media (max-width: 768px) {
+  .hero-sub { max-width: none !important; }
+  .text-sm  { font-size: 14.5px !important; }
+}

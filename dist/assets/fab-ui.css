@@ -43,11 +43,21 @@
 }
 #root h1.hero-headline {
   letter-spacing: -.012em;
-  font-size: clamp(2rem, 1.1rem + 2.9vw, 3.5rem) !important;
+  /* 2026-12-07: was clamp(2rem, 1.1rem + 2.9vw, 3.5rem) = 56px at 1600px,
+     which the owner called too small. Note the H1 ALSO carries an inline
+     style="font-size: clamp(1.8rem, 4.5vw, 3.6rem)"; this !important beats
+     it, so the inline value is dead and editing it changes nothing. */
+  font-size: clamp(2.3rem, 1.2rem + 3.6vw, 4.5rem) !important;
   line-height: 1.06 !important;
+  /* Instrument Serif ships ONE weight (400), so it cannot be made bolder.
+     Separation from the video comes from the shadow, not from weight. */
+  text-shadow: 0 2px 30px rgba(0, 0, 0, .55), 0 1px 3px rgba(0, 0, 0, .4);
 }
 #root .text-label {
-  font-size: .6875rem;
+  /* kept in step with the site-wide floor in typography.css, which sets
+     .text-label to 12.5px with !important and therefore wins here. Two
+     files disagreeing about one number is how this got confusing. */
+  font-size: .78rem;
   font-weight: 600;
   letter-spacing: .155em;
 }
@@ -73,7 +83,7 @@
 #root .btn-outline {
   border-radius: var(--fab-r-sm);
   padding: .95rem 1.75rem;
-  font-size: .75rem;
+  font-size: .875rem;   /* was .75rem = 12px, on a 1600px hero */
   letter-spacing: .09em;
   font-weight: 600;
 }
@@ -110,17 +120,45 @@
 .fab-dark .text-medium-gray { color: var(--fab-mute-dark) !important; }
 .fab-dark .border-silver-gray { border-color: var(--fab-line-dark); }
 
-/* ---------------------------------------------------------------- hero */
+/* ---------------------------------------------------------------- hero
+   Reworked 2026-12-07. The owner's words were "our font is white and this
+   does not look good", and the cause is measurable rather than aesthetic:
+   this text sits on a PLAYING 6s video whose brightest pixel runs from
+   rgb(147,132,97) at t=0 to rgb(252,238,219) at t=4.5s, under a scrim whose
+   WEAKEST point (the via-black/50 stop, 50% down) is exactly where the
+   subhead sits. Sampled from a canvas, frame by frame, the subhead's
+   contrast swung 6.51 -> 4.55 : 1 inside one loop - 4.55 is a hair over the
+   4.5 AA floor, and text whose legibility changes while you read it is what
+   "doesn't look good" feels like. Fixed in two places: a stronger middle
+   scrim stop below, and opaquer text here. */
 #root #hero .hero-trust {
-  color: rgba(255, 255, 255, .74) !important;
+  color: rgba(255, 255, 255, .92) !important;   /* was .74 */
+  /* set explicitly: this is a <p>, so typography.css's generic "section p"
+     rule was reaching it and had pushed it from 11px to 17px. */
+  font-size: .8125rem !important;
   letter-spacing: .14em;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .5);
 }
-#root #hero .hero-sub { color: rgba(255, 255, 255, .74); }
+#root #hero .hero-sub {
+  color: rgba(255, 255, 255, .95) !important;   /* was .74 */
+  font-size: clamp(1.0625rem, .72rem + .68vw, 1.375rem) !important;
+  line-height: 1.6 !important;
+  max-width: 46ch;
+  margin-inline: auto;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, .5);
+}
 #root #hero .hero-pills span {
-  background: rgba(255, 255, 255, .08);
-  border-color: rgba(255, 255, 255, .16);
-  color: rgba(255, 255, 255, .82);
+  background: rgba(255, 255, 255, .14);
+  border-color: rgba(255, 255, 255, .26);
+  color: rgba(255, 255, 255, .93);
   letter-spacing: .02em;
+}
+/* The scrim itself. Tailwind writes this as
+   "bg-gradient-to-b from-black/80 via-black/50 to-black/85"; the 50% middle
+   stop is the whole problem, so it is lifted to .68 and nudged to 45%. */
+#root #hero [class*="from-black/80"][class*="via-black/50"] {
+  background-image: linear-gradient(
+    rgba(0, 0, 0, .84), rgba(0, 0, 0, .68) 45%, rgba(0, 0, 0, .88)) !important;
 }
 
 /* trust strip directly under the hero — one dark shelf, not a green slab */
