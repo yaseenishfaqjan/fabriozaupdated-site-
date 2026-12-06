@@ -13,12 +13,19 @@ mfgmerch is a link gap, not a content gap.
 
 ## SEQUENCE MATTERS — do not skip step 1
 
-**1. Upload the disavow first.** `tools/disavow/fabrioza-disavow-2026-12-06.txt`,
-2,156 domains, 97% of the profile toxic and nearly all from one network.
-Building new links while that sits live is pushing the car with the handbrake
-on: Google is discounting the domain, so each new link is worth less than it
-should be. This is the owner's action in Search Console — it cannot be done
-from here.
+**1. Upload the disavow first. DONE — 6 Dec 2026, 22:50:01 UTC+5.**
+`tools/disavow/fabrioza-disavow-2026-12-06.txt`, 2,156 domains, 97% of the
+profile toxic and nearly all from one network. Search Console confirms
+**"2156 domains and 0 URLs are disavowed"** on the verified `https://fabrioza.com/`
+property (not the unverified `fabrioza.com` domain property, which would have
+applied to nothing).
+
+Building new links before this was pushing the car with the handbrake on:
+Google was discounting the domain, so each new link was worth less than it
+should be. That constraint is now lifted. **Google applies it gradually as it
+recrawls those links — there is no confirmation screen and no date by which it
+is "finished".** Do not look for one; watch the Semrush position tracking
+instead.
 
 **2. Then build.** Order below is by effort-to-value, not by volume.
 
@@ -69,6 +76,6 @@ built; neither is started.
 
 | item | blocked on |
 |---|---|
-| disavow upload | **owner** — Search Console |
+| ~~disavow upload~~ | **DONE 6 Dec 2026 22:50 UTC+5** — 2,156 domains live |
 | Semrush backlink data (competitor link gap) | API units exhausted on all 12 backlink reports; browser route needs the Chrome extension connected |
 | which pages are non-indexed and why | **owner** — Search Console access |
