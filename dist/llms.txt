@@ -188,6 +188,7 @@ A: We hold no third-party certification we can evidence today, and we will not l
 - Startups: https://fabrioza.com/clothing-manufacturer-for-startups
 - MOQ Calculator: https://fabrioza.com/moq-calculator
 - Tech Pack Template: https://fabrioza.com/tech-pack-template
+- Fabric Library (11 stock fabrics, weight offered per product, composition/knit/finish options): https://fabrioza.com/fabric-library
 - Sampling & MOQ Policy (sampling terms in numbers): https://fabrioza.com/sampling-and-moq
 - Small Batch Manufacturing (20-500 pieces): https://fabrioza.com/small-batch-clothing-manufacturer
 - Manufacturer Certifications Guide (ISO 9001, BSCI, OEKO-TEX explained): https://fabrioza.com/blog/what-certifications-should-a-clothing-manufacturer-have
