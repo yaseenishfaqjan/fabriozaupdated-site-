@@ -1,0 +1,709 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-08",
+  "moq_source": "live site: MOQ from 50, samples from 20",
+  "price_note": "No prices in this file. Every product is quote_on_request.",
+  "lead_time_note": "null on purpose - not yet confirmed by the owner for these models.",
+  "products": [
+    {
+      "sku": "FGA-JKT-001",
+      "name": "Satin Line Jacket",
+      "slug": "satin-line-jacket",
+      "category": "outerwear",
+      "base_fabric": "Polyester satin twill",
+      "gsm_options": [
+        180,
+        210
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve",
+        "collar"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-JKT-002",
+      "name": "Coach Jacket",
+      "slug": "coach-jacket",
+      "category": "outerwear",
+      "base_fabric": "Poly taslan shell",
+      "gsm_options": [
+        200,
+        240
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-JKT-003",
+      "name": "Quilted Bomber Jacket",
+      "slug": "quilted-bomber-jacket",
+      "category": "outerwear",
+      "base_fabric": "Poly shell / quilted lining",
+      "gsm_options": [
+        220,
+        260
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-JKT-004",
+      "name": "Wool Varsity Jacket",
+      "slug": "wool-varsity-jacket",
+      "category": "outerwear",
+      "base_fabric": "Melton wool / leather sleeve",
+      "gsm_options": [
+        600,
+        750
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve",
+        "collar",
+        "pocket"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-JKT-005",
+      "name": "Twill Varsity Jacket",
+      "slug": "twill-varsity-jacket",
+      "category": "outerwear",
+      "base_fabric": "Cotton twill / PU sleeve",
+      "gsm_options": [
+        320,
+        380
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-JKT-006",
+      "name": "Anorak",
+      "slug": "anorak",
+      "category": "outerwear",
+      "base_fabric": "Poly ripstop",
+      "gsm_options": [
+        160,
+        200
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-FLC-007",
+      "name": "Heavyweight Hoodie",
+      "slug": "heavyweight-hoodie",
+      "category": "fleece",
+      "base_fabric": "Heavyweight cotton fleece",
+      "gsm_options": [
+        280,
+        320,
+        380,
+        450
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "dtg",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-FLC-008",
+      "name": "Zip Hoodie",
+      "slug": "zip-hoodie",
+      "category": "fleece",
+      "base_fabric": "Heavyweight cotton fleece",
+      "gsm_options": [
+        280,
+        320,
+        380,
+        450
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "dtg",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-FLC-009",
+      "name": "Crewneck Sweatshirt",
+      "slug": "crewneck-sweatshirt",
+      "category": "fleece",
+      "base_fabric": "Brushed-back fleece",
+      "gsm_options": [
+        280,
+        320,
+        380
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "dtg",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-FLC-010",
+      "name": "Cropped Sweatshirt",
+      "slug": "cropped-sweatshirt",
+      "category": "fleece",
+      "base_fabric": "French terry",
+      "gsm_options": [
+        280,
+        320
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "dtg",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-TEE-011",
+      "name": "Premium T-Shirt",
+      "slug": "premium-t-shirt",
+      "category": "tops",
+      "base_fabric": "Combed ring-spun cotton",
+      "gsm_options": [
+        180,
+        210,
+        240,
+        280
+      ],
+      "decoration": [
+        "embroidery",
+        "screen_print",
+        "dtg",
+        "heat_transfer",
+        "sublimation"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-TEE-012",
+      "name": "Polo Shirt",
+      "slug": "polo-shirt",
+      "category": "tops",
+      "base_fabric": "Cotton pique",
+      "gsm_options": [
+        200,
+        220,
+        240
+      ],
+      "decoration": [
+        "embroidery",
+        "screen_print",
+        "dtg",
+        "heat_transfer",
+        "sublimation"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-JSY-013",
+      "name": "Baseball Jersey",
+      "slug": "baseball-jersey",
+      "category": "jerseys",
+      "base_fabric": "Poly mesh / cotton blend",
+      "gsm_options": [
+        180,
+        210
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-JSY-014",
+      "name": "Basketball Jersey",
+      "slug": "basketball-jersey",
+      "category": "jerseys",
+      "base_fabric": "Performance poly mesh",
+      "gsm_options": [
+        150,
+        180
+      ],
+      "decoration": [
+        "sublimation",
+        "tackle_twill",
+        "embroidery",
+        "screen_print"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-JSY-015",
+      "name": "Football Jersey",
+      "slug": "football-jersey",
+      "category": "jerseys",
+      "base_fabric": "Performance poly mesh",
+      "gsm_options": [
+        180,
+        210
+      ],
+      "decoration": [
+        "sublimation",
+        "tackle_twill",
+        "screen_print"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-JSY-016",
+      "name": "Hockey Jersey",
+      "slug": "hockey-jersey",
+      "category": "jerseys",
+      "base_fabric": "Poly air-knit",
+      "gsm_options": [
+        220,
+        260
+      ],
+      "decoration": [
+        "sublimation",
+        "tackle_twill",
+        "embroidery"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-SET-017",
+      "name": "Tracksuit",
+      "slug": "tracksuit",
+      "category": "sets",
+      "base_fabric": "Poly tricot / French terry",
+      "gsm_options": [
+        260,
+        300,
+        340
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-SET-018",
+      "name": "Fleece Matching Set",
+      "slug": "fleece-matching-set",
+      "category": "sets",
+      "base_fabric": "Heavyweight cotton fleece",
+      "gsm_options": [
+        280,
+        320,
+        380
+      ],
+      "decoration": [
+        "embroidery",
+        "chenille_patch",
+        "tackle_twill",
+        "screen_print",
+        "dtg",
+        "heat_transfer"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_chest",
+        "back",
+        "left_sleeve",
+        "right_sleeve"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-ACC-019",
+      "name": "Graduation Stole",
+      "slug": "graduation-stole",
+      "category": "accessories",
+      "base_fabric": "Polyester satin",
+      "gsm_options": [
+        150,
+        180
+      ],
+      "decoration": [
+        "embroidery",
+        "screen_print"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "left_panel",
+        "right_panel",
+        "back_yoke"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-ACC-020",
+      "name": "Snapback Cap",
+      "slug": "snapback-cap",
+      "category": "headwear",
+      "base_fabric": "Cotton twill / poly mesh",
+      "gsm_options": null,
+      "decoration": [
+        "embroidery",
+        "3d_puff_embroidery",
+        "woven_patch"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_panel",
+        "side_panel",
+        "back",
+        "underbrim"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-ACC-021",
+      "name": "Bucket Hat",
+      "slug": "bucket-hat",
+      "category": "headwear",
+      "base_fabric": "Cotton twill",
+      "gsm_options": null,
+      "decoration": [
+        "embroidery",
+        "3d_puff_embroidery",
+        "woven_patch"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front_panel",
+        "side_panel",
+        "underbrim"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-BAG-022",
+      "name": "Tote Bag",
+      "slug": "tote-bag",
+      "category": "bags",
+      "base_fabric": "Cotton canvas",
+      "gsm_options": [
+        280,
+        340
+      ],
+      "decoration": [
+        "embroidery",
+        "screen_print",
+        "woven_patch"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "front",
+        "back"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-BAG-023",
+      "name": "Duffel Bag",
+      "slug": "duffel-bag",
+      "category": "bags",
+      "base_fabric": "600D poly / canvas",
+      "gsm_options": null,
+      "decoration": [
+        "embroidery",
+        "screen_print",
+        "woven_patch"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "side_panel",
+        "end_panel"
+      ],
+      "spec_status": "proposed"
+    },
+    {
+      "sku": "FGA-ACC-024",
+      "name": "Custom Patches",
+      "slug": "custom-patches",
+      "category": "accessories",
+      "base_fabric": "Chenille / embroidered twill",
+      "gsm_options": null,
+      "decoration": [
+        "chenille",
+        "embroidery",
+        "woven",
+        "leather_debossed"
+      ],
+      "moq": 50,
+      "sample_moq": 20,
+      "lead_time": null,
+      "price_status": "quote_on_request",
+      "size_chart": "standard_us_adult",
+      "customization_zones": [
+        "patch_face"
+      ],
+      "spec_status": "proposed"
+    }
+  ]
+}

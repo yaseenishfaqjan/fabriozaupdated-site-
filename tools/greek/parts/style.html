@@ -1,0 +1,87 @@
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F7F7F5;color:#1A1A1A;line-height:1.6}
+.container{max-width:1000px;margin:0 auto;padding:0 20px}
+.header{background:#0A0A0A;padding:16px 0;border-bottom:2px solid #4A7C59}
+.header-inner{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo img{width:36px;height:36px;border-radius:50%}
+.logo span{color:#fff;font-weight:700;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+.nav-links{display:flex;gap:24px;list-style:none}
+.nav-links a{color:rgba(255,255,255,0.7);text-decoration:none;font-size:13px;font-weight:500}
+.nav-links a:hover{color:#4A7C59}
+.cta-btn{background:#4A7C59;color:#fff;padding:8px 20px;border-radius:4px;text-decoration:none;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.hero{background:#0A0A0A;padding:56px 0 44px;text-align:center}.category-tag{display:inline-block;background:rgba(255,255,255,0.2);color:#fff;padding:6px 16px;border-radius:20px;font-size:0.75rem;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px}.hero .meta{color:rgba(255,255,255,0.85);font-size:0.9rem}.hero .meta span{margin:0 10px}.table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:24px 0}.table-wrap table{margin:0;min-width:640px}
+.hero h1{color:#fff;font-size:clamp(1.7rem,4vw,2.6rem);line-height:1.15;margin-bottom:14px;font-weight:700}
+.hero p{color:rgba(255,255,255,0.72);font-size:1.03rem;max-width:660px;margin:0 auto}
+.section{padding:44px 0}
+.section h2{font-size:clamp(1.3rem,3vw,1.8rem);font-weight:700;margin-bottom:18px;text-align:center}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+thead{background:#0A0A0A;color:#fff}
+th{padding:13px 16px;text-align:left;font-weight:600;font-size:12px;letter-spacing:.5px;text-transform:uppercase}
+td{padding:13px 16px;border-top:1px solid #eee;vertical-align:top}
+.good{color:#2d7a3d;font-weight:700}
+.faq-item{background:#fff;border-radius:10px;padding:20px 24px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.05)}
+.faq-item h3{font-size:15px;margin-bottom:8px}
+.faq-item p{font-size:13.5px;color:#555}
+.cta-section{background:#0A0A0A;padding:44px 0;text-align:center}
+.cta-section h2{color:#fff;margin-bottom:12px}
+.cta-section p{color:rgba(255,255,255,0.6);margin-bottom:22px}
+.btn-primary{background:#4A7C59;color:#fff;padding:14px 32px;border-radius:4px;text-decoration:none;font-weight:700;font-size:13px;letter-spacing:1px;text-transform:uppercase;display:inline-block}
+.footer{background:#0A0A0A;border-top:1px solid rgba(255,255,255,0.08);padding:30px 0}
+.footer p{color:rgba(255,255,255,0.4);font-size:12px;text-align:center}
+.note{max-width:760px;margin:18px auto 0;font-size:13px;color:#666;text-align:center}
+@media(max-width:768px){.nav-links{display:none}}
+
+/* --- floating WhatsApp button (added 24 Oct 2026) --------------------
+   Sits above a.scroll-top (bottom:24px, 44px tall, so it ends at 68px).
+   WhatsApp brand green on purpose: recognised without being read. */
+.wa-fab{position:fixed;bottom:80px;right:24px;z-index:45;width:52px;height:52px;border-radius:50%;background:#25D366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.22);transition:transform .2s ease,box-shadow .2s ease}
+.wa-fab:hover{transform:scale(1.08);box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.wa-fab:focus-visible{outline:3px solid #0b5c2e;outline-offset:3px}
+.wa-fab svg{width:27px;height:27px;fill:#fff;display:block}
+/* 57 of 99 pages have no a.scroll-top, so the 80px clearance would leave
+   the button hovering with nothing beneath it. :has() drops it back down
+   on those pages; browsers without :has() keep 80px, which is harmless. */
+body:not(:has(.scroll-top)) .wa-fab{bottom:24px}
+@media(max-width:768px){.wa-fab{bottom:74px;right:16px;width:50px;height:50px}
+body:not(:has(.scroll-top)) .wa-fab{bottom:16px}}
+@media print{.wa-fab{display:none}}
+/* --- inline landed-cost quote form (added 24 Oct 2026) --------------
+   Light theme on purpose: these pages are #f8f9fa, unlike /brand-launch
+   which is dark. The 16px input size on mobile is NOT cosmetic - iOS
+   Safari auto-zooms any input under 16px and the page jumps. */
+.lq-form{background:#fff;border-radius:12px;padding:26px;margin-top:24px;text-align:left;box-shadow:0 2px 14px rgba(0,0,0,.10)}
+.lq-form .r{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lq-form label{display:block;font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:#5d6b62;margin-bottom:6px;font-weight:600}
+.lq-form input[type=text],.lq-form input[type=email],.lq-form textarea{width:100%;background:#fff;border:1px solid #cfd8d2;color:#1a1a1a;padding:11px 12px;border-radius:8px;font-size:15px;font-family:inherit;margin-bottom:14px;line-height:1.5}
+.lq-form input[type=text]:focus,.lq-form input[type=email]:focus,.lq-form textarea:focus{outline:none;border-color:#4A7C59;box-shadow:0 0 0 3px rgba(74,124,89,.16)}
+.lq-form textarea{min-height:92px;resize:vertical}
+.lq-form label.lq-consent{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:#55605a;line-height:1.6;margin-bottom:16px;text-transform:none;letter-spacing:normal;font-weight:400}
+.lq-form label.lq-consent span{text-transform:none;letter-spacing:normal}
+.lq-consent input{margin-top:3px;width:16px;height:16px;flex:0 0 auto;accent-color:#4A7C59}
+.lq-btn{display:inline-block;width:100%;background:#4A7C59;color:#fff;border:0;padding:14px 28px;border-radius:10px;font-weight:700;font-size:1rem;font-family:inherit;cursor:pointer;transition:background .2s}
+.lq-btn:hover:not(:disabled){background:#3d6749}
+.lq-btn:disabled{opacity:.65;cursor:default}
+.lq-msg{margin-top:13px;font-size:13.5px;line-height:1.6}
+.lq-msg.ok{color:#2d5a3d;font-weight:600}
+.lq-msg.err{color:#b4472e}
+.lq-alt{margin-top:14px;font-size:12.5px;color:rgba(255,255,255,.85);text-align:center}
+.lq-alt a{background:none;background-color:transparent;padding:0;border-radius:0;display:inline;font-weight:600;color:#fff;text-decoration:underline}
+@media(max-width:768px){
+.lq-form{padding:18px}
+.lq-form .r{grid-template-columns:1fr}
+.lq-form input[type=text],.lq-form input[type=email],.lq-form textarea{font-size:16px}
+}
+
+/* --- pre-footer enquiry section (added 25 Oct 2026) -------------------
+   Declares its own background instead of inheriting the page's. These 56
+   pages are not one theme - /brand-launch and others are dark - and the
+   donor form is light by design, so it is given a surface it can rely on
+   rather than whatever happens to be behind it. */
+.lq-section{background:#f8f9fa;padding:52px 0;margin-top:48px;border-top:1px solid #e8e8e8}
+.lq-section .container{max-width:760px}
+.lq-section h2{color:#1a1a1a;font-size:1.5rem;margin:0 0 8px;text-align:center}
+.lq-section .lq-lede{color:#555;margin:0;text-align:center;font-size:1rem}
+@media(max-width:768px){.lq-section{padding:36px 0;margin-top:32px}}
+</style>

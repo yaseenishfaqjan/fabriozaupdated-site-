@@ -21,3 +21,5 @@ LEAD-JUDITH-REPLY-NL.md
 # (tools/worklist.php) is committed; its output never is.
 FOLLOWUP-WORKLIST.md
 __pycache__/
+.build/
+assets-master/

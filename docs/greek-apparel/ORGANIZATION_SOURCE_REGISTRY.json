@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "generated": "2026-12-08",
+  "licence_note": "FABRIOZA holds NO Greek licence. All nine are research_only.",
+  "organizations": [
+    {
+      "id": "apa",
+      "slug": "alpha-phi-alpha",
+      "name": "Alpha Phi Alpha Fraternity, Inc.",
+      "greek_letters": "ΑΦΑ",
+      "common_name": "Alphas",
+      "organization_type": "fraternity",
+      "council": "National Pan-Hellenic Council",
+      "founded_date": "1906-12-04",
+      "founded_year": 1906,
+      "founding_institution": "Cornell University",
+      "official_color_names": [
+        "Black",
+        "Old Gold"
+      ],
+      "preview_colors": [
+        {
+          "name": "Black",
+          "preview_hex": "#0B0B0B",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        },
+        {
+          "name": "Old Gold",
+          "preview_hex": "#C9A227",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        }
+      ],
+      "approved_textile_colors": null,
+      "approved_thread_colors": null,
+      "official_website": "https://apa1906.net",
+      "licensing_reference_url": "https://greeklicensing.com/licensing/info",
+      "licensing_status": "research_only",
+      "licence_evidence": null,
+      "licence_expiry": null,
+      "authorized_territories": [],
+      "authorized_sales_channels": [],
+      "approved_product_categories": [],
+      "approved_asset_references": [],
+      "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
+      "publication_status": "unpublished",
+      "may_publish_branded": false,
+      "source_urls": [
+        "https://apa1906.net",
+        "https://greeklicensing.com/licensing/info"
+      ],
+      "fact_verification": "pending_official_source_check",
+      "research_date": "2026-12-08"
+    },
+    {
+      "id": "aka",
+      "slug": "alpha-kappa-alpha",
+      "name": "Alpha Kappa Alpha Sorority, Inc.",
+      "greek_letters": "ΑΚΑ",
+      "common_name": "AKAs",
+      "organization_type": "sorority",
+      "council": "National Pan-Hellenic Council",
+      "founded_date": "1908-01-15",
+      "founded_year": 1908,
+      "founding_institution": "Howard University",
+      "official_color_names": [
+        "Salmon Pink",
+        "Apple Green"
+      ],
+      "preview_colors": [
+        {
+          "name": "Salmon Pink",
+          "preview_hex": "#F2A7A0",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        },
+        {
+          "name": "Apple Green",
+          "preview_hex": "#8DB600",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        }
+      ],
+      "approved_textile_colors": null,
+      "approved_thread_colors": null,
+      "official_website": "https://aka1908.com",
+      "licensing_reference_url": "https://greeklicensing.com/licensing/info",
+      "licensing_status": "research_only",
+      "licence_evidence": null,
+      "licence_expiry": null,
+      "authorized_territories": [],
+      "authorized_sales_channels": [],
+      "approved_product_categories": [],
+      "approved_asset_references": [],
+      "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
+      "publication_status": "unpublished",
+      "may_publish_branded": false,
+      "source_urls": [
+        "https://aka1908.com",
+        "https://greeklicensing.com/licensing/info"
+      ],
+      "fact_verification": "pending_official_source_check",
+      "research_date": "2026-12-08"
+    },
+    {
+      "id": "kap",
+      "slug": "kappa-alpha-psi",
+      "name": "Kappa Alpha Psi Fraternity, Inc.",
+      "greek_letters": "ΚΑΨ",
+      "common_name": "Kappas",
+      "organization_type": "fraternity",
+      "council": "National Pan-Hellenic Council",
+      "founded_date": "1911-01-05",
+      "founded_year": 1911,
+      "founding_institution": "Indiana University Bloomington",
+      "official_color_names": [
+        "Crimson",
+        "Cream"
+      ],
+      "preview_colors": [
+        {
+          "name": "Crimson",
+          "preview_hex": "#9E1B32",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        },
+        {
+          "name": "Cream",
+          "preview_hex": "#F1E8D6",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        }
+      ],
+      "approved_textile_colors": null,
+      "approved_thread_colors": null,
+      "official_website": "https://kappaalphapsi1911.com",
+      "licensing_reference_url": "https://mediakit.kappaalphapsi1911.com/",
+      "licensing_status": "research_only",
+      "licence_evidence": null,
+      "licence_expiry": null,
+      "authorized_territories": [],
+      "authorized_sales_channels": [],
+      "approved_product_categories": [],
+      "approved_asset_references": [],
+      "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
+      "publication_status": "unpublished",
+      "may_publish_branded": false,
+      "source_urls": [
+        "https://kappaalphapsi1911.com",
+        "https://mediakit.kappaalphapsi1911.com/"
+      ],
+      "fact_verification": "pending_official_source_check",
+      "research_date": "2026-12-08"
+    },
+    {
+      "id": "opp",
+      "slug": "omega-psi-phi",
+      "name": "Omega Psi Phi Fraternity, Inc.",
+      "greek_letters": "ΩΨΦ",
+      "common_name": "Ques",
+      "organization_type": "fraternity",
+      "council": "National Pan-Hellenic Council",
+      "founded_date": "1911-11-17",
+      "founded_year": 1911,
+      "founding_institution": "Howard University",
+      "official_color_names": [
+        "Royal Purple",
+        "Old Gold"
+      ],
+      "preview_colors": [
+        {
+          "name": "Royal Purple",
+          "preview_hex": "#4B2E83",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        },
+        {
+          "name": "Old Gold",
+          "preview_hex": "#C9A227",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        }
+      ],
+      "approved_textile_colors": null,
+      "approved_thread_colors": null,
+      "official_website": "https://oppf.org",
+      "licensing_reference_url": "https://oppf.org/vendors/",
+      "licensing_status": "research_only",
+      "licence_evidence": null,
+      "licence_expiry": null,
+      "authorized_territories": [],
+      "authorized_sales_channels": [],
+      "approved_product_categories": [],
+      "approved_asset_references": [],
+      "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
+      "publication_status": "unpublished",
+      "may_publish_branded": false,
+      "source_urls": [
+        "https://oppf.org",
+        "https://oppf.org/vendors/"
+      ],
+      "fact_verification": "pending_official_source_check",
+      "research_date": "2026-12-08"
+    },
+    {
+      "id": "dst",
+      "slug": "delta-sigma-theta",
+      "name": "Delta Sigma Theta Sorority, Inc.",
+      "greek_letters": "ΔΣΘ",
+      "common_name": "Deltas",
+      "organization_type": "sorority",
+      "council": "National Pan-Hellenic Council",
+      "founded_date": "1913-01-13",
+      "founded_year": 1913,
+      "founding_institution": "Howard University",
+      "official_color_names": [
+        "Crimson",
+        "Cream"
+      ],
+      "preview_colors": [
+        {
+          "name": "Crimson",
+          "preview_hex": "#9E1B32",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        },
+        {
+          "name": "Cream",
+          "preview_hex": "#F1E8D6",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        }
+      ],
+      "approved_textile_colors": null,
+      "approved_thread_colors": null,
+      "official_website": "https://deltasigmatheta.org",
+      "licensing_reference_url": "https://greeklicensing.com/licensing/info",
+      "licensing_status": "research_only",
+      "licence_evidence": null,
+      "licence_expiry": null,
+      "authorized_territories": [],
+      "authorized_sales_channels": [],
+      "approved_product_categories": [],
+      "approved_asset_references": [],
+      "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
+      "publication_status": "unpublished",
+      "may_publish_branded": false,
+      "source_urls": [
+        "https://deltasigmatheta.org",
+        "https://greeklicensing.com/licensing/info"
+      ],
+      "fact_verification": "pending_official_source_check",
+      "research_date": "2026-12-08"
+    },
+    {
+      "id": "pbs",
+      "slug": "phi-beta-sigma",
+      "name": "Phi Beta Sigma Fraternity, Inc.",
+      "greek_letters": "ΦΒΣ",
+      "common_name": "Sigmas",
+      "organization_type": "fraternity",
+      "council": "National Pan-Hellenic Council",
+      "founded_date": "1914-01-09",
+      "founded_year": 1914,
+      "founding_institution": "Howard University",
+      "official_color_names": [
+        "Royal Blue",
+        "Pure White"
+      ],
+      "preview_colors": [
+        {
+          "name": "Royal Blue",
+          "preview_hex": "#1B41A8",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        },
+        {
+          "name": "Pure White",
+          "preview_hex": "#FFFFFF",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        }
+      ],
+      "approved_textile_colors": null,
+      "approved_thread_colors": null,
+      "official_website": "https://phibetasigma1914.org",
+      "licensing_reference_url": "https://greeklicensing.com/licensing/info",
+      "licensing_status": "research_only",
+      "licence_evidence": null,
+      "licence_expiry": null,
+      "authorized_territories": [],
+      "authorized_sales_channels": [],
+      "approved_product_categories": [],
+      "approved_asset_references": [],
+      "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
+      "publication_status": "unpublished",
+      "may_publish_branded": false,
+      "source_urls": [
+        "https://phibetasigma1914.org",
+        "https://greeklicensing.com/licensing/info"
+      ],
+      "fact_verification": "pending_official_source_check",
+      "research_date": "2026-12-08"
+    },
+    {
+      "id": "zpb",
+      "slug": "zeta-phi-beta",
+      "name": "Zeta Phi Beta Sorority, Inc.",
+      "greek_letters": "ΖΦΒ",
+      "common_name": "Zetas",
+      "organization_type": "sorority",
+      "council": "National Pan-Hellenic Council",
+      "founded_date": "1920-01-16",
+      "founded_year": 1920,
+      "founding_institution": "Howard University",
+      "official_color_names": [
+        "Royal Blue",
+        "White"
+      ],
+      "preview_colors": [
+        {
+          "name": "Royal Blue",
+          "preview_hex": "#1B41A8",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        },
+        {
+          "name": "White",
+          "preview_hex": "#FFFFFF",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        }
+      ],
+      "approved_textile_colors": null,
+      "approved_thread_colors": null,
+      "official_website": "https://zphib1920.org",
+      "licensing_reference_url": "https://greeklicensing.com/licensing/info",
+      "licensing_status": "research_only",
+      "licence_evidence": null,
+      "licence_expiry": null,
+      "authorized_territories": [],
+      "authorized_sales_channels": [],
+      "approved_product_categories": [],
+      "approved_asset_references": [],
+      "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
+      "publication_status": "unpublished",
+      "may_publish_branded": false,
+      "source_urls": [
+        "https://zphib1920.org",
+        "https://greeklicensing.com/licensing/info"
+      ],
+      "fact_verification": "pending_official_source_check",
+      "research_date": "2026-12-08"
+    },
+    {
+      "id": "sgr",
+      "slug": "sigma-gamma-rho",
+      "name": "Sigma Gamma Rho Sorority, Inc.",
+      "greek_letters": "ΣΓΡ",
+      "common_name": "SGRhos",
+      "organization_type": "sorority",
+      "council": "National Pan-Hellenic Council",
+      "founded_date": "1922-11-12",
+      "founded_year": 1922,
+      "founding_institution": "Butler University",
+      "official_color_names": [
+        "Royal Blue",
+        "Gold"
+      ],
+      "preview_colors": [
+        {
+          "name": "Royal Blue",
+          "preview_hex": "#1B41A8",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        },
+        {
+          "name": "Gold",
+          "preview_hex": "#C9A227",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        }
+      ],
+      "approved_textile_colors": null,
+      "approved_thread_colors": null,
+      "official_website": "https://sgrho1922.org",
+      "licensing_reference_url": "https://greeklicensing.com/licensing/info",
+      "licensing_status": "research_only",
+      "licence_evidence": null,
+      "licence_expiry": null,
+      "authorized_territories": [],
+      "authorized_sales_channels": [],
+      "approved_product_categories": [],
+      "approved_asset_references": [],
+      "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
+      "publication_status": "unpublished",
+      "may_publish_branded": false,
+      "source_urls": [
+        "https://sgrho1922.org",
+        "https://greeklicensing.com/licensing/info"
+      ],
+      "fact_verification": "pending_official_source_check",
+      "research_date": "2026-12-08"
+    },
+    {
+      "id": "ipt",
+      "slug": "iota-phi-theta",
+      "name": "Iota Phi Theta Fraternity, Inc.",
+      "greek_letters": "ΙΦΘ",
+      "common_name": "Iotas",
+      "organization_type": "fraternity",
+      "council": "National Pan-Hellenic Council",
+      "founded_date": "1963-09-19",
+      "founded_year": 1963,
+      "founding_institution": "Morgan State University",
+      "official_color_names": [
+        "Charcoal Brown",
+        "Gilded Gold"
+      ],
+      "preview_colors": [
+        {
+          "name": "Charcoal Brown",
+          "preview_hex": "#4A3728",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        },
+        {
+          "name": "Gilded Gold",
+          "preview_hex": "#C9A227",
+          "status": "PROVISIONAL - website preview only",
+          "approved_for_manufacturing": false
+        }
+      ],
+      "approved_textile_colors": null,
+      "approved_thread_colors": null,
+      "official_website": "https://iotaphitheta.org",
+      "licensing_reference_url": "https://iotaphitheta.org/become-a-vendor/",
+      "licensing_status": "research_only",
+      "licence_evidence": null,
+      "licence_expiry": null,
+      "authorized_territories": [],
+      "authorized_sales_channels": [],
+      "approved_product_categories": [],
+      "approved_asset_references": [],
+      "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
+      "publication_status": "unpublished",
+      "may_publish_branded": false,
+      "source_urls": [
+        "https://iotaphitheta.org",
+        "https://iotaphitheta.org/become-a-vendor/"
+      ],
+      "fact_verification": "pending_official_source_check",
+      "research_date": "2026-12-08"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+keyword,intent,target_url,priority,search_volume,difficulty,source,research_date,notes
+greek apparel manufacturer,commercial,/greek-apparel,P1,,,NOT_MEASURED,2026-12-08,Primary head term for the division
+custom greek apparel manufacturer,commercial,/greek-apparel,P1,,,NOT_MEASURED,2026-12-08,Head term + custom modifier
+fraternity apparel manufacturer,commercial,/greek-apparel,P1,,,NOT_MEASURED,2026-12-08,
+sorority apparel manufacturer,commercial,/greek-apparel,P1,,,NOT_MEASURED,2026-12-08,
+greek apparel wholesale,commercial,/greek-apparel/wholesale-manufacturing,P1,,,NOT_MEASURED,2026-12-08,Buyer = licensed brand
+wholesale fraternity apparel,commercial,/greek-apparel/wholesale-manufacturing,P1,,,NOT_MEASURED,2026-12-08,
+greek apparel private label,commercial,/greek-apparel/wholesale-manufacturing,P1,,,NOT_MEASURED,2026-12-08,"OEM intent, high value"
+oem greek apparel manufacturer,commercial,/greek-apparel/wholesale-manufacturing,P2,,,NOT_MEASURED,2026-12-08,
+custom fraternity jackets,commercial,/greek-apparel/products,P1,,,NOT_MEASURED,2026-12-08,Satin line + varsity
+custom sorority jackets,commercial,/greek-apparel/products,P1,,,NOT_MEASURED,2026-12-08,
+satin line jackets custom,commercial,/greek-apparel/products,P1,,,NOT_MEASURED,2026-12-08,Category-defining garment
+custom varsity jackets fraternity,commercial,/greek-apparel/products,P2,,,NOT_MEASURED,2026-12-08,
+custom greek hoodies bulk,commercial,/greek-apparel/products,P2,,,NOT_MEASURED,2026-12-08,
+custom graduation stoles bulk,commercial,/greek-apparel/products,P2,,,NOT_MEASURED,2026-12-08,Seasonal: spring
+custom chenille patches greek,commercial,/greek-apparel/products,P2,,,NOT_MEASURED,2026-12-08,
+chapter bulk apparel order,commercial,/greek-apparel/chapter-bulk-orders,P1,,,NOT_MEASURED,2026-12-08,
+bulk sorority shirts,commercial,/greek-apparel/chapter-bulk-orders,P2,,,NOT_MEASURED,2026-12-08,
+fraternity merchandise supplier,commercial,/greek-apparel/wholesale-manufacturing,P2,,,NOT_MEASURED,2026-12-08,
+greek apparel minimum order quantity,informational,/greek-apparel/chapter-bulk-orders,P3,,,NOT_MEASURED,2026-12-08,Answered on page
+greek apparel manufacturer overseas,commercial,/greek-apparel/wholesale-manufacturing,P3,,,NOT_MEASURED,2026-12-08,
+alumni chapter apparel custom,commercial,/greek-apparel/chapter-bulk-orders,P3,,,NOT_MEASURED,2026-12-08,
+homecoming apparel bulk order,commercial,/greek-apparel/chapter-bulk-orders,P3,,,NOT_MEASURED,2026-12-08,Seasonal: autumn
