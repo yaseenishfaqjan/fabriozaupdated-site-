@@ -1,8 +1,10 @@
 sku,slug,view,model,resolution,bytes,cost_usd,colourway,approved,generated
 FGA-ACC-019,graduation-stole,hero,gemini-3.1-flash-image,2K,5790147,0.101,brand_neutral,False,2026-12-08T01:51:07
+FGA-ACC-020,snapback-cap,hero,gemini-3.1-flash-image,2K,6340190,0.101,brand_neutral,False,2026-12-08T02:01:31
 FGA-ACC-021,bucket-hat,hero,gemini-3.1-flash-image,2K,6004351,0.101,brand_neutral,False,2026-12-08T01:48:38
 FGA-ACC-024,custom-patches,hero,gemini-3.1-flash-image,2K,6580033,0.101,brand_neutral,False,2026-12-08T01:50:40
 FGA-BAG-022,tote-bag,hero,gemini-3.1-flash-image,2K,6040523,0.101,brand_neutral,False,2026-12-08T01:51:07
+FGA-BAG-023,duffel-bag,hero,gemini-3.1-flash-image,2K,6348711,0.101,brand_neutral,False,2026-12-08T01:56:28
 FGA-FLC-007,heavyweight-hoodie,hero,gemini-3.1-flash-image,2K,6054734,0.101,brand_neutral,False,2026-12-08T01:39:18
 FGA-FLC-008,zip-hoodie,hero,gemini-3.1-flash-image,2K,6161404,0.101,brand_neutral,False,2026-12-08T01:39:43
 FGA-FLC-009,crewneck-sweatshirt,hero,gemini-3.1-flash-image,2K,6042055,0.101,brand_neutral,False,2026-12-08T01:51:07
@@ -22,4 +24,4 @@ FGA-SET-018,fleece-matching-set,hero,gemini-3.1-flash-image,2K,5307469,0.101,bra
 FGA-TEE-011,premium-t-shirt,hero,gemini-3.1-flash-image,2K,5448058,0.101,brand_neutral,False,2026-12-08T01:41:50
 FGA-TEE-012,polo-shirt,hero,gemini-3.1-flash-image,2K,6460119,0.101,brand_neutral,False,2026-12-08T01:42:35
 
-TOTAL,,,,,130636408,2.22,,,
+TOTAL,,,,,143325309,2.42,,,

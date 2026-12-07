@@ -10,20 +10,19 @@ not estimated.
 | Published pages | **4** |
 | Unpublished collection drafts (noindex, not in sitemap) | **9** |
 | Garment models in catalogue | **24** |
-| Product images generated | **22 of 24** |
+| Product images generated | **24 of 24** |
 | Nav link added to | **139 pages** |
 | Sitemap URLs | **160** |
 
 ## 2. Spend
 
-**$2.22** of the $10.00 pilot budget, against $202.51 trial credit.
+**$2.42** of the $10.00 pilot budget, against $202.51 trial credit.
 All images 2K (1856×2304) at $0.101. Per-image cost is recorded individually
 in `AI_COST_TRACKER.csv`.
 
 ## 3. Not finished
 
-- `duffel-bag` - image not generated
-- `snapback-cap` - image not generated
+- Nothing outstanding on images.
 
 - **Colour-correction pipeline is designed but not built.** Not needed for the
   neutral colourway that ships; required before any organization colourway.
@@ -43,7 +42,7 @@ published page names an organization. See `LICENSING_READINESS.md`.
 
 1. **Apply for Greek vendor licences, or manufacture for existing licensees?**
    The second needs no licence and is already positioned on the live pages.
-2. **Approve or reject the 22 generated images.** Everything is
+2. **Approve or reject the 24 generated images.** Everything is
    `approved: false` in the manifest. Generation is not approval.
 3. **Certificate numbers** for the ISO 9001 / BSCI / OEKO-TEX / GOTS claims the
    site already makes — still outstanding from before this work.
