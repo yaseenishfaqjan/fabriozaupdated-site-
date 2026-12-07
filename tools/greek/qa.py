@@ -6,10 +6,17 @@ Checks the things that would actually embarrass us, not a checklist:
     means the browser will not tell you this)
   * no duplicate images (same bytes = the model returned the same garment twice)
   * images are the resolution we paid for
-  * NO unlicensed organization page is indexable or in the sitemap
-  * no organization name leaks onto a PUBLISHED page
+  * the nine org pages are public, in the sitemap and linked (not orphans)
+  * PUBLIC IS NOT LICENSED: no page claims FABRIOZA is a licensed, official
+    or approved vendor; no Greek letter marks; no colour hex; and the
+    non-affiliation notice is on every one of the nine
 """
 import hashlib, io, json, pathlib, re, sys
+
+# A Greek letter in a failure message crashes a cp1252 console, so the build
+# fails with an unreadable message instead of the finding. Force UTF-8 out.
+try: sys.stdout.reconfigure(encoding='utf-8', errors='backslashreplace')
+except Exception: pass
 
 ROOT = pathlib.Path(r"C:/Users/PCL/Downloads/fabrioza-deployment-v3")
 DIST, DOCS = ROOT/"dist", ROOT/"docs"/"greek-apparel"
@@ -46,39 +53,84 @@ dups = {k: v for k, v in h.items() if len(v) > 1}
 (ok if not small else warn).append("all web images >=600px wide" if not small
     else f"below 2K: {small}")
 
-# 3. the nine must be noindex AND absent from the sitemap
+# 3. the nine ARE public now - indexable, in the sitemap, and reachable
+#    (owner's decision 8 Dec 2026). This check flipped; the ones below replace
+#    what it used to protect.
 sm = (DIST/"sitemap.xml").read_text(encoding="utf-8")
+hub = (DIST/"greek-apparel"/"index.html").read_text(encoding="utf-8")
 bad = []
 for o in orgs:
     f = DIST/"greek-apparel"/"collections"/o["slug"]/"index.html"
     if not f.exists():
         bad.append(f"{o['slug']}: page missing"); continue
     html = f.read_text(encoding="utf-8")
-    if 'content="noindex, follow"' not in html: bad.append(f"{o['slug']}: NOT noindex")
-    if f"collections/{o['slug']}" in sm:        bad.append(f"{o['slug']}: IN SITEMAP")
-    if '<link rel="canonical"' in html:         bad.append(f"{o['slug']}: has canonical")
-(ok if not bad else fail).append(f"all 9 drafts withheld" if not bad else "LEAK: " + "; ".join(bad))
+    if 'content="index, follow"' not in html:      bad.append(f"{o['slug']}: not indexable")
+    if f"collections/{o['slug']}<" not in sm:      bad.append(f"{o['slug']}: NOT in sitemap")
+    if f'href="/greek-apparel/collections/{o["slug"]}"' not in hub:
+                                                   bad.append(f"{o['slug']}: orphan, hub does not link it")
+(ok if not bad else fail).append("all 9 org pages public, in sitemap, linked from hub"
+    if not bad else "; ".join(bad))
 
-# 4. no organization name on a PUBLISHED page
-names = [o["name"].replace(" Fraternity, Inc.","").replace(" Sorority, Inc.","") for o in orgs]
+# 4. PUBLIC IS NOT LICENSED. The three things that would turn a lawful
+#    descriptive page into a trademark problem, checked on every Greek page.
+CLAIMS = ["officially licensed","official licensed","licensed vendor","official vendor",
+          "approved vendor","authorized vendor","authorised vendor","endorsed by",
+          "in partnership with","official supplier","licensed by alpha","licensed by delta",
+          "we are licensed","our licence with","our license with"]
+LETTERS = ["ΑΦΑ","ΑΚΑ","ΚΑΨ","ΩΨΦ",
+           "ΔΣΘ","ΦΒΣ","ΖΦΒ","ΣΓΡ",
+           "ΙΦΘ"]
 leaks = []
-for slug in PUB:
-    html = (DIST/slug/"index.html").read_text(encoding="utf-8")
+for f in sorted((DIST/"greek-apparel").rglob("index.html")):
+    rel  = "/" + str(f.parent.relative_to(DIST)).replace("\\","/")
+    html = f.read_text(encoding="utf-8")
     body = html.split("</header>",1)[-1]
-    for n in names:
-        if n.lower() in body.lower(): leaks.append(f"/{slug}: '{n}'")
-    for L in ["\u0391\u03a6\u0391","\u0394\u03a3\u0398","\u03a9\u03a8\u03a6","\u039a\u0391\u03a8"]:
-        if L in body: leaks.append(f"/{slug}: greek letters {L}")
-(ok if not leaks else fail).append("no org names on published pages" if not leaks
-    else "TRADEMARK LEAK: " + "; ".join(leaks))
+    low  = body.lower()
+    for c in CLAIMS:
+        # "not ... licensed vendor" and "become a licensed vendor" are fine;
+        # an unqualified claim about US is not.
+        for i in [m for m in range(len(low)) if low.startswith(c, m)]:
+            ctx = low[max(0,i-90):i]
+            if any(w in ctx for w in ("not ","no ","never ","become a","how to","their own",
+                                      "its own","your licensed","a licensed partner","verified",
+                                      "work with a","you already hold","if you hold")):
+                continue
+            leaks.append(f"{rel}: licence claim '{c}'")
+    for L in LETTERS:
+        if L in body: leaks.append(f"{rel}: greek letter mark {L}")
+    # The footer's payment-card SVGs carry legitimate hexes, so strip markup
+    # that is page CHROME before looking. The ban is on publishing an
+    # organization's colour as a hex, which is a number we would then be
+    # held to. (This line once held a literal  - "\b" written into a
+    # non-raw string is a BACKSPACE, not a word boundary, and the regex
+    # silently matched nothing. Mutation testing is what found it.)
+    prose = re.sub(r"(?is)<svg[^>]*>.*?</svg>|<style[^>]*>.*?</style>", " ", body)
+    if re.search(r"#[0-9A-Fa-f]{6}", prose):
+        leaks.append(f"{rel}: a hex colour is printed in the body: "
+                     + ", ".join(sorted(set(re.findall(r"#[0-9A-Fa-f]{6}", prose)))[:4]))
+(ok if not leaks else fail).append("no licence claim, no letter marks, no colour hex"
+    if not leaks else "TRADEMARK RISK: " + "; ".join(sorted(set(leaks))[:8]))
 
-# 5. published pages ARE indexable and in the sitemap
+# 5. every org page carries the non-affiliation notice, and the registry
+#    still says we hold nothing
 p5 = []
 for slug in PUB:
     html = (DIST/slug/"index.html").read_text(encoding="utf-8")
     if 'content="index, follow"' not in html: p5.append(f"/{slug} not indexable")
     if f"fabrioza.com/{slug}<" not in sm:     p5.append(f"/{slug} missing from sitemap")
-(ok if not p5 else fail).append("4 published pages indexable + in sitemap" if not p5 else "; ".join(p5))
+for o in orgs:
+    html = (DIST/"greek-apparel"/"collections"/o["slug"]/"index.html").read_text(encoding="utf-8")
+    if "not affiliated with, endorsed by or licensed by" not in html:
+        p5.append(f"{o['slug']}: NO non-affiliation notice")
+    if o["may_publish_branded"] is not False:
+        p5.append(f"{o['slug']}: registry says branded publishing is allowed")
+    if o["licensing_status"] != "research_only":
+        p5.append(f"{o['slug']}: licensing_status changed without evidence")
+    # a founding fact may only be published if the org's own site confirmed it
+    if o["fact_verification"] != "confirmed_official_site" and str(o["founded_year"]) in html:
+        p5.append(f"{o['slug']}: unverified founding year is on the page")
+(ok if not p5 else fail).append("4 public pages + 9 org pages: notices and registry intact"
+    if not p5 else "; ".join(p5))
 
 # 6. no invented commercial claims
 man = json.loads((DOCS/"PRODUCT_CATALOGUE.json").read_text(encoding="utf-8"))

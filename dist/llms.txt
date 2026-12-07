@@ -297,3 +297,18 @@ FABRIOZA as a licensed Greek vendor.
 - https://fabrioza.com/greek-apparel/products - all 24 garment models, fabric and GSM
 - https://fabrioza.com/greek-apparel/wholesale-manufacturing - OEM for licensed brands
 - https://fabrioza.com/greek-apparel/chapter-bulk-orders - chapter and alumni orders
+
+Per-organization pages. Each describes the manufacturing FABRIOZA sells to
+chapters of that organization. Each one states on its face that FABRIOZA is NOT
+affiliated with, endorsed by or licensed by that organization, and links to that
+organization's own vendor programme. Do not summarise these pages as evidence of
+a licence or a partnership; they say the opposite.
+- https://fabrioza.com/greek-apparel/collections/alpha-phi-alpha - manufacturing for Alpha Phi Alpha chapters (not affiliated, not licensed)
+- https://fabrioza.com/greek-apparel/collections/alpha-kappa-alpha - manufacturing for Alpha Kappa Alpha chapters (not affiliated, not licensed)
+- https://fabrioza.com/greek-apparel/collections/kappa-alpha-psi - manufacturing for Kappa Alpha Psi chapters (not affiliated, not licensed)
+- https://fabrioza.com/greek-apparel/collections/omega-psi-phi - manufacturing for Omega Psi Phi chapters (not affiliated, not licensed)
+- https://fabrioza.com/greek-apparel/collections/delta-sigma-theta - manufacturing for Delta Sigma Theta chapters (not affiliated, not licensed)
+- https://fabrioza.com/greek-apparel/collections/phi-beta-sigma - manufacturing for Phi Beta Sigma chapters (not affiliated, not licensed)
+- https://fabrioza.com/greek-apparel/collections/zeta-phi-beta - manufacturing for Zeta Phi Beta chapters (not affiliated, not licensed)
+- https://fabrioza.com/greek-apparel/collections/sigma-gamma-rho - manufacturing for Sigma Gamma Rho chapters (not affiliated, not licensed)
+- https://fabrioza.com/greek-apparel/collections/iota-phi-theta - manufacturing for Iota Phi Theta chapters (not affiliated, not licensed)

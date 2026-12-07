@@ -3,8 +3,11 @@
 
 PUBLISHED pages carry NO organization name, letters, crest or colourway.
 FABRIOZA holds no Greek licence; a page that sells 'Delta Sigma Theta hoodies'
-is a trademark problem, not an SEO opportunity. The nine collection pages are
-built but ship noindex and stay out of the sitemap until a licence exists.
+is a trademark problem. The nine collection pages went PUBLIC on 8 Dec 2026 on
+the owner's instruction. They use each organization's NAME descriptively, carry
+a non-affiliation notice, publish no marks and no colour hex, and claim no
+licence. may_publish_branded is still False and qa.py fails the build if any of
+that slips.
 
 Claims are copied from what the live site already says (ISO 9001, amfori BSCI,
 OEKO-TEX, GOTS, MOQ 50 / 20 for new brands, quote in 24h). Nothing new is
@@ -14,6 +17,7 @@ import sys, pathlib, json
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from page import page
 from registry import build as build_orgs
+from org_editorial import ORG_EDIT
 from catalogue import CATALOGUE
 
 ROOT = pathlib.Path(r"C:/Users/PCL/Downloads/fabrioza-deployment-v3")
@@ -82,6 +86,10 @@ def main():
     built = []
 
     # ---------- 1. hub ----------
+    ORG_LINKS = ('<div class="g-two">' + "".join(
+        f'<a class="g-pill" href="/greek-apparel/collections/{o["slug"]}">'
+        f'{o["name"].split(" Fraternity")[0].split(" Sorority")[0]}</a>'
+        for o in ORGS) + "</div>")
     body = f"""
 <p class="lede" style="font-size:1.1rem">FABRIOZA manufactures custom Greek-life apparel for
 licensed brands, retailers and chapters &mdash; satin line jackets, wool varsity, heavyweight
@@ -99,6 +107,13 @@ construction in a neutral colourway; your colours, trims and decoration are spec
 {cards([p for p in CATALOGUE if p["category"] in ("outerwear","fleece")][:8])}
 <p><a href="/greek-apparel/products">See all 24 garment models &rarr;</a></p>
 {CAPS}
+
+<h2>Organizations our customers order for</h2>
+<p>One page per National Pan-Hellenic Council organization, covering what chapters of each
+usually order and how we build it. FABRIOZA is not affiliated with or licensed by any of
+them &mdash; each page says so, and each points at that organization&rsquo;s own vendor
+programme.</p>
+{ORG_LINKS}
 
 <h2>How an order runs</h2>
 <ol>
@@ -219,48 +234,110 @@ toward the minimum; mixed <em>styles</em> do not, because each style is its own 
       cta_p="Send the garment, the roster size and your event date.",
       cta_btn="Get a Chapter Quote", body=body)))
 
-    # ---------- 5. nine collection pages, UNPUBLISHED ----------
+    # ---------- 5. nine collection pages, PUBLIC (owner's decision, 8 Dec 2026) ----------
+    # These went public on the owner's instruction. PUBLIC IS NOT LICENSED.
+    # Hard rules, enforced by qa.py:
+    #   - the organization's NAME only; never its letters, crest, shield or seal
+    #   - no sentence claiming FABRIOZA is a licensed/official/approved vendor
+    #   - a non-affiliation notice on every page
+    #   - no colour hex published; colour NAMES only, and only where the
+    #     organization's own site stated them
+    #   - founding facts only where fact_verification == 'confirmed_official_site'
     for o in ORGS:
-        yr, inst = o["founded_year"], o["founding_institution"]
-        cols = " and ".join(o["official_color_names"])
+        ed  = ORG_EDIT[o["id"]]
+        nm  = o["name"]
+        short = nm.split(" Fraternity")[0].split(" Sorority")[0]
+        confirmed = o["fact_verification"] == "confirmed_official_site"
+        cols_ok   = o["colour_name_verification"] == "colour_names_confirmed"
+
+        rows = []
+        if confirmed:
+            rows.append(f'<tr><td><strong>Founded</strong></td><td>{o["founded_year"]}, '
+                        f'{o["founding_institution"]}</td></tr>')
+        rows.append(f'<tr><td><strong>Council</strong></td><td>{o["council"]}</td></tr>')
+        if cols_ok:
+            rows.append('<tr><td><strong>Official colours</strong></td><td>'
+                        + " and ".join(o["official_color_names"])
+                        + ' <span class="sku">as published by the organization</span></td></tr>')
+        rows.append(f'<tr><td><strong>Official website</strong></td><td>'
+                    f'<a href="{o["official_website"]}" rel="nofollow noopener" target="_blank">'
+                    f'{o["official_website"].replace("https://","")}</a></td></tr>')
+        if confirmed:
+            rows.append(f'<tr><td><strong>Source for the above</strong></td><td>'
+                        f'<a href="{o["fact_source_url"]}" rel="nofollow noopener" target="_blank">'
+                        f'checked 8 Dec 2026</a></td></tr>')
+        ref_table = "<table><tbody>" + "".join(rows) + "</tbody></table>"
+
+        unver = ""
+        if not confirmed:
+            unver = ('<div class="g-note">We do not restate '
+                     f'{nm}&rsquo;s founding history here. Its official site did not serve us a '
+                     'page we could verify against, and we would rather publish nothing than '
+                     'publish something we have not checked. '
+                     f'<a href="{o["official_website"]}" rel="nofollow noopener" target="_blank">'
+                     'Read it from the source.</a></div>')
+
+        faq_html = "".join(
+            f"<h3>{q}</h3>\n<p>{a}</p>\n" for q, a in ed["faq"])
+
         body = f"""
-<div class="g-warn"><strong>This page is not published.</strong> It carries
-<code>noindex</code>, is absent from the sitemap, and is linked from nothing. FABRIOZA holds
-no licence from {o["name"]}. It exists so the collection is ready to review the day a licence
-is granted &mdash; and not one day before.<br><br>
-Licensing status: <strong>{o["licensing_status"]}</strong> &middot;
-reference: <a href="{o["licensing_reference_url"]}" rel="nofollow">{o["licensing_reference_url"]}</a></div>
+<p class="lede" style="font-size:1.1rem">{ed["lede"]}</p>
+
+<div class="g-warn"><strong>FABRIOZA is not affiliated with, endorsed by or licensed by
+{nm}</strong> &mdash; we are a garment manufacturer. The organization&rsquo;s name is used here only to
+describe who our customers are. Its name, letters, crest, shield, seal and founders&rsquo;
+imagery are its own protected marks, and we do not apply them to any garment or any image on
+this site without written authorisation from the rights holder or its licensee.
+{"" if not o["vendor_programme_url"] else f'<br><br>{short} runs its own vendor programme &mdash; <a href="{o["vendor_programme_url"]}" rel="nofollow noopener" target="_blank">start there</a> if you need licensed, decorated goods.'}</div>
+
+<h2>What we actually do for {short} chapters</h2>
+<p>We manufacture the garment. Fabric, pattern, cut, sew, finish and &mdash; where you hold the
+right to it, or your licensed partner does &mdash; decoration. Our focus for these orders is
+{ed["focus"]}. Minimum is 50 pieces per style and per colourway, with a sample run from 20.</p>
+{cards([p for p in CATALOGUE if p["sku"] in ed["skus"]])}
+<p><a href="/greek-apparel/products">See all 24 garment models &rarr;</a></p>
 
 <h2>Organization reference</h2>
-<table><tbody>
-<tr><td><strong>Founded</strong></td><td>{yr}, {inst}</td></tr>
-<tr><td><strong>Council</strong></td><td>{o["council"]}</td></tr>
-<tr><td><strong>Official colours</strong></td><td>{cols}</td></tr>
-<tr><td><strong>Official website</strong></td><td><a href="{o["official_website"]}" rel="nofollow">{o["official_website"]}</a></td></tr>
-<tr><td><strong>Fact verification</strong></td><td>{o["fact_verification"]}</td></tr>
-</tbody></table>
+<p>Published so you can check us against the source rather than take our word for it.</p>
+{ref_table}
+{unver}
 
-<div class="g-note"><strong>Colour warning.</strong> The hex values in our registry are
-<em>provisional preview values only</em>, chosen to sit near the published colour names. They
-are not supplied by {o["name"]}, not approved by anyone, and must never be quoted to a
-customer or sent to a dyehouse. Approved textile and thread references are null until the
-licensor supplies them.</div>
+<div class="g-note"><strong>On colour.</strong> We do not publish hex values for any
+organization&rsquo;s colours and we will not quote a garment from one. Colour is matched to a
+physical swatch or a Pantone reference that you or your licensor supplies, confirmed by a lab
+dip that you sign off before bulk. A colour read off a screen is not a colour we can dye to.</p></div>
 
-<h2>Proposed garments</h2>
-<p>Drawn from the standard <a href="/greek-apparel/products">range</a>. No organization marks
-are applied to any image on this site.</p>
-{cards([p for p in CATALOGUE if p["sku"] in ("FGA-JKT-001","FGA-JKT-004","FGA-FLC-007","FGA-TEE-011","FGA-ACC-019","FGA-JSY-013")])}
+{CAPS}
+
+<h2>Questions {short} chapters ask us</h2>
+{faq_html}
+{FOOT}
 """
+        faq_schema = {"@type":"FAQPage","mainEntity":[
+            {"@type":"Question","name":q,
+             "acceptedAnswer":{"@type":"Answer","text":a}} for q, a in ed["faq"]]}
         built.append((f"greek-apparel/collections/{o['slug']}", page(
           slug=f"greek-apparel/collections/{o['slug']}",
-          title=f"{o['name']} &mdash; collection draft (unpublished) | FABRIOZA",
-          desc="Internal draft. Not published, not licensed, not indexed.",
-          h1=f"{o['name']}", tag="Unpublished draft &middot; no licence held",
-          meta_bits=[f"Founded {yr}", o["council"], "Licensing: research only"],
-          crumb=o["name"], noindex=True,
-          cta_h="This collection is not available", 
-          cta_p="No licence is held for this organization. Nothing here can be ordered.",
-          cta_btn="Back to Greek Apparel", body=body)))
+          title=f"{short} Custom Apparel Manufacturer &mdash; Chapter Bulk Orders | FABRIOZA",
+          desc=(f"Custom apparel manufacturing for {nm} chapters: {ed['focus']}. "
+                f"MOQ 50 per style, sample from 20, quote in 24 hours. "
+                f"FABRIOZA is not affiliated with or licensed by {short}."),
+          h1=f"{short} Chapter Apparel, Made to Order",
+          tag="Garment manufacturing &middot; not an affiliated or licensed vendor",
+          meta_bits=["MOQ 50 per style","Sample from 20","Quote in 24 hours","Cut &amp; sew, not blanks"],
+          crumb=short, noindex=False,
+          cta_h=f"Quote a {short} Chapter Order",
+          cta_p="Send the garment, the roster size and the date you need them in hand.",
+          cta_btn="Get a Chapter Quote", body=body,
+          schema={"@context":"https://schema.org","@graph":[
+            {"@type":"WebPage","@id":f"https://fabrioza.com/greek-apparel/collections/{o['slug']}#webpage",
+             "url":f"https://fabrioza.com/greek-apparel/collections/{o['slug']}",
+             "name":f"{short} Custom Apparel Manufacturer | FABRIOZA"},
+            {"@type":"Service","name":f"Custom apparel manufacturing for {short} chapters",
+             "provider":{"@type":"Organization","name":"FABRIOZA","url":"https://fabrioza.com"},
+             "serviceType":"Custom apparel manufacturing",
+             "areaServed":{"@type":"Country","name":"United States"}},
+            faq_schema]})))
 
     print(f"built {len(built)} pages")
     for slug, n in built: print(f"  {n:>7,} B  /{slug}")

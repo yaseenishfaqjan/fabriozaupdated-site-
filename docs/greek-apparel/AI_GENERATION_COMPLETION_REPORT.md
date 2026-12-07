@@ -12,7 +12,7 @@ not estimated.
 | Garment models in catalogue | **24** |
 | Product images generated | **24 of 24** |
 | Nav link added to | **139 pages** |
-| Sitemap URLs | **160** |
+| Sitemap URLs | **169** |
 
 ## 2. Spend
 

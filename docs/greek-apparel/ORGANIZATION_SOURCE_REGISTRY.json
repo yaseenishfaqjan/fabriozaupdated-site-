@@ -44,14 +44,19 @@
       "approved_product_categories": [],
       "approved_asset_references": [],
       "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
-      "publication_status": "unpublished",
+      "publication_status": "published_unbranded",
       "may_publish_branded": false,
       "source_urls": [
         "https://apa1906.net",
-        "https://greeklicensing.com/licensing/info"
+        "https://greeklicensing.com/licensing/info",
+        "https://apa1906.net/"
       ],
-      "fact_verification": "pending_official_source_check",
-      "research_date": "2026-12-08"
+      "fact_verification": "confirmed_official_site",
+      "fact_source_url": "https://apa1906.net/",
+      "colour_name_verification": "colour_names_unconfirmed",
+      "vendor_programme_url": "https://apa1906.net/licensing-application/",
+      "research_date": "2026-12-08",
+      "verification_date": "2026-12-08"
     },
     {
       "id": "aka",
@@ -94,14 +99,19 @@
       "approved_product_categories": [],
       "approved_asset_references": [],
       "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
-      "publication_status": "unpublished",
+      "publication_status": "published_unbranded",
       "may_publish_branded": false,
       "source_urls": [
         "https://aka1908.com",
-        "https://greeklicensing.com/licensing/info"
+        "https://greeklicensing.com/licensing/info",
+        "https://aka1908.com/about/our-history/"
       ],
-      "fact_verification": "pending_official_source_check",
-      "research_date": "2026-12-08"
+      "fact_verification": "confirmed_official_site",
+      "fact_source_url": "https://aka1908.com/about/our-history/",
+      "colour_name_verification": "colour_names_confirmed",
+      "vendor_programme_url": "https://aka1908.com",
+      "research_date": "2026-12-08",
+      "verification_date": "2026-12-08"
     },
     {
       "id": "kap",
@@ -144,14 +154,19 @@
       "approved_product_categories": [],
       "approved_asset_references": [],
       "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
-      "publication_status": "unpublished",
+      "publication_status": "published_unbranded",
       "may_publish_branded": false,
       "source_urls": [
         "https://kappaalphapsi1911.com",
-        "https://mediakit.kappaalphapsi1911.com/"
+        "https://mediakit.kappaalphapsi1911.com/",
+        "https://www.kappaalphapsi1911.com/"
       ],
-      "fact_verification": "pending_official_source_check",
-      "research_date": "2026-12-08"
+      "fact_verification": "confirmed_official_site",
+      "fact_source_url": "https://www.kappaalphapsi1911.com/",
+      "colour_name_verification": "colour_names_unconfirmed",
+      "vendor_programme_url": "https://www.kappaalphapsi1911.com/vendor-program",
+      "research_date": "2026-12-08",
+      "verification_date": "2026-12-08"
     },
     {
       "id": "opp",
@@ -194,14 +209,19 @@
       "approved_product_categories": [],
       "approved_asset_references": [],
       "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
-      "publication_status": "unpublished",
+      "publication_status": "published_unbranded",
       "may_publish_branded": false,
       "source_urls": [
         "https://oppf.org",
-        "https://oppf.org/vendors/"
+        "https://oppf.org/vendors/",
+        "https://oppf.org/"
       ],
-      "fact_verification": "pending_official_source_check",
-      "research_date": "2026-12-08"
+      "fact_verification": "confirmed_official_site",
+      "fact_source_url": "https://oppf.org/",
+      "colour_name_verification": "colour_names_unconfirmed",
+      "vendor_programme_url": "https://oppf.org/omega-vendors/",
+      "research_date": "2026-12-08",
+      "verification_date": "2026-12-08"
     },
     {
       "id": "dst",
@@ -244,14 +264,19 @@
       "approved_product_categories": [],
       "approved_asset_references": [],
       "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
-      "publication_status": "unpublished",
+      "publication_status": "published_unbranded",
       "may_publish_branded": false,
       "source_urls": [
         "https://deltasigmatheta.org",
-        "https://greeklicensing.com/licensing/info"
+        "https://greeklicensing.com/licensing/info",
+        "https://deltasigmatheta.org"
       ],
-      "fact_verification": "pending_official_source_check",
-      "research_date": "2026-12-08"
+      "fact_verification": "unconfirmed_site_blocked",
+      "fact_source_url": "https://deltasigmatheta.org",
+      "colour_name_verification": "colour_names_unconfirmed",
+      "vendor_programme_url": "https://deltasigmatheta.org",
+      "research_date": "2026-12-08",
+      "verification_date": "2026-12-08"
     },
     {
       "id": "pbs",
@@ -294,14 +319,19 @@
       "approved_product_categories": [],
       "approved_asset_references": [],
       "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
-      "publication_status": "unpublished",
+      "publication_status": "published_unbranded",
       "may_publish_branded": false,
       "source_urls": [
         "https://phibetasigma1914.org",
-        "https://greeklicensing.com/licensing/info"
+        "https://greeklicensing.com/licensing/info",
+        "https://phibetasigma1914.org/about-history/"
       ],
-      "fact_verification": "pending_official_source_check",
-      "research_date": "2026-12-08"
+      "fact_verification": "confirmed_official_site",
+      "fact_source_url": "https://phibetasigma1914.org/about-history/",
+      "colour_name_verification": "colour_names_unconfirmed",
+      "vendor_programme_url": "https://phibetasigma1914.org",
+      "research_date": "2026-12-08",
+      "verification_date": "2026-12-08"
     },
     {
       "id": "zpb",
@@ -344,14 +374,19 @@
       "approved_product_categories": [],
       "approved_asset_references": [],
       "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
-      "publication_status": "unpublished",
+      "publication_status": "published_unbranded",
       "may_publish_branded": false,
       "source_urls": [
         "https://zphib1920.org",
-        "https://greeklicensing.com/licensing/info"
+        "https://greeklicensing.com/licensing/info",
+        "https://zphib1920.org/about/our-history/"
       ],
-      "fact_verification": "pending_official_source_check",
-      "research_date": "2026-12-08"
+      "fact_verification": "confirmed_official_site",
+      "fact_source_url": "https://zphib1920.org/about/our-history/",
+      "colour_name_verification": "colour_names_unconfirmed",
+      "vendor_programme_url": "https://zphib1920.org/how-to-become-a-licensed-vendor/",
+      "research_date": "2026-12-08",
+      "verification_date": "2026-12-08"
     },
     {
       "id": "sgr",
@@ -394,14 +429,19 @@
       "approved_product_categories": [],
       "approved_asset_references": [],
       "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
-      "publication_status": "unpublished",
+      "publication_status": "published_unbranded",
       "may_publish_branded": false,
       "source_urls": [
         "https://sgrho1922.org",
-        "https://greeklicensing.com/licensing/info"
+        "https://greeklicensing.com/licensing/info",
+        "https://sgrho1922.org/her-story/"
       ],
-      "fact_verification": "pending_official_source_check",
-      "research_date": "2026-12-08"
+      "fact_verification": "confirmed_official_site",
+      "fact_source_url": "https://sgrho1922.org/her-story/",
+      "colour_name_verification": "colour_names_confirmed",
+      "vendor_programme_url": "https://sgrho1922.org/vendors/",
+      "research_date": "2026-12-08",
+      "verification_date": "2026-12-08"
     },
     {
       "id": "ipt",
@@ -444,14 +484,19 @@
       "approved_product_categories": [],
       "approved_asset_references": [],
       "asset_usage_restrictions": "Name, Greek letters, crest, shield, seal and founders' imagery are protected marks. No commercial use without a written licence. Unbranded garment concepts only until licensing_status is 'authorized'.",
-      "publication_status": "unpublished",
+      "publication_status": "published_unbranded",
       "may_publish_branded": false,
       "source_urls": [
         "https://iotaphitheta.org",
-        "https://iotaphitheta.org/become-a-vendor/"
+        "https://iotaphitheta.org/become-a-vendor/",
+        "https://iotaphitheta.org/"
       ],
-      "fact_verification": "pending_official_source_check",
-      "research_date": "2026-12-08"
+      "fact_verification": "confirmed_official_site",
+      "fact_source_url": "https://iotaphitheta.org/",
+      "colour_name_verification": "colour_names_unconfirmed",
+      "vendor_programme_url": "https://iotaphitheta.org/become-a-vendor/",
+      "research_date": "2026-12-08",
+      "verification_date": "2026-12-08"
     }
   ]
 }

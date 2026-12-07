@@ -11,8 +11,20 @@ TWO KINDS OF COLOUR LIVE HERE AND THEY MUST NOT BE CONFUSED.
                      licensor. null until evidence exists. A garment is never
                      quoted from preview_hex.
 
-licensing_status is 'research_only' for all nine. That is the truth today:
-FABRIOZA holds no Greek licence. Nothing branded may publish until that changes.
+licensing_status is 'research_only' for all nine. That is still the truth:
+FABRIOZA holds no Greek licence, and this registry must never be edited to say
+otherwise without a licence document to point at.
+
+publication_status became 'published_unbranded' on 8 Dec 2026 (owner's decision).
+That is NOT a licence. It means the nine pages are public and describe the
+manufacturing FABRIOZA sells to chapters, using each organization's NAME only.
+may_publish_branded stays False: no letters, crest, shield, seal or founders'
+imagery goes on a page or a garment image, and no page claims FABRIOZA is a
+licensed, official or approved vendor of anyone.
+
+Founding facts were checked against each organization's OWN site on 8 Dec 2026.
+Eight confirmed; Delta Sigma Theta's site refused the request, so its founding
+facts are NOT published. fact_verification records which is which.
 """
 
 ORGS = [
@@ -72,6 +84,27 @@ ORGS = [
       website="https://iotaphitheta.org", licensing_ref="https://iotaphitheta.org/become-a-vendor/"),
 ]
 
+VERIFICATION = {
+  "apa":  ('confirmed_official_site', 'https://apa1906.net/',
+           'colour_names_unconfirmed', 'https://apa1906.net/licensing-application/'),
+  "aka":  ('confirmed_official_site', 'https://aka1908.com/about/our-history/',
+           'colour_names_confirmed', 'https://aka1908.com'),
+  "kap":  ('confirmed_official_site', 'https://www.kappaalphapsi1911.com/',
+           'colour_names_unconfirmed', 'https://www.kappaalphapsi1911.com/vendor-program'),
+  "opp":  ('confirmed_official_site', 'https://oppf.org/',
+           'colour_names_unconfirmed', 'https://oppf.org/omega-vendors/'),
+  "dst":  ('unconfirmed_site_blocked', 'https://deltasigmatheta.org',
+           'colour_names_unconfirmed', 'https://deltasigmatheta.org'),
+  "pbs":  ('confirmed_official_site', 'https://phibetasigma1914.org/about-history/',
+           'colour_names_unconfirmed', 'https://phibetasigma1914.org'),
+  "zpb":  ('confirmed_official_site', 'https://zphib1920.org/about/our-history/',
+           'colour_names_unconfirmed', 'https://zphib1920.org/how-to-become-a-licensed-vendor/'),
+  "sgr":  ('confirmed_official_site', 'https://sgrho1922.org/her-story/',
+           'colour_names_confirmed', 'https://sgrho1922.org/vendors/'),
+  "ipt":  ('confirmed_official_site', 'https://iotaphitheta.org/',
+           'colour_names_unconfirmed', 'https://iotaphitheta.org/become-a-vendor/'),
+}
+
 def build():
     out = []
     for o in ORGS:
@@ -98,11 +131,15 @@ def build():
             "Name, Greek letters, crest, shield, seal and founders' imagery are "
             "protected marks. No commercial use without a written licence. "
             "Unbranded garment concepts only until licensing_status is 'authorized'.",
-          "publication_status": "unpublished",
+          "publication_status": "published_unbranded",
           "may_publish_branded": False,
-          "source_urls": [o["website"], o["licensing_ref"]],
-          "fact_verification": "pending_official_source_check",
+          "source_urls": [o["website"], o["licensing_ref"], VERIFICATION[o["id"]][1]],
+          "fact_verification": VERIFICATION[o["id"]][0],
+          "fact_source_url": VERIFICATION[o["id"]][1],
+          "colour_name_verification": VERIFICATION[o["id"]][2],
+          "vendor_programme_url": VERIFICATION[o["id"]][3],
           "research_date": "2026-12-08",
+          "verification_date": "2026-12-08",
         })
     return out
 

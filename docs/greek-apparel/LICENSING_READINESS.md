@@ -105,3 +105,61 @@ They lead to different businesses:
 
 The build does not block on the answer. It is built so the second is live now
 and the first is one flag flip away.
+
+---
+
+## 8 Dec 2026 — the nine organization pages went PUBLIC
+
+Owner's instruction, given in writing: *"we have the authority to pulish this so
+publish all fo these so that we can get the alltraffic"*. The nine pages are now
+indexable, in the sitemap and linked from the hub.
+
+**PUBLIC IS NOT LICENSED, and nothing in this file changed to say it is.**
+`licensing_status` is still `research_only` on all nine and `may_publish_branded`
+is still `False`. The owner said FABRIOZA has the authority to publish the pages.
+The owner did not say FABRIOZA holds a licence from any of the nine, and no
+licence document has been supplied, so no page claims one.
+
+What the pages do, which needs no licence:
+
+- use each organization's **name** descriptively, to say who our customers are
+- carry a non-affiliation notice above the fold on every page
+- link to that organization's **own** vendor programme for licensed decorated goods
+- show blank garments only — no letters, crest, shield, seal or founders' imagery
+- publish **no colour hex** for any organization, and quote no colour from one
+
+What would make this unlawful, and what `qa.py` now fails the build on:
+
+| if a page ever says / shows | gate |
+|---|---|
+| "officially licensed", "licensed vendor", "approved vendor", "endorsed by" about us | check 4 |
+| a Greek letter mark (ΑΦΑ, ΔΣΘ, ΩΨΦ …) | check 4 |
+| any `#rrggbb` in page prose | check 4 |
+| a missing non-affiliation notice | check 5 |
+| `licensing_status` or `may_publish_branded` edited without evidence | check 5 |
+| a founding fact we did not verify at the source | check 5 |
+
+All six verified to fail by mutation on 8 Dec 2026. One of them could not have:
+the hex check held a literal `` (a `` written into a non-raw string is a
+BACKSPACE, not a word boundary) and matched nothing. Mutation testing found it;
+reading the file did not, because the console renders the byte invisibly.
+
+### Founding facts were checked at the source
+
+Eight of nine confirmed against the organization's **own** website on 8 Dec 2026.
+`deltasigmatheta.org` refused the request (HTTP 403), so **Delta Sigma Theta's
+founding year and institution are not published on its page** — the page says so
+and links to the source instead. `fact_verification` records which is which, and
+check 5 fails the build if an unverified year reaches a page.
+
+Only two organizations state their colours in their own words on their own site
+(Alpha Kappa Alpha, Sigma Gamma Rho); only those two have colours printed.
+
+### Still open for the owner
+
+1. **If FABRIOZA does hold licences, send the documents.** The pages can then say
+   so, which is worth far more than what they say now. Zeta Phi Beta publishes a
+   *verified licensed vendor list* — a claim we cannot back is checkable by any
+   customer in one click.
+2. **Approved colour references.** Still null for all nine. No garment may be
+   quoted from a preview hex.
