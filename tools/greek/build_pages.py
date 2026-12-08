@@ -277,6 +277,10 @@ toward the minimum; mixed <em>styles</em> do not, because each style is its own 
                      f'<a href="{o["official_website"]}" rel="nofollow noopener" target="_blank">'
                      'Read it from the source.</a></div>')
 
+        siblings = ('<div class="g-two">' + "".join(
+            f'<a class="g-pill" href="/greek-apparel/collections/{x["slug"]}">'
+            f'{x["name"].split(" Fraternity")[0].split(" Sorority")[0]}</a>'
+            for x in ORGS if x["slug"] != o["slug"]) + "</div>")
         faq_html = "".join(
             f"<h3>{q}</h3>\n<p>{a}</p>\n" for q, a in ed["faq"])
 
@@ -311,6 +315,11 @@ dip that you sign off before bulk. A colour read off a screen is not a colour we
 
 <h2>Questions {short} chapters ask us</h2>
 {faq_html}
+
+<h2>The other eight</h2>
+<p>We manufacture for chapters of every National Pan-Hellenic Council organization, and we are
+affiliated with none of them.</p>
+{siblings}
 {FOOT}
 """
         faq_schema = {"@type":"FAQPage","mainEntity":[
