@@ -23,3 +23,7 @@ FOLLOWUP-WORKLIST.md
 __pycache__/
 .build/
 assets-master/
+
+# Greek status dashboard: 580 KB of embedded base64, regenerable from
+# tools/greek/ + the live site. Published as a Claude artifact, not to the site.
+docs/greek-apparel/STATUS.html
