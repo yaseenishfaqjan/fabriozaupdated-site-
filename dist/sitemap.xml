@@ -8,17 +8,17 @@
 <url><loc>https://fabrioza.com/terms</loc><lastmod>2026-11-26</lastmod></url>
 <url><loc>https://fabrioza.com/shipping-policy</loc><lastmod>2026-11-26</lastmod></url>
 <url><loc>https://fabrioza.com/payment-methods</loc><lastmod>2026-11-26</lastmod></url>
-<url><loc>https://fabrioza.com/bulk-clothing-manufacturer</loc><lastmod>2026-11-27</lastmod></url>
+<url><loc>https://fabrioza.com/bulk-clothing-manufacturer</loc><lastmod>2026-12-08</lastmod></url>
 <url><loc>https://fabrioza.com/custom-fabric-development</loc><lastmod>2026-11-27</lastmod></url>
 <url><loc>https://fabrioza.com/team-designer</loc><lastmod>2026-11-27</lastmod></url>
-<url><loc>https://fabrioza.com/university-club-kits</loc><lastmod>2026-11-27</lastmod></url>
+<url><loc>https://fabrioza.com/university-club-kits</loc><lastmod>2026-12-08</lastmod></url>
 <url><loc>https://fabrioza.com/wholesale-clothing-distributor</loc><lastmod>2026-11-27</lastmod></url>
 <url><loc>https://fabrioza.com/contact</loc><lastmod>2026-11-26</lastmod></url>
   <url><loc>https://fabrioza.com/activewear-manufacturer</loc><lastmod>2026-10-25</lastmod></url>
   <url><loc>https://fabrioza.com/custom-sportswear-manufacturer</loc><lastmod>2026-10-24</lastmod></url>
   <url><loc>https://fabrioza.com/private-label-clothing-manufacturer</loc><lastmod>2026-10-24</lastmod></url>
-  <url><loc>https://fabrioza.com/custom-hoodie-manufacturer</loc><lastmod>2026-10-24</lastmod></url>
-  <url><loc>https://fabrioza.com/team-uniform-manufacturer</loc><lastmod>2026-10-24</lastmod></url>
+  <url><loc>https://fabrioza.com/custom-hoodie-manufacturer</loc><lastmod>2026-12-08</lastmod></url>
+  <url><loc>https://fabrioza.com/team-uniform-manufacturer</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://fabrioza.com/streetwear-manufacturer</loc><lastmod>2026-10-24</lastmod></url>
   <url><loc>https://fabrioza.com/cut-and-sew-manufacturer</loc><lastmod>2026-10-24</lastmod></url>
   <url><loc>https://fabrioza.com/sublimation-clothing-manufacturer</loc><lastmod>2026-10-24</lastmod></url>
@@ -44,7 +44,7 @@
   <url><loc>https://fabrioza.com/intimate-apparel</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://fabrioza.com/sustainable-fashion</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://fabrioza.com/streetwear-collection</loc><lastmod>2026-10-23</lastmod></url>
-  <url><loc>https://fabrioza.com/premium-hoodies</loc><lastmod>2026-07-26</lastmod></url>
+  <url><loc>https://fabrioza.com/premium-hoodies</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://fabrioza.com/premium-tshirts</loc><lastmod>2026-07-26</lastmod></url>
   <url><loc>https://fabrioza.com/puff-print-streetwear</loc><lastmod>2026-07-26</lastmod></url>
   <url><loc>https://fabrioza.com/clothing-manufacturer-usa</loc><lastmod>2026-10-24</lastmod></url>
@@ -72,8 +72,7 @@
   <url><loc>https://fabrioza.com/blog/sustainable-clothing-manufacturer-pakistan</loc><lastmod>2026-10-24</lastmod></url>
   <url><loc>https://fabrioza.com/blog/private-label-vs-white-label-clothing</loc><lastmod>2026-10-24</lastmod></url>
   <url>
-    <loc>https://fabrioza.com/sample-order</loc>
-    <lastmod>2026-10-23</lastmod>
+    <loc>https://fabrioza.com/sample-order</loc><lastmod>2026-10-23</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -108,7 +107,7 @@
   <url><loc>https://fabrioza.com/custom-jerseys</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://fabrioza.com/blog/best-custom-sportswear-manufacturers</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://fabrioza.com/custom-football-kits</loc><lastmod>2026-10-23</lastmod></url>
-  <url><loc>https://fabrioza.com/custom-teamwear</loc><lastmod>2026-10-23</lastmod></url>
+  <url><loc>https://fabrioza.com/custom-teamwear</loc><lastmod>2026-12-08</lastmod></url>
   <url><loc>https://fabrioza.com/custom-golf-polos</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://fabrioza.com/custom-cheer-uniforms</loc><lastmod>2026-10-23</lastmod></url>
   <url><loc>https://fabrioza.com/custom-equestrian-apparel</loc><lastmod>2026-11-15</lastmod></url>
@@ -156,122 +155,107 @@
   <url><loc>https://fabrioza.com/zahlungsbedingungen</loc><lastmod>2026-11-01</lastmod></url>
 
   <url>
-    <loc>https://fabrioza.com/custom-fleece</loc>
+    <loc>https://fabrioza.com/custom-fleece</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://fabrioza.com/custom-jackets</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://fabrioza.com/custom-joggers</loc><lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/custom-jackets</loc>
+    <loc>https://fabrioza.com/custom-outerwear</loc><lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/custom-joggers</loc>
+    <loc>https://fabrioza.com/custom-t-shirts</loc><lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/custom-outerwear</loc>
+    <loc>https://fabrioza.com/custom-tracksuits</loc><lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/custom-t-shirts</loc>
+    <loc>https://fabrioza.com/custom-workwear</loc><lastmod>2026-12-06</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/custom-tracksuits</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://fabrioza.com/custom-workwear</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
-  <url>
-    <loc>https://fabrioza.com/greek-apparel</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/products</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/products</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/wholesale-manufacturing</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/wholesale-manufacturing</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/chapter-bulk-orders</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/chapter-bulk-orders</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/collections/alpha-phi-alpha</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/collections/alpha-phi-alpha</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/collections/alpha-kappa-alpha</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/collections/alpha-kappa-alpha</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/collections/kappa-alpha-psi</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/collections/kappa-alpha-psi</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/collections/omega-psi-phi</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/collections/omega-psi-phi</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/collections/delta-sigma-theta</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/collections/delta-sigma-theta</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/collections/phi-beta-sigma</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/collections/phi-beta-sigma</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/collections/zeta-phi-beta</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/collections/zeta-phi-beta</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/collections/sigma-gamma-rho</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/collections/sigma-gamma-rho</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
   <url>
-    <loc>https://fabrioza.com/greek-apparel/collections/iota-phi-theta</loc>
-    <changefreq>monthly</changefreq>
+    <loc>https://fabrioza.com/greek-apparel/collections/iota-phi-theta</loc><lastmod>2026-12-08</lastmod><changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 </urlset>
