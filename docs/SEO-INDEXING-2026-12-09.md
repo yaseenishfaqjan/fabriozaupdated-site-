@@ -148,3 +148,45 @@ No sitemap submitted, no indexing requested, no property data changed — by
 me or by any script. I have **read-only** access to nothing at all right now:
 the API credential authenticates but the property has not been shared with
 it. See the access note below.
+
+## Pre-flight on the 13 Greek pages (9 Dec, measured live)
+
+All sound: HTTP 200, `index, follow`, unique `<title>` naming each
+organization, correct self-referencing canonical, 671–1091 words each.
+Nothing thin, nothing blocked.
+
+**The one caveat — the nine organization pages are similar to each other.**
+Measured with `difflib.SequenceMatcher.ratio` on the rendered text:
+**74–87% similar** pairwise. At sentence level, 20 identical sentences
+appear on every page and each carries 14–18 of its own, so each page is
+**41–47% unique**.
+
+Note for whoever re-runs this: `quick_ratio()` reported 97–99% and is
+WRONG for this purpose — it compares character multisets and ignores word
+order, so near-identical vocabulary scores ~99% however the text is
+arranged. Use `ratio()`, and back it with a sentence-level count.
+
+41–47% unique is borderline. It clears outright duplication, but it is the
+doorway-page shape, and Google may still fold some of the nine into one.
+If a few come back as *Duplicate, Google chose different canonical*, that
+is this, and the fix is more organization-specific substance — not a
+technical change. The per-org editorial in `tools/greek/org_editorial.py`
+(focus, SKU set, lede, FAQ) is what currently carries the difference;
+widening it is what would move the number.
+
+## Access decision, 9 Dec 2026
+
+The owner chose **not** to grant API access. No service account on the
+Search Console property, no automated submission. Sitemap resubmission and
+Request Indexing are done by hand in the dashboard.
+
+That costs less than it sounds: **"Request Indexing" cannot be automated by
+anyone.** Google's Indexing API only accepts `JobPosting` and
+`BroadcastEvent` pages — ordinary pages are not supported, so there is no
+API behind that button. Sitemap resubmission is the only part an API could
+have done.
+
+Unused credential left on disk at
+`C:\Users\PCL\.claude\secrets\fabrioza-gsc-service-account.json`
+(service account `fabrioza-engine@storehouse360.iam.gserviceaccount.com`,
+no access to any Search Console property). Delete it if the decision stands.
