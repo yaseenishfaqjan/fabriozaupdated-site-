@@ -57,7 +57,12 @@ header.fz-nav:has(.fz-nav__drop[data-open]) {
      border-box, so the section is still exactly 100dvh and nothing moves
      on tall screens beyond a ~32px downward shift.
      Other pages keep the sticky bar from site-nav.css and cannot collide. */
-  padding-top: 65px; /* 64px bar + its 1px bottom border */
+  padding-top: 85px; /* 64px bar + 1px border + 20px breathing room:
+                        at 65px the badge lands flush against the bar on a
+                        1366x768 laptop (~650px viewport, measured 1px gap),
+                        which still reads as touching. 85px holds a >=20px
+                        gap at every height and costs 10px of downward shift
+                        on a tall screen. */
 }
 
 /* The sticky bottom bar is translated off-screen until the visitor has
