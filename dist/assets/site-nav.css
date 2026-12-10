@@ -73,15 +73,24 @@
 
 @media (max-width:900px){
   .fz-nav__bar{gap:0}
-  .fz-nav__toggle{display:flex}
+  /* 44px minimum tap target, below. Measured on the live site at 390x844
+     before this: the hamburger was 42x36, the drawer rows 41, the CTA 40 and
+     the 57 accordion sub-links 37 - all under the 44px Apple asks for and the
+     48px Google does. `.fz-nav *` is border-box, so min-height:44px gives
+     exactly 44 and does NOT stack on top of the existing padding. Only the
+     mobile blocks are touched; the desktop bar is 64px tall and unchanged. */
+  .fz-nav__toggle{display:flex;align-items:center;justify-content:center;
+    min-width:44px;min-height:44px}
   .fz-nav__menu{position:absolute;left:0;right:0;top:64px;background:#0A0A0A;
     border-bottom:1px solid rgba(255,255,255,.09);flex-direction:column;
     align-items:stretch;gap:0;padding:6px 20px 18px;
     max-height:0;overflow:hidden;visibility:hidden;transition:max-height .26s ease,visibility .26s}
   .fz-nav__menu.is-open{max-height:80vh;overflow:auto;visibility:visible}
-  .fz-nav__menu a{font-size:13px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+  .fz-nav__menu a{font-size:13px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07);
+    display:flex;align-items:center;min-height:44px}
   .fz-nav__menu a[aria-current="page"]{border-bottom-color:#4A7C59}
-  .fz-nav__menu a.fz-nav__cta{margin-top:14px;text-align:center;padding:13px 17px;border-bottom:0}
+  .fz-nav__menu a.fz-nav__cta{margin-top:14px;text-align:center;padding:13px 17px;border-bottom:0;
+    justify-content:center;min-height:44px}
 }
 @media (prefers-reduced-motion:reduce){
   .fz-nav__menu,.fz-nav__toggle span,.fz-nav__menu a,.fz-nav__cta{transition:none}
@@ -170,7 +179,7 @@
   .fz-nav__menu>*{flex-shrink:0}
   .fz-nav__drop{display:block}
   .fz-nav__droptog{width:100%;justify-content:space-between;font-size:13px;
-    padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+    padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07);min-height:44px}
   .fz-nav__drop[data-open] .fz-nav__droptog{border-bottom-color:#4A7C59}
   .fz-nav__panel{position:static;opacity:1;visibility:visible;transform:none;
     box-shadow:none;border:0;background:none;
@@ -180,8 +189,8 @@
   .fz-nav__col{display:block}
   .fz-nav__colh{font-size:9px;color:rgba(255,255,255,.45);padding:12px 0 6px;
     margin:0;border-bottom:0}
-  .fz-nav__panel a{display:block;font-size:13px;padding:11px 0 11px 14px;
-    border-bottom:1px solid rgba(255,255,255,.05);white-space:normal}
+  .fz-nav__panel a{display:flex;align-items:center;font-size:13px;padding:11px 0 11px 14px;
+    border-bottom:1px solid rgba(255,255,255,.05);white-space:normal;min-height:44px}
   .fz-nav__panel a:hover,.fz-nav__panel a:focus-visible{padding-left:18px}
 }
 @media (prefers-reduced-motion:reduce){
