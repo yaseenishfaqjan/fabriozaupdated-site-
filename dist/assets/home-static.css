@@ -46,6 +46,18 @@ header.fz-nav:has(.fz-nav__drop[data-open]) {
 #root > header.fz-nav + section,
 #root section:first-of-type.min-h-\[100dvh\] {
   min-height: 100dvh;
+  /* The bar above is position:fixed on THIS page only (header.fz-nav,
+     higher up this file) so the hero video shows through it. Fixed means
+     it paints over the hero instead of taking flow space, while the hero
+     centres its content in 100dvh -- i.e. against the whole viewport,
+     including the strip the bar covers. On a short window the first
+     element, the "Custom Clothing Manufacturer" badge, therefore slides
+     under the bar; measured, it collides below ~730px of viewport height.
+     Reserving the bar's height moves the centring below it. box-sizing is
+     border-box, so the section is still exactly 100dvh and nothing moves
+     on tall screens beyond a ~32px downward shift.
+     Other pages keep the sticky bar from site-nav.css and cannot collide. */
+  padding-top: 65px; /* 64px bar + its 1px bottom border */
 }
 
 /* The sticky bottom bar is translated off-screen until the visitor has
