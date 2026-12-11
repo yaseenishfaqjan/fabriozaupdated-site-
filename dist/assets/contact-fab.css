@@ -1,0 +1,75 @@
+/* ==========================================================================
+   FABRIOZA — contact launcher  (2026-12-12)
+
+   Replaces the three separate floating buttons that used to stack up the
+   right edge of the homepage (Calendly at bottom-6, on-site chat at
+   bottom-24, WhatsApp at bottom-36).
+
+   Why one launcher instead of four buttons: measured at 390x844, the three
+   of them already painted over the hero - 47px of the "USA Office:
+   McDonough, GA" line and parts of two trust chips. A fourth for Telegram
+   would have made that worse. One 56px button covers almost nothing, and a
+   new channel costs a menu row rather than another slot on the screen.
+
+   The toggle and every row are >=44px, matching the nav's tap targets.
+   ========================================================================== */
+
+.fz-cfab{position:fixed;z-index:9100;
+  right:calc(16px + env(safe-area-inset-right,0px));
+  bottom:calc(16px + env(safe-area-inset-bottom,0px));
+  display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+/* The menu is [hidden] when closed, so it is out of the accessibility tree
+   and out of the tab order - not merely transparent. */
+.fz-cfab__menu{display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+  margin:0;padding:0;list-style:none}
+.fz-cfab__menu[hidden]{display:none}
+
+.fz-cfab__item{display:flex;align-items:center;gap:10px;min-height:44px;
+  padding:0 16px 0 14px;border:0;border-radius:999px;cursor:pointer;
+  background:#141715;color:#fff;font-size:13px;font-weight:600;letter-spacing:.2px;
+  text-decoration:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.34);
+  transform:translateY(6px);opacity:0;
+  animation:fz-cfab-in .22s ease forwards;
+  transition:filter .18s}
+.fz-cfab__item:hover,.fz-cfab__item:focus-visible{filter:brightness(1.12)}
+.fz-cfab__item svg{width:20px;height:20px;flex:0 0 20px}
+
+/* each row trails the one above it, so the menu unfolds rather than snapping */
+.fz-cfab__item:nth-child(2){animation-delay:.04s}
+.fz-cfab__item:nth-child(3){animation-delay:.08s}
+.fz-cfab__item:nth-child(4){animation-delay:.12s}
+
+.fz-cfab__item--wa{background:#25D366;color:#06301A}
+.fz-cfab__item--tg{background:#229ED9;color:#04283A}
+.fz-cfab__item--cal{background:#4A7C59;color:#fff}
+
+@keyframes fz-cfab-in{to{transform:translateY(0);opacity:1}}
+
+.fz-cfab__toggle{width:56px;height:56px;min-width:56px;min-height:56px;
+  border:0;border-radius:50%;cursor:pointer;background:#4A7C59;color:#fff;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 22px rgba(0,0,0,.38);transition:transform .2s,background .18s}
+.fz-cfab__toggle:hover{transform:scale(1.06);background:#3D6B52}
+.fz-cfab__toggle:focus-visible{outline:2px solid #8FBF9F;outline-offset:3px}
+.fz-cfab__toggle svg{width:26px;height:26px;pointer-events:none}
+.fz-cfab__toggle .fz-cfab__x{display:none}
+.fz-cfab__toggle[aria-expanded="true"] .fz-cfab__x{display:block}
+.fz-cfab__toggle[aria-expanded="true"] .fz-cfab__dots{display:none}
+
+/* The unread dot is a claim that a message is waiting. It is decorative here,
+   so it is aria-hidden and it stops pulsing once the menu has been opened. */
+.fz-cfab__dot{position:absolute;top:-1px;right:-1px;width:14px;height:14px;
+  border-radius:50%;background:#E5484D;border:2px solid #fff}
+.fz-cfab__toggle{position:relative}
+.fz-cfab__toggle[aria-expanded="true"] .fz-cfab__dot{display:none}
+
+@media (max-width:420px){
+  .fz-cfab__item{font-size:12.5px;padding:0 14px 0 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fz-cfab__item{animation:none;opacity:1;transform:none}
+  .fz-cfab__toggle{transition:none}
+  .fz-cfab__toggle:hover{transform:none}
+}
