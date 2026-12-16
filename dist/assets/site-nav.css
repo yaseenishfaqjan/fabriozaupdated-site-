@@ -197,3 +197,41 @@
   .fz-nav__panel,.fz-nav__droptog,.fz-nav__droptog svg,.fz-nav__panel a{
     transition:none}
 }
+
+
+/* ---- promo bar above the nav -------------------------------------------
+   Sits in normal flow above the sticky .fz-nav on every page, so no page
+   needs a padding offset. The HOMEPAGE nav is position:fixed over the hero
+   video (home-static.css); that file re-positions this bar and grows the
+   hero's reserved padding by --fz-topbar-h. Nothing here needs to know. */
+:root{--fz-topbar-h:36px}
+.fz-topbar{background:#141414;color:#c9c9c9;border-bottom:1px solid rgba(255,255,255,.07);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:12px;font-weight:500;line-height:1;-webkit-font-smoothing:antialiased}
+.fz-topbar *{box-sizing:border-box}
+.fz-topbar__in{max-width:1200px;margin:0 auto;padding:0 20px;height:var(--fz-topbar-h);
+  display:flex;align-items:center;justify-content:space-between;gap:16px}
+.fz-topbar p{margin:0;display:flex;align-items:center}
+.fz-topbar span{white-space:nowrap}
+.fz-topbar__claims span+span,.fz-topbar__contact a+a{margin-left:12px;padding-left:12px;
+  border-left:1px solid rgba(255,255,255,.18)}
+.fz-topbar__contact a{color:#c9c9c9;text-decoration:none;white-space:nowrap}
+.fz-topbar__contact a:hover,.fz-topbar__contact a:focus-visible{color:#fff}
+/* When an item is hidden the NEXT visible one must lose the separator it
+   would otherwise inherit from the hidden sibling. */
+@media(max-width:1100px){
+  .fz-topbar .t-cap{display:none}
+  .fz-topbar .t-sample{margin-left:0;padding-left:0;border-left:0}
+}
+@media(max-width:768px){
+  :root{--fz-topbar-h:32px}
+  .fz-topbar{font-size:11px}
+  .fz-topbar__in{justify-content:center}
+  .fz-topbar .t-bulk,.fz-topbar .fz-topbar__contact{display:none}
+  /* NOTE the .fz-topbar prefix on the contact selector: without it this
+     rule is (0,1,0) and loses to `.fz-topbar p{display:flex}` at (0,1,1).
+     A media query adds no specificity, so the bar overflowed on a phone
+     with the links still showing. Measured at 390px before the fix. */
+  .fz-topbar .t-ddp{margin-left:12px;padding-left:12px;
+    border-left:1px solid rgba(255,255,255,.18)}
+}

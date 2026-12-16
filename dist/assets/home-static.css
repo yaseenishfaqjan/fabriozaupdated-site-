@@ -57,7 +57,7 @@ header.fz-nav:has(.fz-nav__drop[data-open]) {
      border-box, so the section is still exactly 100dvh and nothing moves
      on tall screens beyond a ~32px downward shift.
      Other pages keep the sticky bar from site-nav.css and cannot collide. */
-  padding-top: 85px; /* 64px bar + 1px border + 20px breathing room:
+  padding-top: calc(85px + var(--fz-topbar-h)); /* 64px bar + 1px border + 20px breathing room, PLUS the promo bar:
                         at 65px the badge lands flush against the bar on a
                         1366x768 laptop (~650px viewport, measured 1px gap),
                         which still reads as touching. 85px holds a >=20px
@@ -87,3 +87,11 @@ header.fz-nav:has(.fz-nav__drop[data-open]) {
   font-size: 0.875rem;
   line-height: 1.5;
 }
+
+
+/* ---- promo bar, homepage only ------------------------------------------
+   This nav is position:fixed and transparent over the hero video, so a
+   statically-positioned bar would sit UNDERNEATH it. Fix the bar too and
+   push the nav down by its height. */
+.fz-topbar{position:fixed;top:0;left:0;right:0;z-index:9001}
+header.fz-nav{top:var(--fz-topbar-h)}
