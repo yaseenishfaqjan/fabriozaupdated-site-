@@ -1,0 +1,371 @@
+<?php
+/**
+ * FABRIOZA private portfolio - schema, auth, signed media URLs, activity log.
+ *
+ * Design notes that are load-bearing:
+ *
+ * - The access password is bcrypt in `portfolio_settings`, never in code and
+ *   never in the frontend. It is changed from /admin/portfolio.php.
+ * - Media lives OUTSIDE the web root (/var/data/portfolio/derived). It is
+ *   reachable only through api/portfolio-media.php with an HMAC-signed,
+ *   short-lived URL, so a copied link stops working quickly and cannot be
+ *   passed on. The signing key is generated once and stored in settings.
+ * - The visitor session cookie is SEPARATE from the admin one (FABPF vs
+ *   FABADMIN) and scoped to /, so a portfolio visitor can never inherit
+ *   admin state.
+ * - Rate limiting reuses crm_rate_limit_ok() but with a PREFIXED key. That
+ *   table is keyed on ip_hash alone, so an unprefixed key would let five bad
+ *   portfolio passwords lock the same visitor out of the quote form - and
+ *   vice versa. The two counters must stay independent.
+ */
+
+require_once __DIR__ . '/db.php';
+
+const PF_COOKIE      = 'FABPF';
+const PF_SESSION_DAYS = 7;
+const PF_URL_TTL     = 900;          // signed media URL lifetime, seconds
+const PF_MEDIA_ROOT  = '/var/data/portfolio/derived';
+const PF_ORIGINALS   = '/var/data/portfolio/originals';
+
+/* ---------- schema ----------------------------------------------------- */
+
+function pf_migrate(PDO $db): void {
+    $db->exec('CREATE TABLE IF NOT EXISTS portfolio_settings (
+        k TEXT PRIMARY KEY,
+        v TEXT,
+        updated_at DATETIME DEFAULT CURRENT_TIMESTAMP)');
+
+    $db->exec('CREATE TABLE IF NOT EXISTS portfolio_visitors (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        lead_id     INTEGER,
+        name        TEXT NOT NULL,
+        email       TEXT NOT NULL,
+        company     TEXT,
+        country     TEXT,
+        ip_country  TEXT,
+        whatsapp    TEXT,
+        user_agent  TEXT,
+        ip_hash     TEXT,
+        token_id    INTEGER,
+        first_seen  DATETIME DEFAULT CURRENT_TIMESTAMP,
+        last_seen   DATETIME DEFAULT CURRENT_TIMESTAMP,
+        visits      INTEGER DEFAULT 1)');
+    $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS pf_visitors_email
+               ON portfolio_visitors(LOWER(email))');
+
+    $db->exec('CREATE TABLE IF NOT EXISTS portfolio_tokens (
+        id           INTEGER PRIMARY KEY AUTOINCREMENT,
+        token        TEXT NOT NULL UNIQUE,
+        label        TEXT,
+        created_at   DATETIME DEFAULT CURRENT_TIMESTAMP,
+        expires_at   DATETIME,
+        revoked_at   DATETIME,
+        uses         INTEGER DEFAULT 0,
+        last_used_at DATETIME)');
+
+    $db->exec('CREATE TABLE IF NOT EXISTS portfolio_activity (
+        id         INTEGER PRIMARY KEY AUTOINCREMENT,
+        visitor_id INTEGER NOT NULL,
+        at         DATETIME DEFAULT CURRENT_TIMESTAMP,
+        event      TEXT NOT NULL,
+        detail     TEXT)');
+    $db->exec('CREATE INDEX IF NOT EXISTS pf_activity_visitor
+               ON portfolio_activity(visitor_id, at)');
+
+    /* Admin "hide this image" toggle. Keyed on the derived path so a hidden
+       file stays hidden when the build script re-runs. */
+    $db->exec('CREATE TABLE IF NOT EXISTS portfolio_hidden (
+        path      TEXT PRIMARY KEY,
+        hidden_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        reason    TEXT)');
+}
+
+function pf_get(PDO $db, string $k, ?string $default = null): ?string {
+    $s = $db->prepare('SELECT v FROM portfolio_settings WHERE k = ?');
+    $s->execute([$k]);
+    $v = $s->fetchColumn();
+    $s->closeCursor();          // see crm_rate_limit_ok() - an open cursor
+    return $v === false ? $default : (string)$v;   // holds a read snapshot
+}
+
+function pf_set(PDO $db, string $k, ?string $v): void {
+    $db->prepare('INSERT INTO portfolio_settings (k, v, updated_at)
+                  VALUES (?,?,CURRENT_TIMESTAMP)
+                  ON CONFLICT(k) DO UPDATE SET v = excluded.v,
+                      updated_at = CURRENT_TIMESTAMP')->execute([$k, $v]);
+}
+
+/** HMAC key for signed media URLs. Generated once, never shown anywhere. */
+function pf_signing_key(PDO $db): string {
+    $k = pf_get($db, 'signing_key');
+    if (!$k) { $k = bin2hex(random_bytes(32)); pf_set($db, 'signing_key', $k); }
+    return $k;
+}
+
+/* ---------- access ------------------------------------------------------ */
+
+function pf_password_set(PDO $db): bool { return (bool)pf_get($db, 'password_hash'); }
+
+function pf_password_ok(PDO $db, string $plain): bool {
+    $h = pf_get($db, 'password_hash');
+    if (!$h) { return false; }
+    $exp = pf_get($db, 'password_expires');
+    if ($exp && strtotime($exp . ' 23:59:59') < time()) { return false; }
+    return password_verify($plain, $h);
+}
+
+function pf_password_change(PDO $db, string $plain, ?string $expires): void {
+    pf_set($db, 'password_hash', password_hash($plain, PASSWORD_BCRYPT));
+    pf_set($db, 'password_expires', $expires ?: null);
+}
+
+/* ---------- visitor session -------------------------------------------- */
+
+function pf_session_start(): void {
+    if (session_status() === PHP_SESSION_ACTIVE) { return; }
+    $secure = (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https')
+        || (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off');
+    session_set_cookie_params([
+        'lifetime' => PF_SESSION_DAYS * 86400,
+        'path'     => '/',
+        'secure'   => $secure,
+        'httponly' => true,
+        // Lax, not Strict: a client clicks their personal link from an email
+        // or WhatsApp, and Strict would drop the cookie on that first
+        // cross-site navigation and ask them to sign in again.
+        'samesite' => 'Lax',
+    ]);
+    session_name(PF_COOKIE);
+    session_start();
+}
+
+function pf_visitor_id(): ?int {
+    pf_session_start();
+    $id = $_SESSION['pf_visitor'] ?? null;
+    return $id ? (int)$id : null;
+}
+
+function pf_signed_in(): bool { return pf_visitor_id() !== null; }
+
+/* ---------- visitors ---------------------------------------------------- */
+
+function pf_visitor_upsert(PDO $db, array $d): int {
+    $email = strtolower(trim($d['email']));
+    $s = $db->prepare('SELECT id FROM portfolio_visitors WHERE LOWER(email) = ?');
+    $s->execute([$email]);
+    $id = $s->fetchColumn();
+    $s->closeCursor();
+
+    if ($id) {
+        $db->prepare('UPDATE portfolio_visitors
+                      SET last_seen = CURRENT_TIMESTAMP, visits = visits + 1,
+                          name = COALESCE(NULLIF(?,""), name),
+                          company = COALESCE(NULLIF(?,""), company),
+                          country = COALESCE(NULLIF(?,""), country),
+                          whatsapp = COALESCE(NULLIF(?,""), whatsapp),
+                          user_agent = ?, ip_hash = ?
+                      WHERE id = ?')
+           ->execute([$d['name'], $d['company'], $d['country'], $d['whatsapp'],
+                      $d['user_agent'], $d['ip_hash'], $id]);
+        return (int)$id;
+    }
+    $db->prepare('INSERT INTO portfolio_visitors
+        (lead_id,name,email,company,country,ip_country,whatsapp,user_agent,ip_hash,token_id)
+        VALUES (?,?,?,?,?,?,?,?,?,?)')
+       ->execute([$d['lead_id'] ?? null, $d['name'], $email, $d['company'],
+                  $d['country'], $d['ip_country'] ?? null, $d['whatsapp'],
+                  $d['user_agent'], $d['ip_hash'], $d['token_id'] ?? null]);
+    return (int)$db->lastInsertId();
+}
+
+function pf_log(PDO $db, int $visitorId, string $event, string $detail = ''): void {
+    try {
+        $db->prepare('INSERT INTO portfolio_activity (visitor_id, event, detail)
+                      VALUES (?,?,?)')->execute([$visitorId, $event, $detail]);
+    } catch (Throwable $e) {
+        // Tracking must never break the page the client came to look at.
+        crm_file_log('pf_log failed: ' . $e->getMessage());
+    }
+}
+
+/* ---------- personal client links -------------------------------------- */
+
+function pf_token_create(PDO $db, string $label, ?string $expires): string {
+    $t = rtrim(strtr(base64_encode(random_bytes(18)), '+/', '-_'), '=');
+    $db->prepare('INSERT INTO portfolio_tokens (token, label, expires_at)
+                  VALUES (?,?,?)')->execute([$t, $label, $expires ?: null]);
+    return $t;
+}
+
+/** Returns the token row if usable, else null. Never says which test failed. */
+function pf_token_valid(PDO $db, string $token): ?array {
+    $s = $db->prepare('SELECT * FROM portfolio_tokens WHERE token = ?');
+    $s->execute([$token]);
+    $r = $s->fetch(PDO::FETCH_ASSOC);
+    $s->closeCursor();
+    if (!$r) { return null; }
+    if (!empty($r['revoked_at'])) { return null; }
+    if (!empty($r['expires_at']) && strtotime($r['expires_at'] . ' 23:59:59') < time()) { return null; }
+    return $r;
+}
+
+function pf_token_used(PDO $db, int $id): void {
+    $db->prepare('UPDATE portfolio_tokens
+                  SET uses = uses + 1, last_used_at = CURRENT_TIMESTAMP
+                  WHERE id = ?')->execute([$id]);
+}
+
+/* ---------- signed media URLs ------------------------------------------ */
+
+/**
+ * A relative path under PF_MEDIA_ROOT, signed and time-limited.
+ * The path is part of the signature, so a visitor cannot edit it to reach
+ * another file - including one an admin has hidden.
+ */
+function pf_media_url(PDO $db, string $relPath, int $ttl = PF_URL_TTL): string {
+    $exp = time() + $ttl;
+    $sig = hash_hmac('sha256', $relPath . '|' . $exp, pf_signing_key($db));
+    return '/api/portfolio-media.php?p=' . rawurlencode($relPath)
+         . '&e=' . $exp . '&s=' . $sig;
+}
+
+function pf_media_verify(PDO $db, string $relPath, string $exp, string $sig): bool {
+    if (!ctype_digit($exp) || (int)$exp < time()) { return false; }
+    $want = hash_hmac('sha256', $relPath . '|' . (int)$exp, pf_signing_key($db));
+    return hash_equals($want, $sig);
+}
+
+/**
+ * Resolve a relative path to a real file under PF_MEDIA_ROOT.
+ * Returns null if it escapes the root, does not exist, or is hidden.
+ * realpath() is what stops "../../etc/passwd" - a string check on ".." is
+ * not enough once URL-decoding and symlinks are involved.
+ */
+function pf_media_path(PDO $db, string $relPath): ?string {
+    $full = realpath(PF_MEDIA_ROOT . '/' . $relPath);
+    $root = realpath(PF_MEDIA_ROOT);
+    if ($full === false || $root === false) { return null; }
+    if (strncmp($full, $root . DIRECTORY_SEPARATOR, strlen($root) + 1) !== 0) { return null; }
+    if (!is_file($full)) { return null; }
+    $s = $db->prepare('SELECT 1 FROM portfolio_hidden WHERE path = ?');
+    $s->execute([$relPath]);
+    $hidden = (bool)$s->fetchColumn();
+    $s->closeCursor();
+    return $hidden ? null : $full;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Gallery                                                            */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Turns a derived-media folder name into a readable title.
+ * `01-dtf-printing` -> `DTF Printing`. The numeric prefix only exists to
+ * order the folders on disk and must never reach the member.
+ */
+function pf_pretty(string $dir): string {
+    $t = preg_replace('/^\d+[-_]/', '', $dir);
+    $t = str_replace(['-', '_'], ' ', (string)$t);
+    $t = ucwords(trim($t));
+    // ucwords capitalises EVERY word: `03-cut-and-sew` came out "Cut And Sew".
+    // Small words stay lower-case unless they lead the title.
+    $t = preg_replace_callback(
+        '/(?<!^)\b(And|Or|The|Of|With|In|For|To|A|An|On|By)\b/',
+        static function (array $m): string { return strtolower($m[1]); },
+        (string)$t
+    );
+    // Acronyms the title-caser would otherwise lower-case into nonsense.
+    foreach (['Dtf'=>'DTF','Dtg'=>'DTG','Moq'=>'MOQ','Pvc'=>'PVC','Oem'=>'OEM','Uk'=>'UK','Usa'=>'USA'] as $k=>$v) {
+        $t = preg_replace('/\b' . $k . '\b/', $v, $t);
+    }
+    return $t;
+}
+
+/**
+ * Reads the published media tree into categories ready to render.
+ *
+ * Returns [] when nothing is published, so the caller shows the empty state
+ * rather than an empty grid. A category whose every file is hidden by admin
+ * disappears entirely - a heading over nothing reads as a broken page.
+ *
+ * A category MAY carry a manifest.json ({title, blurb}); when it does not,
+ * the folder name is used. The media build script writes the manifest, but
+ * the page must not depend on it having run.
+ */
+function pf_categories(PDO $db, int $ttl = PF_URL_TTL): array {
+    if (!is_dir(PF_MEDIA_ROOT)) { return []; }
+    $hidden = [];
+    try {
+        foreach ($db->query('SELECT path FROM portfolio_hidden') as $r) { $hidden[$r['path']] = true; }
+    } catch (Throwable $e) { /* a missing table must not blank the gallery */ }
+
+    $out = [];
+    foreach ((array)glob(PF_MEDIA_ROOT . '/*', GLOB_ONLYDIR) as $dir) {
+        $slug  = basename($dir);
+        if ($slug === '' || $slug[0] === '.') { continue; }
+        $title = pf_pretty($slug);
+        $blurb = '';
+        if (is_file($dir . '/manifest.json')) {
+            $m = json_decode((string)file_get_contents($dir . '/manifest.json'), true);
+            if (is_array($m)) {
+                $title = trim((string)($m['title'] ?? $title)) ?: $title;
+                $blurb = trim((string)($m['blurb'] ?? ''));
+            }
+        }
+
+        // An image that serves as a video's poster is NOT a tile of its own:
+        // `line-walk.webp` beside `line-walk.mp4` rendered the same frame twice.
+        // Resolved BEFORE the loop, because glob returns the poster first.
+        $posters = [];
+        foreach ((array)glob($dir . '/*.mp4') as $vid) {
+            $vs = preg_replace('/\.mp4$/i', '', basename($vid));
+            foreach (['webp','avif','jpg','jpeg','png'] as $pe) {
+                if (is_file($dir . '/' . $vs . '.' . $pe)) { $posters[$vs . '.' . $pe] = true; }
+            }
+        }
+
+        $items = [];
+        foreach ((array)glob($dir . '/*.{webp,avif,jpg,jpeg,png,mp4}', GLOB_BRACE) as $file) {
+            $name = basename($file);
+            $rel  = $slug . '/' . $name;
+            if (isset($hidden[$rel])) { continue; }
+            if (isset($posters[$name])) { continue; }
+            // Size variants are reached through srcset on the base image, not
+            // listed as separate tiles.
+            if (preg_match('/-(?:400|800|1600)w\.[a-z0-9]+$/i', $name)) { continue; }
+            $isVideo = (bool)preg_match('/\.mp4$/i', $name);
+            $stem    = preg_replace('/\.[a-z0-9]+$/i', '', $name);
+            $ext     = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
+
+            $srcset = [];
+            if (!$isVideo) {
+                foreach ([400, 800, 1600] as $w) {
+                    $v = $stem . '-' . $w . 'w.' . $ext;
+                    if (is_file($dir . '/' . $v) && !isset($hidden[$slug . '/' . $v])) {
+                        $srcset[] = pf_media_url($db, $slug . '/' . $v, $ttl) . ' ' . $w . 'w';
+                    }
+                }
+            }
+            $poster = null;
+            if ($isVideo) {
+                foreach (['webp','avif','jpg','jpeg','png'] as $pe) {
+                    $p = $stem . '.' . $pe;
+                    if (is_file($dir . '/' . $p) && !isset($hidden[$slug . '/' . $p])) {
+                        $poster = pf_media_url($db, $slug . '/' . $p, $ttl); break;
+                    }
+                }
+            }
+            $items[] = [
+                'url'     => pf_media_url($db, $rel, $ttl),
+                'srcset'  => implode(', ', $srcset),
+                'video'   => $isVideo,
+                'poster'  => $poster,
+                'rel'     => $rel,
+                // Alt text describes the WORK, never a client or a brand.
+                'alt'     => $title . ' produced by FABRIOZA',
+            ];
+        }
+        if ($items) { $out[] = ['slug'=>$slug, 'title'=>$title, 'blurb'=>$blurb, 'items'=>$items]; }
+    }
+    return $out;
+}

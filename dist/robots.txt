@@ -72,6 +72,13 @@ Allow: /
 User-agent: DuckAssistBot
 Allow: /
 
+# --- Private portfolio ---
+# Password-gated, noindex, and never in the sitemap. Listed here so a
+# crawler does not spend budget on a page it can never read.
+Disallow: /portfolio
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
+
 # --- Sitemap ---
 # Declared FIRST on purpose. The three LLMs pointers below are not
 # standard robots.txt directives and Bing's robots.txt Tester reports

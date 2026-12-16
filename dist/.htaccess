@@ -55,7 +55,16 @@ ErrorDocument 404 /404.html
   # owner's standing rule is now that no customer work is published.
   # 301 rather than 404 so the nav links that were live for 12 days,
   # and any shared link, land somewhere useful.
-  RewriteRule ^portfolio/?$ https://fabrioza.com/what-we-make [R=301,L]
+  # /portfolio is a REAL, PASSWORD-GATED page again as of 17 Dec 2026, so its
+  # 301 is gone. It is NOT the public portfolio that was withdrawn: access is
+  # behind a password, every visitor is captured as a CRM lead, the page is
+  # noindex + nofollow and robots.txt disallows it. The standing rule that no
+  # customer work is published still holds - gating is not publishing - and no
+  # media is served until the owner approves each image.
+  # /our-work and /gallery keep their 301s deliberately: they were public URLs
+  # and must not quietly become private ones.
+  RewriteRule ^capabilities/?$ https://fabrioza.com/portfolio [R=301,L]
+  RewriteRule ^portfolio/?$ /portfolio/index.php [L]
   RewriteRule ^our-work/?$  https://fabrioza.com/what-we-make [R=301,L]
   RewriteRule ^gallery/?$   https://fabrioza.com/what-we-make [R=301,L]
   RewriteRule ^services/?$ https://fabrioza.com/what-we-make                    [R=301,L]

@@ -36,6 +36,11 @@ RUN {       echo 'session.save_path = "/var/data/sessions"';       echo 'session
 # volume from the image only when the volume is EMPTY, and production's
 # /var/data already holds the database - so a RUN mkdir would never appear
 # there and session_start() would fail for everyone. See docker-entrypoint.sh.
+# PHP settings. The image ships with NO php.ini, which leaves display_errors
+# ON and log_errors OFF - an uncaught error printed its stack trace to the
+# visitor and recorded nothing for us. Measured 17 Dec 2026.
+COPY deploy/php-production.ini /usr/local/etc/php/conf.d/zz-fabrioza.ini
+
 COPY docker-entrypoint.sh /usr/local/bin/fabrioza-entrypoint.sh
 RUN chmod +x /usr/local/bin/fabrioza-entrypoint.sh
 ENTRYPOINT ["/usr/local/bin/fabrioza-entrypoint.sh"]

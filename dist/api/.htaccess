@@ -5,3 +5,19 @@
 # X-Robots-Tag is the header that actually prevents indexing, and unlike
 # robots.txt it is obeyed on a URL the crawler already has.
 Header always set X-Robots-Tag "noindex, nofollow"
+
+# The private portfolio streamer sends its OWN Cache-Control (private, and
+# only as long as the signed URL lives). mod_expires in the root .htaccess
+# keys off the Content-Type the SCRIPT sends, not off a file on disk, so
+# `ExpiresByType image/webp "access plus 1 year"` appended a SECOND
+# max-age=31536000 to a member's private image. Measured 17 Dec 2026:
+#   Cache-Control: private, max-age=898, no-transform, max-age=31536000
+# ExpiresActive Off is per-<Files> and stops that.
+<Files "portfolio-media.php">
+  ExpiresActive Off
+  # Replaces the directory-level value above rather than adding a second one.
+  Header always set X-Robots-Tag "noindex, nofollow, noimageindex"
+</Files>
+<Files "portfolio-track.php">
+  ExpiresActive Off
+</Files>
