@@ -80,6 +80,8 @@ Allow: /
 # parse error sitting ABOVE the Sitemap line is a needless risk on the
 # one line that must always be read. Order costs nothing; the risk did.
 Sitemap: https://fabrioza.com/sitemap.xml
+Sitemap: https://fabrioza.com/sitemap-images.xml
+Sitemap: https://fabrioza.com/sitemap-index.xml
 
 # --- LLMs.txt Pointer (AI Content Preference) ---
 # Commented out, not deleted. No crawler documents reading these keys,
