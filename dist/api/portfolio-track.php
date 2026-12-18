@@ -11,7 +11,13 @@ header('Content-Type: application/json');
 header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: no-store');
 
-$vid = pf_visitor_id();
+/* Opened BEFORE the gate check, not after. $db was assigned below it,
+   so pf_visitor_id($db) received an undefined variable - and ?PDO
+   accepts null, so PHP raised nothing and the function silently fell
+   back to its session-only path. The revocation check would have been
+   present in the source and dead at runtime. */
+$db = crm_db();
+$vid = pf_visitor_id($db);
 if (!$vid) { http_response_code(204); exit; }
 
 $raw = file_get_contents('php://input') ?: '';
@@ -24,6 +30,5 @@ if (!in_array($event, $allowed, true)) { http_response_code(400); echo '{"ok":fa
 
 $detail = substr(preg_replace('/[^\w \-\/\.]/u', '', (string)($in['detail'] ?? '')), 0, 120);
 
-$db = crm_db();
 pf_log($db, $vid, $event, $detail);
 echo '{"ok":true}';

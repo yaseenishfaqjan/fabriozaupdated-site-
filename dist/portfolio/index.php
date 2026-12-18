@@ -32,7 +32,7 @@ if (empty($_SESSION['pf_csrf'])) { $_SESSION['pf_csrf'] = bin2hex(random_bytes(3
 $csrf = $_SESSION['pf_csrf'];
 
 /* ---------- submit ----------------------------------------------------- */
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && !pf_signed_in()) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && !pf_signed_in($db)) {
     $ipHash = crm_ip_hash();
 
     if (!hash_equals($csrf, (string)($_POST['csrf'] ?? ''))) {
@@ -127,7 +127,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !pf_signed_in()) {
     }
 }
 
-$signedIn = pf_signed_in();
+$signedIn = pf_signed_in($db);
 $visitorName = (string)($_SESSION['pf_name'] ?? '');
 $countries = require __DIR__ . '/_countries.php';
 // Categories are resolved only for a signed-in visitor: building signed URLs

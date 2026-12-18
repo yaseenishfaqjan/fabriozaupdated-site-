@@ -66,6 +66,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         adm_audit($db, 'portfolio_token_revoke', null);
         $_SESSION['flash'] = 'Link revoked.';
     }
+    elseif ($do === 'visitor_revoke' || $do === 'visitor_restore') {
+        /* Withdraws access from ONE PERSON, however they got in - the shared
+           password or any link. Revoking the link they used would also lock
+           out everyone else holding that link, which is usually not what is
+           wanted when a single buyer turns out to be a competitor. */
+        $vid = (int)($_POST['id'] ?? 0);
+        $rev = ($do === 'visitor_revoke');
+        if ($vid > 0) {
+            pf_visitor_revoke($db, $vid, $rev);
+            adm_audit($db, $rev ? 'portfolio_visitor_revoke' : 'portfolio_visitor_restore', null);
+            $_SESSION['flash'] = $rev
+                ? 'Access removed. They are signed out on their next click; any image already on their screen stays readable for up to 15 minutes, then stops.'
+                : 'Access restored. They will have to sign in again.';
+        }
+    }
     elseif ($do === 'unhide') {
         $db->prepare('DELETE FROM portfolio_hidden WHERE path = ?')->execute([(string)($_POST['path'] ?? '')]);
         $_SESSION['flash'] = 'Item is visible again.';
@@ -163,10 +178,11 @@ $C = adm_csrf_field();
   <div class="overflow-x-auto"><table class="w-full text-sm">
     <thead class="text-left text-stone-500 border-b"><tr>
       <th class="py-2">Name</th><th>Email</th><th>Company</th><th>Country</th>
-      <th>First</th><th>Last</th><th>Visits</th><th>Categories</th><th>Lead</th></tr></thead>
+      <th>First</th><th>Last</th><th>Visits</th><th>Categories</th><th>Lead</th>
+      <th class="text-right">Access</th></tr></thead>
     <tbody>
     <?php foreach ($visitors as $v): ?>
-      <tr class="border-b">
+      <tr class="border-b<?= !empty($v['revoked_at']) ? ' bg-red-50 text-stone-400' : '' ?>">
         <td class="py-2 font-medium"><?= e($v['name']) ?></td>
         <td><?= e($v['email']) ?></td>
         <td><?= e($v['company'] ?: '—') ?></td>
@@ -177,6 +193,23 @@ $C = adm_csrf_field();
         <td><?= (int)$v['visits'] ?></td>
         <td><?= (int)$v['cats'] ?></td>
         <td><?= $v['lead_id'] ? '<a class="text-emerald-700 hover:underline" href="/admin/lead.php?id='.(int)$v['lead_id'].'">#'.(int)$v['lead_id'].'</a>' : '—' ?></td>
+        <td class="text-right whitespace-nowrap">
+          <?php if (!empty($v['revoked_at'])): ?>
+            <span class="text-red-600 text-xs mr-2" title="Removed <?= e(substr((string)$v['revoked_at'],0,16)) ?>">No access</span>
+            <form method="post" class="inline">
+              <?= $C ?><input type="hidden" name="do" value="visitor_restore">
+              <input type="hidden" name="id" value="<?= (int)$v['id'] ?>">
+              <button class="text-emerald-700 hover:underline text-xs">Restore</button>
+            </form>
+          <?php else: ?>
+            <form method="post" class="inline"
+                  onsubmit="return confirm('Remove portfolio access for <?= e(addslashes($v['name'])) ?>?\n\nThey are signed out on their next click and cannot sign in again, by password or by link.')">
+              <?= $C ?><input type="hidden" name="do" value="visitor_revoke">
+              <input type="hidden" name="id" value="<?= (int)$v['id'] ?>">
+              <button class="text-red-600 hover:underline text-xs">Remove access</button>
+            </form>
+          <?php endif; ?>
+        </td>
       </tr>
     <?php endforeach; ?>
     </tbody></table></div>

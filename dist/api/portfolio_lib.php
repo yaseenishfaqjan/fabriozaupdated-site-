@@ -54,6 +54,16 @@ function pf_migrate(PDO $db): void {
     $db->exec('CREATE UNIQUE INDEX IF NOT EXISTS pf_visitors_email
                ON portfolio_visitors(LOWER(email))');
 
+    /* Added after the table shipped, so it is an ALTER and not part of the
+       CREATE above: an existing database already has the table and skips a
+       changed CREATE ... IF NOT EXISTS entirely. SQLite has no
+       "ADD COLUMN IF NOT EXISTS" and re-adding throws, so read the columns. */
+    $cols = [];
+    foreach ($db->query('PRAGMA table_info(portfolio_visitors)') as $c) { $cols[] = $c['name']; }
+    if (!in_array('revoked_at', $cols, true)) {
+        $db->exec('ALTER TABLE portfolio_visitors ADD COLUMN revoked_at DATETIME');
+    }
+
     $db->exec('CREATE TABLE IF NOT EXISTS portfolio_tokens (
         id           INTEGER PRIMARY KEY AUTOINCREMENT,
         token        TEXT NOT NULL UNIQUE,
@@ -140,13 +150,55 @@ function pf_session_start(): void {
     session_start();
 }
 
-function pf_visitor_id(): ?int {
+/* REVOCATION IS CHECKED ON EVERY REQUEST, NOT ONLY AT SIGN-IN.
+
+   Before this, access was a number sitting in the session and nothing looked
+   at it again. Revoking a personal link stopped the NEXT person signing in
+   with it and did nothing to whoever was already inside: they kept the whole
+   gallery for the rest of a 7-day session. "Revoke" did markedly less than
+   the word promises, which is the worst kind of security control.
+
+   Two things withdraw access now:
+     - the visitor row is revoked - one person, however they got in;
+     - the token they signed in through was revoked - everyone on that link.
+
+   Pass $db to enforce it. Without $db the old session-only behaviour remains,
+   which is right for a caller with no database handle that only needs to know
+   whether a session exists at all. */
+function pf_visitor_id(?PDO $db = null): ?int {
     pf_session_start();
     $id = $_SESSION['pf_visitor'] ?? null;
-    return $id ? (int)$id : null;
+    if (!$id) { return null; }
+    $id = (int)$id;
+    if ($db === null) { return $id; }
+
+    $s = $db->prepare('SELECT v.revoked_at AS v_rev, t.revoked_at AS t_rev
+                       FROM portfolio_visitors v
+                       LEFT JOIN portfolio_tokens t ON t.id = v.token_id
+                       WHERE v.id = ?');
+    $s->execute([$id]);
+    $r = $s->fetch(PDO::FETCH_ASSOC);
+    $s->closeCursor();
+
+    /* A visitor row that has vanished counts as revoked rather than allowed:
+       the safer reading when the record backing the session is gone. */
+    if (!$r || !empty($r['v_rev']) || !empty($r['t_rev'])) {
+        /* Destroyed, not merely reported signed out - otherwise the session
+           survives and every later request repeats this query. */
+        $_SESSION = [];
+        if (session_status() === PHP_SESSION_ACTIVE) { session_destroy(); }
+        return null;
+    }
+    return $id;
 }
 
-function pf_signed_in(): bool { return pf_visitor_id() !== null; }
+function pf_signed_in(?PDO $db = null): bool { return pf_visitor_id($db) !== null; }
+
+function pf_visitor_revoke(PDO $db, int $id, bool $revoke = true): void {
+    $db->prepare('UPDATE portfolio_visitors SET revoked_at = ' .
+                 ($revoke ? 'CURRENT_TIMESTAMP' : 'NULL') . ' WHERE id = ?')
+       ->execute([$id]);
+}
 
 /* ---------- visitors ---------------------------------------------------- */
 
