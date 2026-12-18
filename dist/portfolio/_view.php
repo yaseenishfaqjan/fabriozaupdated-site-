@@ -76,6 +76,11 @@ a{color:#4A7C59}
 .pf-cat h3{font-size:16px;margin:0 0 3px}
 .pf-cat .blurb{margin:0 0 12px;color:#666;font-size:13.5px}
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pf-more{margin-top:12px;min-height:44px;padding:0 18px;border:1px solid #C9D3CC;border-radius:999px;
+  background:#fff;color:#2D4A38;font:600 13.5px/1 inherit;cursor:pointer}
+.pf-more:hover{background:#EEF3EF}
+.pf-more[disabled]{opacity:.6;cursor:default}
+.pf-more:focus-visible{outline:2px solid #4A7C59;outline-offset:2px}
 .pf-tile{position:relative;margin:0;border:0;padding:0;background:#EDEDEA;border-radius:10px;
   overflow:hidden;aspect-ratio:4/5;cursor:zoom-in}
 .pf-tile img,.pf-tile video{width:100%;height:100%;object-fit:cover;display:block}
@@ -192,24 +197,14 @@ a{color:#4A7C59}
           <h3><?= pfe($c['title']) ?></h3>
           <?php if ($c['blurb'] !== ''): ?><p class="blurb"><?= pfe($c['blurb']) ?></p><?php endif; ?>
           <div class="pf-grid">
-            <?php foreach ($c['items'] as $it): ?>
-              <button class="pf-tile" type="button"
-                      data-full="<?= pfe($it['url']) ?>"
-                      data-video="<?= $it['video'] ? '1' : '0' ?>"
-                      data-cat="<?= pfe($c['slug']) ?>"
-                      aria-label="Open <?= pfe($c['title']) ?> image">
-                <?php if ($it['video']): ?>
-                  <video src="<?= pfe($it['url']) ?>"<?= $it['poster'] ? ' poster="'.pfe($it['poster']).'"' : '' ?>
-                         muted playsinline preload="metadata"></video>
-                  <span class="pf-play">Video</span>
-                <?php else: ?>
-                  <img src="<?= pfe($it['url']) ?>"
-                       <?= $it['srcset'] !== '' ? 'srcset="'.pfe($it['srcset']).'" sizes="(max-width:700px) 46vw, 230px"' : '' ?>
-                       alt="<?= pfe($it['alt']) ?>" loading="lazy" decoding="async">
-                <?php endif; ?>
-              </button>
-            <?php endforeach; ?>
+            <?php foreach ($c['items'] as $it) { echo pf_tile_html($it, $c['title'], $c['slug']); } ?>
           </div>
+          <?php if ((int)($c['total'] ?? 0) > count($c['items'])): ?>
+            <button class="pf-more" type="button"
+                    data-cat="<?= pfe($c['slug']) ?>"
+                    data-from="<?= count($c['items']) ?>"
+                    data-total="<?= (int)$c['total'] ?>">Show all <?= (int)$c['total'] ?></button>
+          <?php endif; ?>
         </section>
       <?php endforeach; ?>
       <div class="pf-lb" id="pf-lb" hidden role="dialog" aria-modal="true" aria-label="Enlarged image">
@@ -281,24 +276,53 @@ function closeLb() {
   lbBody.innerHTML = '';          /* stops a playing video */
   document.body.style.overflow = '';
 }
-document.querySelectorAll('.pf-tile').forEach(function (tile) {
-  tile.addEventListener('click', function () {
-    if (!lb) { return; }
-    var url = tile.getAttribute('data-full');
-    var el;
-    if (tile.getAttribute('data-video') === '1') {
-      el = document.createElement('video');
-      el.src = url; el.controls = true; el.autoplay = true; el.playsInline = true;
-    } else {
-      el = document.createElement('img');
-      el.src = url; el.alt = tile.querySelector('img') ? tile.querySelector('img').alt : '';
-    }
-    lbBody.appendChild(el);
-    lb.hidden = false;
-    document.body.style.overflow = 'hidden';
-    track('media_open', tile.getAttribute('data-cat'));
+/* DELEGATED, not one listener per tile. The tiles added by "Show all" do not
+   exist when this runs, so binding each tile up front left every appended tile
+   dead - the page looked perfect until a section was expanded. */
+document.addEventListener('click', function (e) {
+  var tile = e.target && e.target.closest ? e.target.closest('.pf-tile') : null;
+  if (!tile || !lb) { return; }
+  var url = tile.getAttribute('data-full');
+  var el;
+  if (tile.getAttribute('data-video') === '1') {
+    el = document.createElement('video');
+    el.src = url; el.controls = true; el.autoplay = true; el.playsInline = true;
+  } else {
+    el = document.createElement('img');
+    el.src = url; el.alt = tile.querySelector('img') ? tile.querySelector('img').alt : '';
+  }
+  lbBody.appendChild(el);
+  lb.hidden = false;
+  document.body.style.overflow = 'hidden';
+  track('media_open', tile.getAttribute('data-cat'));
+});
+
+/* ---- show all of a section ---- */
+document.querySelectorAll('.pf-more').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var cat = btn.getAttribute('data-cat');
+    var from = btn.getAttribute('data-from');
+    var grid = document.querySelector('.pf-cat[data-cat="' + cat + '"] .pf-grid');
+    if (!grid) { return; }
+    btn.disabled = true;
+    btn.textContent = 'Loading\u2026';
+    fetch('/api/portfolio-section.php?cat=' + encodeURIComponent(cat) +
+          '&from=' + encodeURIComponent(from), { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function (d) {
+        if (!d.ok || !d.html) { throw 0; }
+        grid.insertAdjacentHTML('beforeend', d.html);
+        btn.remove();                      /* nothing left to show */
+      })
+      .catch(function () {
+        /* Say so rather than leaving a dead button. The session may simply
+           have expired, in which case reloading puts them back at the gate. */
+        btn.disabled = false;
+        btn.textContent = 'Could not load - tap to retry';
+      });
   });
 });
+
 if (lb) {
   lb.addEventListener('click', function (e) {
     if (e.target === lb || e.target.classList.contains('pf-lb__x')) { closeLb(); }

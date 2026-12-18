@@ -18,7 +18,7 @@ $raw = file_get_contents('php://input') ?: '';
 $in  = json_decode($raw, true);
 if (!is_array($in)) { http_response_code(400); echo '{"ok":false}'; exit; }
 
-$allowed = ['category_view','media_open','pdf_download','whatsapp_click','quote_click'];
+$allowed = ['category_view','media_open','pdf_download','whatsapp_click','quote_click','section_expand'];
 $event   = (string)($in['event'] ?? '');
 if (!in_array($event, $allowed, true)) { http_response_code(400); echo '{"ok":false}'; exit; }
 

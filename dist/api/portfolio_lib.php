@@ -23,6 +23,7 @@ require_once __DIR__ . '/db.php';
 
 const PF_COOKIE      = 'FABPF';
 const PF_SESSION_DAYS = 7;
+const PF_TILES_PER_SECTION = 24;
 const PF_URL_TTL     = 900;          // signed media URL lifetime, seconds
 const PF_MEDIA_ROOT  = '/var/data/portfolio/derived';
 const PF_ORIGINALS   = '/var/data/portfolio/originals';
@@ -292,80 +293,183 @@ function pf_pretty(string $dir): string {
  * the folder name is used. The media build script writes the manifest, but
  * the page must not depend on it having run.
  */
-function pf_categories(PDO $db, int $ttl = PF_URL_TTL): array {
-    if (!is_dir(PF_MEDIA_ROOT)) { return []; }
+function pf_e($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
+
+/** Paths the admin has hidden. A missing table must not blank the gallery. */
+function pf_hidden_set(PDO $db): array {
     $hidden = [];
     try {
         foreach ($db->query('SELECT path FROM portfolio_hidden') as $r) { $hidden[$r['path']] = true; }
     } catch (Throwable $e) { /* a missing table must not blank the gallery */ }
+    return $hidden;
+}
+
+/** Title and blurb for one category directory. */
+function pf_dir_meta(string $dir, string $slug): array {
+    $title = pf_pretty($slug);
+    $blurb = '';
+    if (is_file($dir . '/manifest.json')) {
+        $m = json_decode((string)file_get_contents($dir . '/manifest.json'), true);
+        if (is_array($m)) {
+            $title = trim((string)($m['title'] ?? $title)) ?: $title;
+            $blurb = trim((string)($m['blurb'] ?? ''));
+        }
+    }
+    return [$title, $blurb];
+}
+
+/**
+ * The files of one category, in order, WITHOUT signing anything.
+ *
+ * Signing is deliberately not done here. Each item costs one HMAC per
+ * rendition, so signing a whole category up front and then showing 24 of it
+ * meant ~6,100 HMACs and ~900 KB of URLs in the HTML on every page load for a
+ * library this size. The caller slices first and signs only what it renders.
+ */
+function pf_file_list(string $dir, string $slug, array $hidden): array {
+    // An image that serves as a video's poster is NOT a tile of its own:
+    // `line-walk.webp` beside `line-walk.mp4` rendered the same frame twice.
+    // Resolved BEFORE the loop, because glob returns the poster first.
+    $posters = [];
+    foreach ((array)glob($dir . '/*.mp4') as $vid) {
+        $vs = preg_replace('/\.mp4$/i', '', basename($vid));
+        foreach (['webp','avif','jpg','jpeg','png'] as $pe) {
+            if (is_file($dir . '/' . $vs . '.' . $pe)) { $posters[$vs . '.' . $pe] = true; }
+        }
+    }
 
     $out = [];
-    foreach ((array)glob(PF_MEDIA_ROOT . '/*', GLOB_ONLYDIR) as $dir) {
-        $slug  = basename($dir);
-        if ($slug === '' || $slug[0] === '.') { continue; }
-        $title = pf_pretty($slug);
-        $blurb = '';
-        if (is_file($dir . '/manifest.json')) {
-            $m = json_decode((string)file_get_contents($dir . '/manifest.json'), true);
-            if (is_array($m)) {
-                $title = trim((string)($m['title'] ?? $title)) ?: $title;
-                $blurb = trim((string)($m['blurb'] ?? ''));
-            }
-        }
-
-        // An image that serves as a video's poster is NOT a tile of its own:
-        // `line-walk.webp` beside `line-walk.mp4` rendered the same frame twice.
-        // Resolved BEFORE the loop, because glob returns the poster first.
-        $posters = [];
-        foreach ((array)glob($dir . '/*.mp4') as $vid) {
-            $vs = preg_replace('/\.mp4$/i', '', basename($vid));
-            foreach (['webp','avif','jpg','jpeg','png'] as $pe) {
-                if (is_file($dir . '/' . $vs . '.' . $pe)) { $posters[$vs . '.' . $pe] = true; }
-            }
-        }
-
-        $items = [];
-        foreach ((array)glob($dir . '/*.{webp,avif,jpg,jpeg,png,mp4}', GLOB_BRACE) as $file) {
-            $name = basename($file);
-            $rel  = $slug . '/' . $name;
-            if (isset($hidden[$rel])) { continue; }
-            if (isset($posters[$name])) { continue; }
-            // Size variants are reached through srcset on the base image, not
-            // listed as separate tiles.
-            if (preg_match('/-(?:400|800|1600)w\.[a-z0-9]+$/i', $name)) { continue; }
-            $isVideo = (bool)preg_match('/\.mp4$/i', $name);
-            $stem    = preg_replace('/\.[a-z0-9]+$/i', '', $name);
-            $ext     = strtolower((string)pathinfo($name, PATHINFO_EXTENSION));
-
-            $srcset = [];
-            if (!$isVideo) {
-                foreach ([400, 800, 1600] as $w) {
-                    $v = $stem . '-' . $w . 'w.' . $ext;
-                    if (is_file($dir . '/' . $v) && !isset($hidden[$slug . '/' . $v])) {
-                        $srcset[] = pf_media_url($db, $slug . '/' . $v, $ttl) . ' ' . $w . 'w';
-                    }
-                }
-            }
-            $poster = null;
-            if ($isVideo) {
-                foreach (['webp','avif','jpg','jpeg','png'] as $pe) {
-                    $p = $stem . '.' . $pe;
-                    if (is_file($dir . '/' . $p) && !isset($hidden[$slug . '/' . $p])) {
-                        $poster = pf_media_url($db, $slug . '/' . $p, $ttl); break;
-                    }
-                }
-            }
-            $items[] = [
-                'url'     => pf_media_url($db, $rel, $ttl),
-                'srcset'  => implode(', ', $srcset),
-                'video'   => $isVideo,
-                'poster'  => $poster,
-                'rel'     => $rel,
-                // Alt text describes the WORK, never a client or a brand.
-                'alt'     => $title . ' produced by FABRIOZA',
-            ];
-        }
-        if ($items) { $out[] = ['slug'=>$slug, 'title'=>$title, 'blurb'=>$blurb, 'items'=>$items]; }
+    foreach ((array)glob($dir . '/*.{webp,avif,jpg,jpeg,png,mp4}', GLOB_BRACE) as $file) {
+        $name = basename($file);
+        if (isset($hidden[$slug . '/' . $name])) { continue; }
+        if (isset($posters[$name])) { continue; }
+        // Size variants are reached through srcset on the base image, not
+        // listed as separate tiles.
+        if (preg_match('/-(?:400|800|1600)w\.[a-z0-9]+$/i', $name)) { continue; }
+        $out[] = [
+            'name'  => $name,
+            'stem'  => preg_replace('/\.[a-z0-9]+$/i', '', $name),
+            'ext'   => strtolower((string)pathinfo($name, PATHINFO_EXTENSION)),
+            'video' => (bool)preg_match('/\.mp4$/i', $name),
+        ];
     }
     return $out;
+}
+
+/** Sign and decorate the given files. Only these cost an HMAC. */
+function pf_build_items(PDO $db, string $dir, string $slug, string $title,
+                        array $hidden, array $files, int $ttl): array {
+    $items = [];
+    foreach ($files as $f) {
+        $srcset = [];
+        if (!$f['video']) {
+            foreach ([400, 800, 1600] as $w) {
+                $v = $f['stem'] . '-' . $w . 'w.' . $f['ext'];
+                if (is_file($dir . '/' . $v) && !isset($hidden[$slug . '/' . $v])) {
+                    $srcset[] = pf_media_url($db, $slug . '/' . $v, $ttl) . ' ' . $w . 'w';
+                }
+            }
+        }
+        $poster = null;
+        if ($f['video']) {
+            foreach (['webp','avif','jpg','jpeg','png'] as $pe) {
+                $p = $f['stem'] . '.' . $pe;
+                if (is_file($dir . '/' . $p) && !isset($hidden[$slug . '/' . $p])) {
+                    $poster = pf_media_url($db, $slug . '/' . $p, $ttl); break;
+                }
+            }
+        }
+        $items[] = [
+            'url'    => pf_media_url($db, $slug . '/' . $f['name'], $ttl),
+            'srcset' => implode(', ', $srcset),
+            'video'  => $f['video'],
+            'poster' => $poster,
+            'rel'    => $slug . '/' . $f['name'],
+            // Alt text describes the WORK, never a client or a brand.
+            'alt'    => $title . ' produced by FABRIOZA',
+        ];
+    }
+    return $items;
+}
+
+/**
+ * Every category, each carrying its FIRST $limit items plus the real `total`.
+ * The rest of a section is fetched by portfolio-section.php when the visitor
+ * presses "Show all".
+ */
+function pf_categories(PDO $db, int $ttl = PF_URL_TTL, int $limit = PF_TILES_PER_SECTION): array {
+    if (!is_dir(PF_MEDIA_ROOT)) { return []; }
+    $hidden = pf_hidden_set($db);
+    $out = [];
+    foreach ((array)glob(PF_MEDIA_ROOT . '/*', GLOB_ONLYDIR) as $dir) {
+        $slug = basename($dir);
+        if ($slug === '' || $slug[0] === '.') { continue; }
+        [$title, $blurb] = pf_dir_meta($dir, $slug);
+        $files = pf_file_list($dir, $slug, $hidden);
+        if (!$files) { continue; }
+        $total = count($files);
+        $shown = ($limit > 0 && $total > $limit) ? array_slice($files, 0, $limit) : $files;
+        $out[] = [
+            'slug'  => $slug,
+            'title' => $title,
+            'blurb' => $blurb,
+            'total' => $total,
+            'items' => pf_build_items($db, $dir, $slug, $title, $hidden, $shown, $ttl),
+        ];
+    }
+    return $out;
+}
+
+/**
+ * One category from $offset onwards. Returns null for anything that is not a
+ * real category directory directly under PF_MEDIA_ROOT - the slug arrives from
+ * the browser, so it is checked against the resolved path, never trusted.
+ */
+function pf_section(PDO $db, string $slug, int $offset, int $ttl = PF_URL_TTL): ?array {
+    if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $slug)) { return null; }
+    $dir  = PF_MEDIA_ROOT . '/' . $slug;
+    $real = realpath($dir);
+    $root = realpath(PF_MEDIA_ROOT);
+    if ($real === false || $root === false || dirname($real) !== $root || !is_dir($real)) {
+        return null;
+    }
+    [$title, ] = pf_dir_meta($dir, $slug);
+    $hidden = pf_hidden_set($db);
+    $files  = pf_file_list($dir, $slug, $hidden);
+    $total  = count($files);
+    $rest   = $offset > 0 ? array_slice($files, $offset) : $files;
+    return [
+        'slug'  => $slug,
+        'title' => $title,
+        'total' => $total,
+        'items' => pf_build_items($db, $dir, $slug, $title, $hidden, $rest, $ttl),
+    ];
+}
+
+/**
+ * One tile. ONE implementation, used by the page and by the "Show all"
+ * endpoint - a second copy written in JavaScript would drift from this one the
+ * first time a tile gains an attribute.
+ */
+function pf_tile_html(array $it, string $catTitle, string $catSlug): string {
+    $h  = '<button class="pf-tile" type="button"'
+        . ' data-full="' . pf_e($it['url']) . '"'
+        . ' data-video="' . ($it['video'] ? '1' : '0') . '"'
+        . ' data-cat="' . pf_e($catSlug) . '"'
+        . ' aria-label="Open ' . pf_e($catTitle) . ' image">';
+    if ($it['video']) {
+        // preload="none", not "metadata". The poster already fills the tile,
+        // and metadata preload fired one request per clip - 108 of them in the
+        // largest section before a visitor had pressed anything.
+        $h .= '<video src="' . pf_e($it['url']) . '"'
+            . ($it['poster'] ? ' poster="' . pf_e($it['poster']) . '"' : '')
+            . ' muted playsinline preload="none"></video><span class="pf-play">Video</span>';
+    } else {
+        $h .= '<img src="' . pf_e($it['url']) . '"'
+            . ($it['srcset'] !== ''
+                ? ' srcset="' . pf_e($it['srcset']) . '" sizes="(max-width:700px) 46vw, 230px"'
+                : '')
+            . ' alt="' . pf_e($it['alt']) . '" loading="lazy" decoding="async">';
+    }
+    return $h . '</button>';
 }

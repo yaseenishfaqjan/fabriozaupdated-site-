@@ -21,3 +21,6 @@ Header always set X-Robots-Tag "noindex, nofollow"
 <Files "portfolio-track.php">
   ExpiresActive Off
 </Files>
+<Files "portfolio-section.php">
+  ExpiresActive Off
+</Files>
