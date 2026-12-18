@@ -91,7 +91,12 @@ adm_head('Portfolio');
 $C = adm_csrf_field();
 ?>
 <h1 class="text-xl font-bold mb-1">Private portfolio</h1>
-<p class="text-sm text-stone-600 mb-6">Password, personal client links, and who has viewed what.</p>
+<p class="text-sm text-stone-600 mb-2">Password, personal client links, and who has viewed what.</p>
+<!-- Two different things are called "Portfolio": this control panel at
+     /admin/portfolio.php, and the gallery a buyer sees at /portfolio.
+     The top nav points here, so without this link there is no way to
+     reach the gallery from the admin at all - you have to type the URL. -->
+<p class="text-sm mb-6"><a class="text-emerald-700 underline" href="/portfolio" target="_blank" rel="noopener">Open the gallery buyers see &rarr;</a> <span class="text-stone-500">(opens in a new tab; you will be asked for the access password, same as a client)</span></p>
 
 <section class="bg-white border rounded-xl p-5 mb-6">
   <h2 class="font-semibold mb-1">Access password</h2>
