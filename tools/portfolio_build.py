@@ -62,6 +62,31 @@ MAX_ICC_BYTES = 64 * 1024
 # poster is a black or near-black frame, not a picture of the work.
 POSTER_MIN_LUMA = 18.0
 
+# Folders that must NEVER reach the gallery, however they are ordered or
+# numbered. A leading underscore is the convention for a working folder, and
+# the words below are what an owner writes when they mean it. Measured on the
+# real library: `_Duplicates_Safe_to_Delete` held 209 photos and 73 clips, and
+# `99_INTERNAL_Not_for_Clients` said so in its own name.
+#
+# MATCHED ON A NORMALISED NAME, NOT WITH \b. The first version of this rule
+# used `\binternal\b` and did NOT exclude `99_INTERNAL_Not_for_Clients`:
+# underscore is a word character in Python regex, so there is no word boundary
+# between `_` and `I`. The identical name written with hyphens matched fine -
+# the rule worked on the shape it was tested against and not on the shape the
+# library actually uses, and it built that folder's photos.
+#
+# "private" is deliberately absent: `07_Private_Label_Finishing` is a real
+# section.
+EXCLUDE_TOKENS = ("internal", "not-for-clients", "do-not-publish", "do-not-use",
+                  "duplicate", "duplicates", "reject", "rejects", "wip", "scrap")
+
+
+def is_excluded(name: str) -> bool:
+    if name.startswith("_") or name.startswith("."):
+        return True
+    norm = "-" + re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") + "-"
+    return any(f"-{t}-" in norm for t in EXCLUDE_TOKENS)
+
 FONT_CANDIDATES = [
     r"C:\Windows\Fonts\arialbd.ttf",
     r"C:\Windows\Fonts\segoeuib.ttf",
@@ -154,9 +179,18 @@ def exif_is_gone(path: Path) -> bool:
 def build_image(src: Path, out_dir: Path, stem: str, args, log) -> int:
     written = 0
     with Image.open(src) as raw:
-        img = ImageOps.exif_transpose(raw)     # APPLY rotation before stripping it
-        icc = raw.info.get("icc_profile")
-        ow, oh = img.size
+        if args.dry_run:
+            # Planning only: read the dimensions without decoding the pixels.
+            # exif_transpose() decodes, and doing that 1,335 times made a dry
+            # run take ten minutes to report a plan.
+            ow, oh = raw.size
+            if (raw.getexif() or {}).get(274) in (5, 6, 7, 8):
+                ow, oh = oh, ow
+            img, icc = raw, None
+        else:
+            img = ImageOps.exif_transpose(raw)   # APPLY rotation before stripping it
+            icc = raw.info.get("icc_profile")
+            ow, oh = img.size
 
         targets = [("", min(ow, args.max_width))]
         targets += [(f"-{v}w", v) for v in VARIANTS if v <= ow or v == VARIANTS[0]]
@@ -168,7 +202,11 @@ def build_image(src: Path, out_dir: Path, stem: str, args, log) -> int:
             width = min(width, ow)
             scaled = img if width == ow else img.resize(
                 (width, max(1, round(oh * width / ow))), Image.LANCZOS)
-            if width >= args.watermark_from:
+            # LONG edge, not width. 88% of the real library is portrait phone
+            # photography - 900x1600 - whose WIDTH is 900. Keying on width, a
+            # 1200px threshold watermarked none of it while looking correct on
+            # the landscape test images it was built against.
+            if max(width, round(oh * width / ow)) >= args.watermark_from:
                 scaled = watermark(scaled)
             if args.dry_run:
                 log.append(f"      would write {dest.name}  {width}px")
@@ -198,6 +236,20 @@ def build_video(src: Path, out_dir: Path, stem: str, args, log) -> int:
     has_audio = any(s.get("codec_type") == "audio" for s in meta["streams"])
     duration  = float(meta.get("format", {}).get("duration") or 0)
     height    = int(vs.get("height") or 0)
+    vwidth    = int(vs.get("width") or 0)
+    codec     = str(vs.get("codec_name") or "")
+    bitrate   = int(meta.get("format", {}).get("bit_rate") or 0)
+
+    # REMUX WHAT IS ALREADY FINE. Measured on the real library: the clips are
+    # h264 already, median 1689 kbps, average 2.5 MB, and 85% are 1080p or
+    # smaller - they have been through a phone or a messaging app already.
+    # Re-encoding those at CRF 23 costs an hour and throws away quality to
+    # produce a file no smaller. Only oversized or non-h264 sources are
+    # actually encoded; the rest are copied, which is lossless and instant.
+    # Both paths still strip metadata and move the index to the front.
+    remux = (codec == "h264"
+             and vwidth <= args.video_width
+             and bitrate <= args.max_bitrate * 1000)
 
     mp4    = out_dir / f"{stem}.mp4"
     poster = out_dir / f"{stem}.webp"
@@ -206,18 +258,22 @@ def build_video(src: Path, out_dir: Path, stem: str, args, log) -> int:
     if fresh:
         return 0
     if args.dry_run:
-        log.append(f"      would encode {mp4.name} ({height}p, audio={has_audio}) + poster")
+        how = "remux" if remux else "re-encode"
+        log.append(f"      would {how} {mp4.name} ({vwidth}x{height}, audio={has_audio}) + poster")
         return 1
 
     out_dir.mkdir(parents=True, exist_ok=True)
     # -map_metadata -1 drops the camera/phone metadata block, the video
     # equivalent of the EXIF strip above.
     cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(src),
-           "-map_metadata", "-1",
-           "-vf", f"scale='min({args.video_width},iw)':-2",
-           "-c:v", "libx264", "-preset", "slow", "-crf", str(args.crf),
-           "-pix_fmt", "yuv420p", "-movflags", "+faststart"]
-    cmd += ["-c:a", "aac", "-b:a", "128k"] if has_audio else ["-an"]
+           "-map_metadata", "-1", "-movflags", "+faststart"]
+    if remux:
+        cmd += ["-c", "copy"]
+    else:
+        cmd += ["-vf", f"scale='min({args.video_width},iw)':-2",
+                "-c:v", "libx264", "-preset", args.preset, "-crf", str(args.crf),
+                "-pix_fmt", "yuv420p"]
+        cmd += ["-c:a", "aac", "-b:a", "128k"] if has_audio else ["-an"]
     cmd += [str(mp4)]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if r.returncode != 0:
@@ -260,7 +316,8 @@ def build_video(src: Path, out_dir: Path, stem: str, args, log) -> int:
     at_note = f"{picked[1]:.1f}s" if picked else f"brightest of {len(fractions)}, dim clip"
 
     log.append(f"      {mp4.name:<34} {mp4.stat().st_size // 1024:>5} KB"
-               f"   + poster @ {at_note} ({poster.stat().st_size // 1024} KB)")
+               f"  {'copied' if remux else 'encoded'}  + poster @ {at_note}"
+               f" ({poster.stat().st_size // 1024} KB)")
     return 1
 
 
@@ -274,6 +331,11 @@ def main() -> int:
                     help="watermark renditions at least this wide; 0 disables")
     ap.add_argument("--video-width", type=int, default=1920)
     ap.add_argument("--crf", type=int, default=23)
+    ap.add_argument("--max-bitrate", type=int, default=6000,
+                    help="kbps; above this a clip is re-encoded rather than copied")
+    ap.add_argument("--preset", default="medium",
+                    help="x264 preset. 'slow' is ~2x the time for a few percent "
+                         "smaller file - that trade is wrong across hundreds of clips.")
     ap.add_argument("--with-originals", action="store_true",
                     help="also stage originals for upload (off by default)")
     ap.add_argument("--force", action="store_true", help="rebuild even if output is current")
@@ -296,7 +358,9 @@ def main() -> int:
     derived   = out_root / "derived"
     originals = out_root / "originals"
 
-    cats = sorted(p for p in src.iterdir() if p.is_dir() and not p.name.startswith("."))
+    cats, excluded = [], []
+    for d in sorted(p for p in src.iterdir() if p.is_dir() and not p.name.startswith(".")):
+        (excluded if is_excluded(d.name) else cats).append(d)
     loose = [p for p in src.iterdir() if p.is_file() and p.suffix.lower() in IMAGE_EXT | VIDEO_EXT]
     if loose:
         print(f"  NOTE: {len(loose)} file(s) sit directly in {src.name} and were ignored.")
@@ -305,6 +369,9 @@ def main() -> int:
     if not cats:
         return err("no category subfolders found. Expected e.g. 01-cut-and-sew/, 02-embroidery/")
 
+    if excluded:
+        print(f"  EXCLUDED from the gallery ({len(excluded)}): " + ", ".join(e.name for e in excluded))
+        print("  (leading underscore, or a name saying internal / not for clients)\n")
     print(f"  source : {src}")
     print(f"  output : {derived}")
     print(f"  mode   : {'DRY RUN - nothing written' if args.dry_run else 'building'}\n")
@@ -320,7 +387,12 @@ def main() -> int:
         log: list[str] = []
         n_img = n_vid = 0
 
-        for f in sorted(cat.iterdir()):
+        # rglob, not iterdir: the real library splits every section into
+        # `Photos/` and `Videos/` subfolders, so a top-level-only scan found
+        # ZERO files in all 17 sections. The output stays flat - one folder per
+        # section is what pf_categories() scans.
+        seen: dict = {}
+        for f in sorted(cat.rglob("*")):
             if not f.is_file() or f.name.startswith("."):
                 continue
             ext  = f.suffix.lower()
@@ -328,6 +400,16 @@ def main() -> int:
             if not stem:
                 problems.append(f"{cat.name}/{f.name}: filename has no usable characters")
                 continue
+            # Flattening Photos/ and Videos/ into one folder can land two
+            # different files on the same output name; the second would
+            # silently overwrite the first.
+            key = (stem, "vid" if ext in VIDEO_EXT else "img")
+            if key in seen:
+                problems.append(
+                    f"{cat.name}/{f.relative_to(cat)}: output name '{stem}' already taken by "
+                    f"{seen[key]} - rename one of them")
+                continue
+            seen[key] = str(f.relative_to(cat))
             totals["bytes_in"] += f.stat().st_size
             try:
                 if ext in UNREADABLE_EXT:
