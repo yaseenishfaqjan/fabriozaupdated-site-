@@ -287,9 +287,16 @@ def build_video(src: Path, out_dir: Path, stem: str, args, log) -> int:
     # (deliberately moody footage), the brightest candidate is kept rather
     # than failing the build.
     picked, best, best_luma = None, None, -1.0
-    fractions = [0.10, 0.25, 0.45, 0.65, 0.85] if duration else [0]
+    # A FRAGMENT HAS NO 10% MARK. Six real clips are 0.07-0.20s long, 4 to 16
+    # frames - accidental taps. The old floor of 0.3s seeks PAST the end of
+    # those, ffmpeg returns no frame, and the build shipped the mp4 with no
+    # poster: a blank tile. Below a second the only safe seek is frame 0, and
+    # 0.0 is appended to every list as a last resort.
+    fractions = [0.10, 0.25, 0.45, 0.65, 0.85, 0.0] if duration > 1.0 else [0.0]
     for frac in fractions:
-        at  = max(0.3, duration * frac) if duration else 0.3
+        # Never seek within 50ms of the end; there may be no frame there.
+        at = min(duration * frac, max(0.0, duration - 0.05)) if duration else 0.0
+        at = max(0.0, at)
         tmp = out_dir / f".{stem}-probe.png"
         r = subprocess.run(
             ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-ss", f"{at:.2f}",
@@ -314,6 +321,8 @@ def build_video(src: Path, out_dir: Path, stem: str, args, log) -> int:
         raise RuntimeError("poster extraction failed: ffmpeg produced no frame")
     save_webp(frame, poster, args.quality, None)
     at_note = f"{picked[1]:.1f}s" if picked else f"brightest of {len(fractions)}, dim clip"
+    if duration and duration <= 1.0:
+        at_note += f" (fragment, {duration:.2f}s)"
 
     log.append(f"      {mp4.name:<34} {mp4.stat().st_size // 1024:>5} KB"
                f"  {'copied' if remux else 'encoded'}  + poster @ {at_note}"
