@@ -138,6 +138,70 @@ function reconcile(){
   if(gs.indexOf(S.gsm)<0) S.gsm = gs[Math.min(1,gs.length-1)];
   var legal = placementsFor().map(function(p){ return p.slug; });
   S.spots = S.spots.filter(function(sp){ return legal.indexOf(sp.placement)>=0; });
+  /* A spot the buyer never touched follows the garment - embroidery on a
+     hoodie chest becomes screen print on a tee chest. One they chose
+     themselves is theirs and is left alone. */
+  S.spots.forEach(function(sp){
+    if(sp.auto) sp.technique = defaultTechnique(shape(), sp.placement);
+  });
+}
+
+/* ================= which decoration a spot starts on =================
+   Every rule below is taken from the `best` and `limits` copy already in
+   D.techniques, not from an opinion formed here. Where that copy names a
+   combination, this follows it; where it does not, the default is the one
+   that is safe at volume. The buyer can change any spot in one click, and
+   once they do, their choice sticks (see `auto` on a spot).
+
+   A small mark and a full front are not the same job. Defaulting all five
+   spots to Embroidery - which is what this did before - printed the same
+   paragraph five times and recommended stitching for a full back.         */
+
+var SMALL_SPOT   = {"left-chest":1,"sleeve":1,"hood":1,"left-leg":1};
+/* Garments whose fabric takes a needle well: fleece, wovens, pique. */
+var STITCHABLE   = {"hoodie":1,"zip-hoodie":1,"sweatshirt":1,"jacket":1,"softshell":1,
+                    "tracksuit":1,"joggers":1,"polo":1,"show-shirt":1};
+/* Four-way stretch. Dense stitching fights the stretch, so these start on
+   vinyl, which D.techniques itself calls out for "names, numbers and simple
+   one or two-colour logos, especially for teamwear". */
+var STRETCH      = {"breeches":1,"base-layer":1};
+
+function defaultTechnique(shape, placement){
+  if(STRETCH[shape]) return "heat-transfer-vinyl";
+  if(SMALL_SPOT[placement]) return STITCHABLE[shape] ? "embroidery" : "screen-printing";
+  /* Large areas. Puff is named in its own copy as best for "the front of
+     hoodies, sweatshirts and jackets" - and its limits say it is "not
+     suited to large back designs", so it is never the default on a back. */
+  if(placement==="full-front" &&
+     (shape==="hoodie"||shape==="zip-hoodie"||shape==="sweatshirt"||shape==="jacket"))
+    return "3d-puff-embroidery";
+  return "screen-printing";
+}
+
+/* ================= does this choice fit the garment? =================
+   Only conflicts the technique's own `limits` text states. Nothing is
+   inferred, because a warning the data does not support is worse than no
+   warning: it teaches the buyer to ignore the ones that are real.         */
+function relLuminance(hex){
+  var m=/^#?([0-9a-f]{6})$/i.exec(hex||""); if(!m) return 1;
+  var n=parseInt(m[1],16), c=[(n>>16&255)/255,(n>>8&255)/255,(n&255)/255];
+  c=c.map(function(v){ return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); });
+  return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2];
+}
+function spotWarning(sp){
+  var t=bySlug(D.techniques, sp.technique); if(!t) return "";
+  var fab=S.fabric, col=S.colour;
+  if(sp.technique==="sublimation"){
+    if(fab && !fab.poly)
+      return "Sublimation only bonds into polyester. " + fab.name + " will not take it \u2014 we would quote DTF instead.";
+    if(col && relLuminance(col.hex) < 0.6)
+      return "Sublimation cannot print lighter than the garment, so it does not work on " + col.name + ". It needs a light, polyester-rich base.";
+  }
+  if(sp.technique==="dtg" && fab && fab.poly)
+    return "DTG is best on high-cotton fabric. On " + fab.name + " the colours sit softer \u2014 DTF holds up better.";
+  if(sp.technique==="3d-puff-embroidery" && sp.placement==="back")
+    return "Puff is not suited to large back designs \u2014 it gets heavy and stiff. Screen print or DTF is the usual answer for a back.";
+  return "";
 }
 
 /* ========================= stage ========================= */
@@ -312,7 +376,7 @@ function renderPlacements(){
     b.setAttribute("aria-pressed", on ? "true":"false");
     b.onclick = function(){
       if(on){ S.spots = S.spots.filter(function(sp){ return sp.placement!==p.slug; }); }
-      else  { S.spots.push({ placement:p.slug, technique:D.techniques[0].slug }); }
+      else  { S.spots.push({ placement:p.slug, technique:defaultTechnique(shape(), p.slug), auto:true }); }
       /* Show the side the buyer just acted on - otherwise adding a back print
          appears to do nothing at all. */
       if(!on) S.view = sideOf(p.slug);
@@ -339,11 +403,13 @@ function renderPlacements(){
       if(t.slug===sp.technique) o.selected=true;
       sel.appendChild(o);
     });
-    sel.onchange = function(){ sp.technique = sel.value; renderAll(); };
+    sel.onchange = function(){ sp.technique = sel.value; sp.auto = false; renderAll(); };
     top.appendChild(sel);
     row.appendChild(top);
     var t = bySlug(D.techniques, sp.technique);
     if(t) row.appendChild(el("p","ds-spot-why", t.best || t.what));
+    var warn = spotWarning(sp);
+    if(warn) row.appendChild(el("p","ds-spot-warn", warn));
     list.appendChild(row);
   });
 }
@@ -532,7 +598,7 @@ function wireArt(){
     r.onload = function(){
       S.art.kind="file"; S.art.src=r.result; S.art.name=f.name;
       $("#dsLogoName").textContent = f.name;
-      if(!S.spots.length) S.spots.push({placement: placementsFor()[0].slug, technique: D.techniques[0].slug});
+      if(!S.spots.length) S.spots.push({placement: placementsFor()[0].slug, technique: defaultTechnique(shape(), placementsFor()[0].slug), auto:true});
       renderAll();
     };
     r.onerror = function(){ say("That file could not be read."); };
@@ -544,7 +610,7 @@ function wireArt(){
     if(S.art.text){ S.art.kind="text"; S.art.src=null; }
     else if(S.art.kind==="text") S.art.kind="none";
     if(S.art.kind==="text" && !S.spots.length)
-      S.spots.push({placement: placementsFor()[0].slug, technique: D.techniques[0].slug});
+      S.spots.push({placement: placementsFor()[0].slug, technique: defaultTechnique(shape(), placementsFor()[0].slug), auto:true});
     renderPlacements(); renderStage(); renderSpec();
   };
   $("#dsInk").oninput = function(){ S.art.ink=this.value; renderStage(); renderSpec(); };
@@ -716,7 +782,13 @@ function init(){
   if(!document.getElementById("dsStage")) return;   /* not this page */
   reconcile();
 
-  $("#dsFabric").onchange = function(){ S.fabric = bySlug(D.fabrics,this.value); renderSpec(); };
+  /* Fabric must re-render the SPOTS, not just the spec: the compatibility
+     warnings read the fabric, so changing cotton fleece to poly/cotton left
+     a stale "will not take sublimation" sitting under a spot where it had
+     stopped being true. Colour already did this, because its handler goes
+     through renderAll. */
+  $("#dsFabric").onchange = function(){
+    S.fabric = bySlug(D.fabrics,this.value); renderPlacements(); renderSpec(); };
   $("#dsGsm").onchange    = function(){ S.gsm = parseInt(this.value,10); renderSpec(); };
 
   $("#dsFlip").onclick = function(){ S.view = (S.view==="back" ? "front" : "back"); renderStage(); };
