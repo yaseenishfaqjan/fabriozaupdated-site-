@@ -1,4 +1,4 @@
-<?php /* Rendered by index.php. $signedIn, $err, $csrf, $countries, $token,
+<?php /* Rendered by index.php. $signedIn, $err, $old, $csrf, $countries, $token,
          $visitorName, $hasMedia, $db are in scope. */
 function pfe($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 $first = trim(explode(' ', $visitorName)[0] ?? '');
@@ -122,27 +122,27 @@ a{color:#4A7C59}
 
       <div class="pf-f"><label for="pf-name">Full name</label>
         <input id="pf-name" name="name" required autocomplete="name"
-               value="<?= pfe($_POST['name'] ?? '') ?>"></div>
+               value="<?= pfe($old['name'] ?? '') ?>"></div>
 
       <div class="pf-f"><label for="pf-email">Email</label>
         <input id="pf-email" name="email" type="email" required autocomplete="email"
-               value="<?= pfe($_POST['email'] ?? '') ?>"></div>
+               value="<?= pfe($old['email'] ?? '') ?>"></div>
 
       <div class="pf-f"><label for="pf-company">Company or brand name <span class="pf-opt">(optional)</span></label>
         <input id="pf-company" name="company" autocomplete="organization"
-               value="<?= pfe($_POST['company'] ?? '') ?>"></div>
+               value="<?= pfe($old['company'] ?? '') ?>"></div>
 
       <div class="pf-f"><label for="pf-country">Country</label>
         <select id="pf-country" name="country" required>
           <option value="">Select country</option>
           <?php foreach ($countries as $c): ?>
-            <option value="<?= pfe($c) ?>"<?= (($_POST['country'] ?? '') === $c) ? ' selected' : '' ?>><?= pfe($c) ?></option>
+            <option value="<?= pfe($c) ?>"<?= (($old['country'] ?? '') === $c) ? ' selected' : '' ?>><?= pfe($c) ?></option>
           <?php endforeach; ?>
         </select></div>
 
       <div class="pf-f"><label for="pf-wa">WhatsApp number <span class="pf-opt">(optional)</span></label>
         <input id="pf-wa" name="whatsapp" type="tel" autocomplete="tel"
-               value="<?= pfe($_POST['whatsapp'] ?? '') ?>"></div>
+               value="<?= pfe($old['whatsapp'] ?? '') ?>"></div>
 
       <?php if (!$token): ?>
       <div class="pf-f"><label for="pf-pass">Access password</label>

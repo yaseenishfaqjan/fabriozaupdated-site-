@@ -23,6 +23,21 @@ pf_migrate($db);
 pf_session_start();
 
 $err = '';
+/* POST-REDIRECT-GET ON FAILURE AS WELL AS SUCCESS.
+
+   A successful sign-in already redirected. A FAILED one did not: it fell
+   through and rendered the page straight out of the POST response, which
+   leaves a POST in the browser's history. Reload that entry, or press Back to
+   it, and Chrome refuses to re-display it and offers "Confirm Form
+   Resubmission" / ERR_CACHE_MISS instead - on a page whose whole job is to let
+   a buyer in. One mistyped password was enough to put them there.
+
+   The message and the typed fields are carried in the session across one
+   redirect. The PASSWORD IS NEVER CARRIED: it would then sit in the session
+   store, and the point of a failed attempt is that it should be retyped. */
+$err  = (string)($_SESSION['pf_err'] ?? '');
+$old  = (array)($_SESSION['pf_old'] ?? []);
+unset($_SESSION['pf_err'], $_SESSION['pf_old']);
 $token = null;
 $tokenKey = trim((string)($_GET['key'] ?? ''));
 if ($tokenKey !== '') { $token = pf_token_valid($db, $tokenKey); }
@@ -125,6 +140,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !pf_signed_in($db)) {
             exit;
         }
     }
+}
+
+/* Set inside the POST branch above; anything reaching here with $err set came
+   from a POST, so bounce it to a GET carrying the message. The ?key= is kept,
+   or one typo would drop a personal-link visitor onto the password form. */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $err !== '') {
+    $_SESSION['pf_err'] = $err;
+    $_SESSION['pf_old'] = [
+        'name'     => (string)($_POST['name'] ?? ''),
+        'email'    => (string)($_POST['email'] ?? ''),
+        'company'  => (string)($_POST['company'] ?? ''),
+        'country'  => (string)($_POST['country'] ?? ''),
+        'whatsapp' => (string)($_POST['whatsapp'] ?? ''),
+    ];
+    header('Location: /portfolio' . ($tokenKey !== '' ? '?key=' . rawurlencode($tokenKey) : ''));
+    exit;
 }
 
 $signedIn = pf_signed_in($db);
