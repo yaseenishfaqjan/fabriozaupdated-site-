@@ -1,0 +1,42 @@
+# FABRIOZA — base block measurements, to publish on /size-guide
+#
+# HOW TO FILL THIS IN
+#   Measure a finished garment, laid FLAT and smoothed out. Centimetres.
+#   One row per size. Leave a row blank if you do not cut that size.
+#   Chest is the HALF measure (edge to edge, 2.5 cm below the armhole).
+#   Body length is from the high point of shoulder to the bottom hem.
+#   Sleeve is from the shoulder seam to the cuff edge.
+#   Shoulder is seam to seam across the back.
+#
+#   FIT MATTERS: a regular hoodie and an oversized hoodie are two different
+#   blocks. Fill one table per fit you want published, or write the fit in
+#   the Fit column and add more rows.
+#
+#   TOLERANCE: write the +/- you can hold per measurement, in the last column.
+#   If it differs by measurement, say so in a note below the table.
+#
+# Send this back filled in and it goes live as a real chart in cm and inches.
+
+Garment	Fit	Size	Chest_half_cm	Body_length_cm	Sleeve_length_cm	Shoulder_cm	Tolerance_cm
+Heavyweight hoodie	Regular	XS				
+Heavyweight hoodie	Regular	S				
+Heavyweight hoodie	Regular	M				
+Heavyweight hoodie	Regular	L				
+Heavyweight hoodie	Regular	XL				
+Heavyweight hoodie	Regular	2XL				
+Heavyweight hoodie	Regular	3XL				
+Classic t-shirt	Regular	XS				
+Classic t-shirt	Regular	S				
+Classic t-shirt	Regular	M				
+Classic t-shirt	Regular	L				
+Classic t-shirt	Regular	XL				
+Classic t-shirt	Regular	2XL				
+Classic t-shirt	Regular	3XL				
+Oversized t-shirt	Oversized	S				
+Oversized t-shirt	Oversized	M				
+Oversized t-shirt	Oversized	L				
+Oversized t-shirt	Oversized	XL				
+Crew sweatshirt	Regular	S				
+Crew sweatshirt	Regular	M				
+Crew sweatshirt	Regular	L				
+Crew sweatshirt	Regular	XL				
