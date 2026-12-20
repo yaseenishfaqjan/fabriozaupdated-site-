@@ -215,3 +215,36 @@
 .ds-said{font-size:12.5px;color:#4a7c59;margin:10px 0 0;min-height:1em;font-weight:600}
 .ds-spot-warn{font-size:12.5px;line-height:1.45;margin:8px 0 0;color:var(--ds-warn);
   border-left:2px solid var(--ds-warn);padding-left:10px}
+
+/* ================= sticky preview on mobile =================
+   The controls run 8,769px on a phone - over ten screens - and the Placement
+   panel sits 2,711px below the stage. A buyer choosing a decoration could not
+   see the garment while they chose it, which is most of the point of a
+   configurator. Desktop never had this because the viewer is already sticky
+   there.
+
+   Two things make it work. The grid becomes a BLOCK on mobile: a grid item's
+   sticky containing block is its own grid area, so a sticky viewer would have
+   stuck only to its own row and never travelled past the panels beside it.
+   And the stage shrinks once stuck - a 394px preview held on an 844px screen
+   would eat 47% of the phone permanently.
+
+   `top` is 65px because the site nav is sticky at 0 and 65px tall; z-index
+   stays well under the nav's 9000 so it tucks underneath rather than over it. */
+@media (max-width:900px){
+  .ds-grid{display:block}
+  .ds-viewer{position:sticky;top:65px;z-index:20;margin-bottom:22px;
+    transition:padding .22s ease}
+
+  .ds-viewer.is-stuck{background:var(--ds-page);padding:10px 0 8px;
+    box-shadow:0 10px 18px -12px rgba(0,0,0,.9)}
+  /* aspect-ratio has to be cleared, or it keeps driving the height from the width */
+  .ds-viewer.is-stuck .ds-stage{aspect-ratio:auto;height:200px;max-width:100%}
+  .ds-viewer.is-stuck .ds-note{display:none}
+  .ds-viewer.is-stuck .ds-stage-tools{margin-top:8px}
+  /* Close-up and spin need the big stage to be worth anything; the flip is
+     the one control a buyer still wants while they are down in the panels. */
+  .ds-viewer.is-stuck #dsZoom,.ds-viewer.is-stuck #dsSpin{display:none}
+  .ds-viewer.is-stuck .ds-badge{font-size:10px;padding:5px 8px}
+  .ds-viewer.is-stuck .ds-tool{min-height:40px;font-size:12px}
+}

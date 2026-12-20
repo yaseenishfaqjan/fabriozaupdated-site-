@@ -770,6 +770,34 @@ function wireForm(){
   });
 }
 
+/* The stuck state cannot be detected in CSS, so it is measured: once the
+   viewer's own top reaches the nav, sticky has pinned it.
+
+   The first version inserted a 1px sentinel before the viewer and watched it
+   with an IntersectionObserver. That silently broke the DESKTOP layout - the
+   sentinel became the first GRID ITEM, so it took cell one, the viewer moved
+   into column two and the controls wrapped to a new row. Nothing errored and
+   the page still looked plausible; the stage was simply 501px wide instead of
+   447, which is the width of the other column. Never insert an element into a
+   grid just to observe it.
+
+   Reading the viewer's rect adds nothing to the DOM. rAF-throttled on a
+   passive listener, so it costs one rect read per frame while scrolling. */
+var NAV_H = 65;
+function wireSticky(){
+  var viewer = $(".ds-viewer"); if(!viewer) return;
+  var ticking = false;
+  function check(){
+    ticking = false;
+    viewer.classList.toggle("is-stuck", viewer.getBoundingClientRect().top <= NAV_H + 1);
+  }
+  addEventListener("scroll", function(){
+    if(!ticking){ ticking = true; requestAnimationFrame(check); }
+  }, { passive:true });
+  addEventListener("resize", check, { passive:true });
+  check();
+}
+
 /* ========================= wiring ========================= */
 function renderAll(){
   reconcile();
@@ -810,6 +838,7 @@ function init(){
 
   wireArt();
   wireForm();
+  wireSticky();
   renderAll();
 }
 
