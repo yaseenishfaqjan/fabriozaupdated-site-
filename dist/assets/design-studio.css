@@ -1,0 +1,215 @@
+/* ==========================================================================
+   FABRIOZA Design Studio
+   Dark surface + the site's own green (#4a7c59). Deliberately NOT a copy of
+   another configurator's yellow: the structure is the thing worth borrowing,
+   the skin has to be ours or the page stops looking like Fabrioza.
+
+   Every mobile split in this file is max-width:768px, matching the rest of
+   the site. Tap targets are 44px.
+   ========================================================================== */
+
+.ds{
+  --ds-page:#0d0e10;
+  --ds-card:#16181a;
+  --ds-sunk:#101214;
+  --ds-line:#2a2d30;
+  --ds-line-soft:#1f2225;
+  --ds-ink:#f2f3f4;
+  --ds-dim:#9aa0a6;
+  --ds-faint:#6d7378;
+  --ds-accent:#4a7c59;
+  --ds-accent-br:#7fb88f;
+  --ds-accent-ink:#9fd4ae;      /* readable green ON dark; never use --ds-accent as text */
+  --ds-warn:#e3a878;
+  --ds-radius:14px;
+  --ds-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  color:var(--ds-ink);
+  background:var(--ds-page);
+}
+
+/* ---------- shell ---------- */
+.ds-wrap{max-width:1360px;margin:0 auto;padding-block:clamp(28px,5vw,56px);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));}
+.ds-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:28px;align-items:start}
+/* Two columns from 900px: a 1024px laptop has room for both, and stacking
+   there wastes half the screen. Below it the viewer sits above the panels. */
+@media (max-width:900px){.ds-grid{grid-template-columns:minmax(0,1fr);gap:20px}}
+
+/* ---------- how it works ---------- */
+.ds-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}
+@media (max-width:768px){.ds-steps{grid-template-columns:minmax(0,1fr)}}
+.ds-step{display:flex;gap:12px;align-items:flex-start;background:var(--ds-card);
+  border:1px solid var(--ds-line);border-radius:var(--ds-radius);padding:14px 16px}
+.ds-step b{display:block;font-size:15px;margin-bottom:2px}
+.ds-step span{color:var(--ds-dim);font-size:13.5px;line-height:1.45}
+.ds-step i{font-style:normal;font-weight:700;font-size:22px;line-height:1;color:var(--ds-accent-ink);
+  min-width:22px;font-variant-numeric:tabular-nums}
+
+/* ---------- viewer ---------- */
+/* The stage is capped deliberately. aspect-ratio 400/440 means width drives
+   height, so an uncapped stage in a single column rendered 977x1074 - taller
+   than the viewport, pushing every control below the fold. */
+.ds-viewer{position:sticky;top:84px;max-width:520px;margin-inline:auto;width:100%}
+@media (max-width:900px){.ds-viewer{position:static}}
+.ds-stage{position:relative;background:var(--ds-sunk);border:1px solid var(--ds-line);
+  border-radius:var(--ds-radius);overflow:hidden;
+  /* 400x440 matches PHOTO_BOX's coordinate space, so percentages map 1:1 */
+  aspect-ratio:400/440;max-width:100%}
+.ds-stage-inner{position:absolute;inset:0;transition:transform .55s cubic-bezier(.4,0,.2,1);
+  transform-style:preserve-3d}
+.ds-stage.is-zoom .ds-stage-inner{transform:scale(1.85)}
+.ds-stage.is-spin .ds-stage-inner{animation:ds-spin 1.6s cubic-bezier(.45,0,.25,1)}
+@keyframes ds-spin{0%{transform:rotateY(0)}100%{transform:rotateY(360deg)}}
+@media (prefers-reduced-motion:reduce){
+  .ds-stage-inner{transition:none}
+  .ds-stage.is-spin .ds-stage-inner{animation:none}
+}
+.ds-garment{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.ds-art{position:absolute;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;will-change:transform}
+.ds-art img{width:100%;height:100%;object-fit:contain;display:block}
+/* A word NEVER breaks mid-way. Allowing it let the fit search "succeed" by
+   setting WESTBROOK as WEST / BROO / K - a size that fits the box and that no
+   press would ever produce. Words wrap at spaces only; a single long word
+   simply overflows, and the search then shrinks it until it does not. */
+.ds-art-text{font-weight:900;letter-spacing:.01em;line-height:.95;text-align:center;
+  white-space:pre-wrap;word-break:normal;overflow-wrap:normal;hyphens:none;width:100%;
+  font-family:"Archivo Black","Arial Black",Impact,system-ui,sans-serif}
+/* decoration looks. Approximations of a finish, labelled as such in the UI. */
+.ds-art[data-fin="puff"] .ds-art-text,.ds-art[data-fin="raised"] .ds-art-text{
+  text-shadow:0 1px 0 rgba(0,0,0,.45),0 2px 1px rgba(0,0,0,.35),0 3px 2px rgba(0,0,0,.25)}
+.ds-art[data-fin="stitch"] .ds-art-text{-webkit-text-stroke:.6px rgba(0,0,0,.35);
+  text-shadow:0 1px 0 rgba(255,255,255,.18)}
+.ds-art[data-fin="sparkle"] .ds-art-text{text-shadow:0 0 3px rgba(255,255,255,.75),0 1px 2px rgba(0,0,0,.4)}
+.ds-art[data-fin="vinyl"] .ds-art-text{text-shadow:0 1px 1px rgba(0,0,0,.4)}
+.ds-art[data-fin="soft"] .ds-art-text,.ds-art[data-fin="film"] .ds-art-text{opacity:.94}
+.ds-art[data-fin="allover"] .ds-art-text{opacity:.9}
+
+.ds-badge{position:absolute;z-index:3;font-size:11px;letter-spacing:.09em;text-transform:uppercase;
+  font-weight:700;background:rgba(13,14,16,.82);border:1px solid var(--ds-line);
+  color:var(--ds-ink);padding:6px 10px;border-radius:999px;backdrop-filter:blur(6px)}
+.ds-badge--view{top:12px;left:12px}
+.ds-badge--name{top:12px;right:12px;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-stage-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+.ds-tool{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ds-line);
+  background:var(--ds-card);color:var(--ds-ink);font:inherit;font-size:13px;font-weight:600;
+  letter-spacing:.04em;text-transform:uppercase;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.ds-tool:hover{border-color:var(--ds-accent);color:var(--ds-accent-ink)}
+.ds-tool[aria-pressed="true"]{background:var(--ds-accent);border-color:var(--ds-accent);color:#fff}
+.ds-tool:focus-visible{outline:2px solid var(--ds-accent-br);outline-offset:2px}
+
+/* ---------- panels ---------- */
+.ds-panel{background:var(--ds-card);border:1px solid var(--ds-line);border-radius:var(--ds-radius);
+  padding:18px;margin-bottom:14px}
+.ds-head{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}
+.ds-num{font:700 12px/1 var(--ds-mono);color:var(--ds-faint);letter-spacing:.1em}
+.ds-title{font-size:17px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;margin:0}
+.ds-count{margin-left:auto;font-size:12px;color:var(--ds-faint)}
+.ds-sub{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ds-faint);
+  font-weight:700;margin:16px 0 8px}
+.ds-sub:first-of-type{margin-top:0}
+
+/* ---------- chips ---------- */
+.ds-chips{display:flex;flex-wrap:wrap;gap:8px}
+.ds-chip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--ds-line);
+  background:var(--ds-sunk);color:var(--ds-ink);font:inherit;font-size:13.5px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-align:left;line-height:1.2}
+.ds-chip:hover{border-color:var(--ds-accent)}
+.ds-chip[aria-pressed="true"]{background:var(--ds-accent);border-color:var(--ds-accent);color:#fff}
+.ds-chip:focus-visible{outline:2px solid var(--ds-accent-br);outline-offset:2px}
+.ds-chip--tab[aria-selected="true"]{background:var(--ds-accent);border-color:var(--ds-accent);color:#fff}
+
+/* ---------- garment cards ---------- */
+.ds-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;margin-top:12px}
+.ds-card{border:1px solid var(--ds-line);background:var(--ds-sunk);border-radius:12px;padding:8px 6px 10px;
+  cursor:pointer;text-align:center;color:var(--ds-ink);font:inherit;display:flex;flex-direction:column;gap:6px}
+.ds-card:hover{border-color:var(--ds-accent)}
+.ds-card[aria-pressed="true"]{border-color:var(--ds-accent-br);box-shadow:0 0 0 1px var(--ds-accent-br) inset}
+.ds-card:focus-visible{outline:2px solid var(--ds-accent-br);outline-offset:2px}
+.ds-card img{width:100%;aspect-ratio:1;object-fit:contain;display:block;background:#0a0b0c;border-radius:8px}
+.ds-card span{font-size:12px;line-height:1.25;font-weight:600}
+
+/* ---------- swatches ---------- */
+.ds-swatches{display:flex;flex-wrap:wrap;gap:10px}
+.ds-sw{width:44px;height:44px;border-radius:50%;border:2px solid var(--ds-line);cursor:pointer;
+  padding:0;position:relative;flex:0 0 auto}
+.ds-sw:hover{border-color:var(--ds-accent-br)}
+.ds-sw[aria-pressed="true"]{border-color:var(--ds-accent-br);box-shadow:0 0 0 3px rgba(127,184,143,.25)}
+.ds-sw:focus-visible{outline:2px solid var(--ds-accent-br);outline-offset:2px}
+.ds-sw-name{font-size:13px;color:var(--ds-dim);margin-top:8px}
+
+/* ---------- fields ---------- */
+.ds-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.ds-field label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ds-faint);font-weight:700;margin-bottom:6px}
+.ds-field select,.ds-field input[type="text"]{width:100%;min-height:44px;padding:0 12px;border-radius:10px;
+  border:1px solid var(--ds-line);background:var(--ds-sunk);color:var(--ds-ink);font:inherit;font-size:14px}
+.ds-field select:focus-visible,.ds-field input:focus-visible{outline:2px solid var(--ds-accent-br);outline-offset:1px}
+.ds-note{font-size:12.5px;color:var(--ds-dim);line-height:1.45;margin:6px 0 0}
+.ds-file{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 16px;border-radius:999px;
+  border:1px dashed var(--ds-line);background:var(--ds-sunk);color:var(--ds-ink);cursor:pointer;
+  font-size:13.5px;font-weight:600}
+.ds-file:hover{border-color:var(--ds-accent);border-style:solid}
+.ds-file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ds-ink{width:44px;height:44px;padding:0;border:1px solid var(--ds-line);border-radius:10px;
+  background:var(--ds-sunk);cursor:pointer}
+.ds-range{width:100%;height:44px;accent-color:var(--ds-accent-br);background:transparent}
+
+/* ---------- per-spot decoration ---------- */
+.ds-spot{border:1px solid var(--ds-line-soft);background:var(--ds-sunk);border-radius:12px;
+  padding:12px;margin-top:10px}
+.ds-spot-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ds-spot-name{font-weight:700;font-size:14px;flex:1 1 auto;min-width:0}
+.ds-spot-side{font:600 10.5px/1 var(--ds-mono);letter-spacing:.1em;text-transform:uppercase;
+  color:var(--ds-faint);border:1px solid var(--ds-line);border-radius:999px;padding:5px 8px}
+/* These sit outside .ds-field, so they never inherited its styling and
+   rendered as a 17px browser default - under half the 44px tap target the
+   rest of the page keeps. Styled here rather than by widening the .ds-field
+   selector, which would also catch selects that are not form fields. */
+.ds-spot select{min-width:0;flex:1 1 190px;min-height:44px;padding:0 12px;border-radius:10px;
+  border:1px solid var(--ds-line);background:var(--ds-card);color:var(--ds-ink);font:inherit;font-size:14px}
+.ds-spot select:focus-visible{outline:2px solid var(--ds-accent-br);outline-offset:1px}
+@media (max-width:560px){.ds-spot select{flex:1 1 100%}}
+.ds-spot-why{font-size:12.5px;color:var(--ds-dim);line-height:1.45;margin:8px 0 0}
+.ds-empty{font-size:13.5px;color:var(--ds-dim);margin:10px 0 0}
+
+/* ---------- size grid ---------- */
+.ds-sizes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+@media (max-width:560px){.ds-sizes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ds-size label{display:block;text-align:center;font:700 11px/1 var(--ds-mono);letter-spacing:.08em;
+  color:var(--ds-faint);margin-bottom:6px}
+.ds-size input{width:100%;min-height:44px;text-align:center;border-radius:10px;border:1px solid var(--ds-line);
+  background:var(--ds-sunk);color:var(--ds-ink);font:inherit;font-size:15px;font-variant-numeric:tabular-nums;
+  -moz-appearance:textfield;padding:0 4px}
+.ds-size input::-webkit-outer-spin-button,.ds-size input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ds-size input:focus-visible{outline:2px solid var(--ds-accent-br);outline-offset:1px}
+.ds-total{margin-top:12px;font:600 13.5px/1.4 var(--ds-mono);color:var(--ds-dim)}
+.ds-total b{color:var(--ds-ink);font-size:16px}
+.ds-moq{margin-top:8px;font-size:13px;line-height:1.45;color:var(--ds-warn)}
+
+/* ---------- spec sheet ---------- */
+.ds-spec{position:relative;background:#fbfaf7;color:#14161a;border-radius:var(--ds-radius);
+  padding:20px;border:1px solid #e4e1da;overflow:hidden}
+.ds-spec h3{margin:0 0 14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#6b7076}
+.ds-stamp{position:absolute;top:14px;right:14px;transform:rotate(-8deg);border:2px solid #c0392b;
+  color:#c0392b;font:800 13px/1 var(--ds-mono);letter-spacing:.14em;padding:6px 10px;border-radius:4px;
+  opacity:.85;pointer-events:none}
+.ds-dl{margin:0;font:400 13px/1.65 var(--ds-mono);display:grid;
+  grid-template-columns:minmax(96px,auto) minmax(0,1fr);gap:2px 14px}
+@media (max-width:560px){.ds-dl{grid-template-columns:minmax(0,1fr);gap:0 0}
+  .ds-dl dd{margin-bottom:9px}}
+.ds-dl dt{color:#6b7076;letter-spacing:.06em;text-transform:uppercase;font-size:11px;padding-top:3px}
+.ds-dl dd{margin:0;color:#14161a;word-break:break-word}
+.ds-dl dd em{font-style:normal;color:#8d9298}
+.ds-swdot{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.25);
+  vertical-align:-1px;margin-right:6px}
+.ds-spec-acts{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.ds-btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #14161a;background:#14161a;
+  color:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;
+  align-items:center;gap:8px;text-decoration:none}
+.ds-btn:hover{background:#000;border-color:#000}
+.ds-btn--ghost{background:transparent;color:#14161a}
+.ds-btn--ghost:hover{background:#14161a;color:#fff}
+.ds-btn:focus-visible{outline:2px solid var(--ds-accent);outline-offset:2px}
+.ds-said{font-size:12.5px;color:#4a7c59;margin:10px 0 0;min-height:1em;font-weight:600}
