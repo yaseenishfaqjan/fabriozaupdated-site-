@@ -73,6 +73,9 @@ a{color:#4A7C59}
   border:1px solid #D7D7D2;background:#fff;color:#333;font:600 13px/1 inherit;cursor:pointer;white-space:nowrap}
 .pf-chip[aria-pressed="true"]{background:#4A7C59;border-color:#4A7C59;color:#fff}
 .pf-cat{margin-bottom:34px;scroll-margin-top:64px}
+.pf-chip--sub{padding-left:22px;position:relative}
+.pf-chip--sub::before{content:"";position:absolute;left:11px;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:50%;background:#B8B8B8}
+.pf-parent{margin:0 0 2px;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:#8A8A8A}
 .pf-cat h3{font-size:16px;margin:0 0 3px}
 .pf-cat .blurb{margin:0 0 12px;color:#666;font-size:13.5px}
 .pf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -187,13 +190,16 @@ a{color:#4A7C59}
         <ul>
           <li><button class="pf-chip" type="button" data-filter="all" aria-pressed="true">All</button></li>
           <?php foreach ($categories as $c): ?>
-            <li><button class="pf-chip" type="button" data-filter="<?= pfe($c['slug']) ?>" aria-pressed="false"><?= pfe($c['title']) ?></button></li>
+            <li><button class="pf-chip<?= ($c['parent'] ?? '') !== '' ? ' pf-chip--sub' : '' ?>" type="button" data-filter="<?= pfe($c['slug']) ?>" aria-pressed="false"<?= ($c['parent'] ?? '') !== '' ? ' title="' . pfe($c['parent'] . ' - ' . $c['title']) . '" aria-label="' . pfe($c['parent'] . ', ' . $c['title']) . '"' : '' ?>><?= pfe($c['title']) ?></button></li>
           <?php endforeach; ?>
         </ul>
       </nav>
       <?php endif; ?>
       <?php foreach ($categories as $c): ?>
         <section class="pf-cat" id="cat-<?= pfe($c['slug']) ?>" data-cat="<?= pfe($c['slug']) ?>">
+          <?php if (($c['parent'] ?? '') !== ''): ?>
+            <p class="pf-parent"><?= pfe($c['parent']) ?></p>
+          <?php endif; ?>
           <h3><?= pfe($c['title']) ?></h3>
           <?php if ($c['blurb'] !== ''): ?><p class="blurb"><?= pfe($c['blurb']) ?></p><?php endif; ?>
           <div class="pf-grid">

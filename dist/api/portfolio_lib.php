@@ -357,17 +357,31 @@ function pf_hidden_set(PDO $db): array {
 }
 
 /** Title and blurb for one category directory. */
+/* Returns [title, blurb, parent, alt]. The two extra entries are appended
+   rather than returned as a keyed array so that the existing
+   `[$title, $blurb] = pf_dir_meta(...)` destructuring keeps working untouched.
+
+   'parent' names the section this one sits under. The gallery itself is FLAT -
+   pf_categories globs one level - and nesting it properly would mean changing
+   discovery, slugs, the section endpoint and the filter strip. A sub-category
+   is therefore a section of its own, ordered to sit beside its parent, with
+   the parent's name shown above the heading. Presentation, not hierarchy, and
+   the folder name is what controls the ordering. */
 function pf_dir_meta(string $dir, string $slug): array {
-    $title = pf_pretty($slug);
-    $blurb = '';
+    $title  = pf_pretty($slug);
+    $blurb  = '';
+    $parent = '';
+    $alt    = '';
     if (is_file($dir . '/manifest.json')) {
         $m = json_decode((string)file_get_contents($dir . '/manifest.json'), true);
         if (is_array($m)) {
-            $title = trim((string)($m['title'] ?? $title)) ?: $title;
-            $blurb = trim((string)($m['blurb'] ?? ''));
+            $title  = trim((string)($m['title'] ?? $title)) ?: $title;
+            $blurb  = trim((string)($m['blurb'] ?? ''));
+            $parent = trim((string)($m['parent'] ?? ''));
+            $alt    = trim((string)($m['alt'] ?? ''));
         }
     }
-    return [$title, $blurb];
+    return [$title, $blurb, $parent, $alt];
 }
 
 /**
@@ -378,6 +392,19 @@ function pf_dir_meta(string $dir, string $slug): array {
  * meant ~6,100 HMACs and ~900 KB of URLs in the HTML on every page load for a
  * library this size. The caller slices first and signs only what it renders.
  */
+/* "…, Sialkot" + " - photo 07". The number comes from the FILENAME where it
+   has one (varsity-jacket-photo-07 -> 07), because that is the number the
+   owner's own library uses and it survives a rebuild; only where the name
+   carries none does it fall back to the position on the page, which would
+   otherwise shift every time an image is hidden. */
+function pf_alt_text(string $base, string $file, int $position): string {
+    $stem = preg_replace('/\.[a-z0-9]+$/i', '', $file);
+    if (preg_match('/(\d{1,4})$/', $stem, $m)) {
+        return $base . ' - photo ' . ltrim($m[1], '0') ?: $base;
+    }
+    return $base . ' - photo ' . $position;
+}
+
 function pf_file_list(string $dir, string $slug, array $hidden): array {
     // An image that serves as a video's poster is NOT a tile of its own:
     // `line-walk.webp` beside `line-walk.mp4` rendered the same frame twice.
@@ -409,10 +436,12 @@ function pf_file_list(string $dir, string $slug, array $hidden): array {
 }
 
 /** Sign and decorate the given files. Only these cost an HMAC. */
-function pf_build_items(PDO $db, string $dir, string $slug, string $title,
+function pf_build_items(PDO $db, string $dir, string $slug, string $title, string $altBase,
                         array $hidden, array $files, int $ttl): array {
     $items = [];
+    $i = 0;
     foreach ($files as $f) {
+        $i++;
         $srcset = [];
         if (!$f['video']) {
             foreach ([400, 800, 1600] as $w) {
@@ -438,7 +467,11 @@ function pf_build_items(PDO $db, string $dir, string $slug, string $title,
             'poster' => $poster,
             'rel'    => $slug . '/' . $f['name'],
             // Alt text describes the WORK, never a client or a brand.
-            'alt'    => $title . ' produced by FABRIOZA',
+            // A section may set its own stem in manifest.json; the photo's own
+            // number is appended so no two images on a page share alt text,
+            // which is what a screen reader and an image crawler both need.
+            'alt'    => pf_alt_text($altBase !== '' ? $altBase : $title . ' produced by FABRIOZA',
+                                    $f['name'], $i),
         ];
     }
     return $items;
@@ -456,7 +489,7 @@ function pf_categories(PDO $db, int $ttl = PF_URL_TTL, int $limit = PF_TILES_PER
     foreach ((array)glob(PF_MEDIA_ROOT . '/*', GLOB_ONLYDIR) as $dir) {
         $slug = basename($dir);
         if ($slug === '' || $slug[0] === '.') { continue; }
-        [$title, $blurb] = pf_dir_meta($dir, $slug);
+        [$title, $blurb, $parent, $altBase] = pf_dir_meta($dir, $slug);
         $files = pf_file_list($dir, $slug, $hidden);
         if (!$files) { continue; }
         $total = count($files);
@@ -465,8 +498,9 @@ function pf_categories(PDO $db, int $ttl = PF_URL_TTL, int $limit = PF_TILES_PER
             'slug'  => $slug,
             'title' => $title,
             'blurb' => $blurb,
+            'parent' => $parent,
             'total' => $total,
-            'items' => pf_build_items($db, $dir, $slug, $title, $hidden, $shown, $ttl),
+            'items' => pf_build_items($db, $dir, $slug, $title, $altBase, $hidden, $shown, $ttl),
         ];
     }
     return $out;
@@ -485,7 +519,7 @@ function pf_section(PDO $db, string $slug, int $offset, int $ttl = PF_URL_TTL): 
     if ($real === false || $root === false || dirname($real) !== $root || !is_dir($real)) {
         return null;
     }
-    [$title, ] = pf_dir_meta($dir, $slug);
+    [$title, , $parent, $altBase] = pf_dir_meta($dir, $slug);
     $hidden = pf_hidden_set($db);
     $files  = pf_file_list($dir, $slug, $hidden);
     $total  = count($files);
@@ -494,7 +528,7 @@ function pf_section(PDO $db, string $slug, int $offset, int $ttl = PF_URL_TTL): 
         'slug'  => $slug,
         'title' => $title,
         'total' => $total,
-        'items' => pf_build_items($db, $dir, $slug, $title, $hidden, $rest, $ttl),
+        'items' => pf_build_items($db, $dir, $slug, $title, $altBase, $hidden, $rest, $ttl),
     ];
 }
 

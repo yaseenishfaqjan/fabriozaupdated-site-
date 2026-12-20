@@ -176,6 +176,74 @@ def exif_is_gone(path: Path) -> bool:
         return not (callable(getter) and getter())
 
 
+def dhash(path, size=8):
+    """64-bit difference hash. Scales to (size+1) x size grey, then records
+    whether each pixel is brighter than the one to its right. Resolution,
+    format and mild recompression do not change it, which is exactly the
+    "same picture at a different size" case; a different photo of the same
+    jacket does change it."""
+    with Image.open(path) as im:
+        im = ImageOps.exif_transpose(im).convert("L").resize((size + 1, size), Image.LANCZOS)
+        px = list(im.getdata())
+    bits = 0
+    for row in range(size):
+        for col in range(size):
+            i = row * (size + 1) + col
+            bits = (bits << 1) | (1 if px[i] > px[i + 1] else 0)
+    return bits
+
+
+def pixel_count(path):
+    try:
+        with Image.open(path) as im:
+            return im.size[0] * im.size[1]
+    except Exception:
+        return 0
+
+
+def drop_duplicates(paths, max_distance):
+    """Exact bytes first (cheap, certain), then perceptual. Within a group the
+    LARGEST image is kept - the point of the rule is that the same picture was
+    saved at several sizes, and the big one is the usable one."""
+    import hashlib
+    by_sha = {}
+    for p in paths:
+        h = hashlib.sha256(p.read_bytes()).hexdigest()
+        by_sha.setdefault(h, []).append(p)
+    exact_dropped = []
+    uniq = []
+    for group in by_sha.values():
+        group.sort(key=pixel_count, reverse=True)
+        uniq.append(group[0])
+        exact_dropped.extend(group[1:])
+
+    hashes = []
+    for p in uniq:
+        try:
+            hashes.append((p, dhash(p)))
+        except Exception:
+            hashes.append((p, None))
+    keep, near_dropped, used = [], [], [False] * len(hashes)
+    for i, (p, h) in enumerate(hashes):
+        if used[i]:
+            continue
+        group = [p]
+        if h is not None:
+            for j in range(i + 1, len(hashes)):
+                q, g = hashes[j]
+                if used[j] or g is None:
+                    continue
+                if bin(h ^ g).count("1") <= max_distance:
+                    used[j] = True
+                    group.append(q)
+        group.sort(key=pixel_count, reverse=True)
+        keep.append(group[0])
+        near_dropped.extend(group[1:])
+        used[i] = True
+    keep.sort(key=lambda x: x.name.lower())
+    return keep, exact_dropped, near_dropped
+
+
 def build_image(src: Path, out_dir: Path, stem: str, args, log) -> int:
     written = 0
     with Image.open(src) as raw:
@@ -349,6 +417,14 @@ def main() -> int:
                     help="also stage originals for upload (off by default)")
     ap.add_argument("--force", action="store_true", help="rebuild even if output is current")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--dedupe", action="store_true",
+                    help="drop exact and near-duplicate photos (same picture at another size)")
+    ap.add_argument("--dupe-distance", type=int, default=3,
+                    help="max dHash Hamming distance counted as the same picture (default 3)")
+    ap.add_argument("--title", help="manifest title; overwrites an existing manifest.json")
+    ap.add_argument("--blurb", help="manifest description shown under the heading")
+    ap.add_argument("--alt",   help="alt-text stem; the photo number is appended per image")
+    ap.add_argument("--parent", help="name of the section this one sits under, shown above the title")
     args = ap.parse_args()
     if args.watermark_from <= 0:
         args.watermark_from = 10 ** 9
@@ -401,7 +477,22 @@ def main() -> int:
         # ZERO files in all 17 sections. The output stays flat - one folder per
         # section is what pf_categories() scans.
         seen: dict = {}
-        for f in sorted(cat.rglob("*")):
+        _files = [f for f in sorted(cat.rglob("*"))
+                  if f.is_file() and not f.name.startswith(".")]
+
+        if args.dedupe:
+            _imgs   = [f for f in _files if f.suffix.lower() in IMAGE_EXT]
+            _others = [f for f in _files if f.suffix.lower() not in IMAGE_EXT]
+            _keep, _exact, _near = drop_duplicates(_imgs, args.dupe_distance)
+            for d in _exact:
+                log.append(f"      dropped (byte-identical)           {d.name}")
+            for d in _near:
+                log.append(f"      dropped (same picture, smaller)    {d.name}")
+            if _exact or _near:
+                log.append(f"      kept {len(_keep)} of {len(_imgs)} photos")
+            _files = sorted(_keep + _others)
+
+        for f in _files:
             if not f.is_file() or f.name.startswith("."):
                 continue
             ext  = f.suffix.lower()
@@ -451,10 +542,26 @@ def main() -> int:
         man = out_dir / "manifest.json"
         if (n_img or n_vid) and not args.dry_run:
             out_dir.mkdir(parents=True, exist_ok=True)
-            if not man.exists():
-                man.write_text(json.dumps({"title": pretty(slug), "blurb": ""},
-                                          indent=2) + "\n", encoding="utf-8")
-                log.append(f"      manifest.json                      (title: {pretty(slug)})")
+            # Still COPY: an edited blurb survives every rebuild. But an
+            # explicit --title/--blurb/--alt/--parent is an instruction, so it
+            # overwrites - otherwise a correction could never be applied to a
+            # section that already has a manifest.
+            _given = {k: v for k, v in (("title", args.title), ("blurb", args.blurb),
+                                        ("alt", args.alt), ("parent", args.parent))
+                      if v is not None}
+            if _given or not man.exists():
+                _m = {}
+                if man.exists():
+                    try:
+                        _m = json.loads(man.read_text(encoding="utf-8")) or {}
+                    except Exception:
+                        _m = {}
+                _m.setdefault("title", pretty(slug))
+                _m.setdefault("blurb", "")
+                _m.update(_given)
+                man.write_text(json.dumps(_m, indent=2, ensure_ascii=False) + "\n",
+                               encoding="utf-8")
+                log.append(f"      manifest.json                      (title: {_m['title']})")
 
         if n_img or n_vid or log:
             print(f"  {pretty(cat.name)}  [{slug}]  - {n_img} image(s), {n_vid} video(s)")
