@@ -399,10 +399,26 @@ function pf_dir_meta(string $dir, string $slug): array {
    otherwise shift every time an image is hidden. */
 function pf_alt_text(string $base, string $file, int $position): string {
     $stem = preg_replace('/\.[a-z0-9]+$/i', '', $file);
-    if (preg_match('/(\d{1,4})$/', $stem, $m)) {
-        return $base . ' - photo ' . ltrim($m[1], '0') ?: $base;
+
+    // Trailing number first: varsity-jacket-photo-07 -> "photo 7".
+    if (preg_match('/-(\d{1,4})$/', $stem, $m)) {
+        return $base . ' - photo ' . (int)$m[1];
     }
-    return $base . ' - photo ' . $position;
+    // A number anywhere else still names the photo in the owner's library:
+    // varsity-jacket-photo-50-worn is their photo 50, not an unnamed one.
+    if (preg_match_all('/(\d{1,4})/', $stem, $m) && $m[1]) {
+        return $base . ' - photo ' . (int)$m[1][0];
+    }
+    // No number at all. The filename is descriptive
+    // (varsity-jackets-navy-team-embroidered-bulk-packed), so SAY that rather
+    // than inventing a position: position numbers shift whenever an image is
+    // hidden, and they collide with the real photo numbers above - which is
+    // exactly how two of fifty images ended up sharing one alt string.
+    $words = trim(preg_replace('/[^a-z0-9]+/i', ' ', $stem));
+    // Repeated, not once: "varsity jacket satin black..." must lose both
+    // leading words, or the alt reads "... Sialkot - jacket satin black...".
+    $words = trim(preg_replace('/^((varsity|jackets?|photo|video|fabrioza)\s+)+/i', '', $words));
+    return $words !== '' ? $base . ' - ' . $words : $base . ' - photo ' . $position;
 }
 
 function pf_file_list(string $dir, string $slug, array $hidden): array {
@@ -440,6 +456,10 @@ function pf_build_items(PDO $db, string $dir, string $slug, string $title, strin
                         array $hidden, array $files, int $ttl): array {
     $items = [];
     $i = 0;
+    /* Belt and braces: whatever pf_alt_text returns, no two images on one page
+       may share an alt string. A screen reader announcing "photo 7" twice is
+       the failure this is here to make impossible. */
+    $usedAlt = [];
     foreach ($files as $f) {
         $i++;
         $srcset = [];
@@ -460,6 +480,11 @@ function pf_build_items(PDO $db, string $dir, string $slug, string $title, strin
                 }
             }
         }
+        $alt = pf_alt_text($altBase !== '' ? $altBase : $title . ' produced by FABRIOZA',
+                           $f['name'], $i);
+        if (isset($usedAlt[$alt])) { $alt .= ' (' . $i . ')'; }
+        $usedAlt[$alt] = true;
+
         $items[] = [
             'url'    => pf_media_url($db, $slug . '/' . $f['name'], $ttl),
             'srcset' => implode(', ', $srcset),
@@ -470,8 +495,7 @@ function pf_build_items(PDO $db, string $dir, string $slug, string $title, strin
             // A section may set its own stem in manifest.json; the photo's own
             // number is appended so no two images on a page share alt text,
             // which is what a screen reader and an image crawler both need.
-            'alt'    => pf_alt_text($altBase !== '' ? $altBase : $title . ' produced by FABRIOZA',
-                                    $f['name'], $i),
+            'alt'    => $alt,
         ];
     }
     return $items;
