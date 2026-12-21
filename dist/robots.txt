@@ -76,6 +76,7 @@ Allow: /
 # Password-gated, noindex, and never in the sitemap. Listed here so a
 # crawler does not spend budget on a page it can never read.
 Disallow: /portfolio
+Disallow: /3d-preview
 Disallow: /api/portfolio-media.php
 Disallow: /api/portfolio-track.php
 

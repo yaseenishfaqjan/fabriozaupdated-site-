@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D model test — pullover hoodie | FABRIOZA</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"></script>
+<style>
+ :root{--page:#0d0e10;--card:#16181a;--line:#2a2d30;--ink:#f2f3f4;--dim:#9aa0a6;
+       --accent:#4a7c59;--accent-ink:#9fd4ae;--warn:#e3a878}
+ *{box-sizing:border-box}
+ body{margin:0;background:var(--page);color:var(--ink);
+      font:15px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+ .wrap{max-width:1100px;margin:0 auto;padding:28px 16px 60px}
+ h1{font-size:clamp(22px,4vw,32px);margin:0 0 6px}
+ .lede{color:var(--dim);margin:0 0 24px;max-width:66ch}
+ .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ @media (max-width:860px){.grid{grid-template-columns:1fr}}
+ .pane{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+ .pane h2{margin:0;padding:12px 16px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;
+          color:var(--dim);border-bottom:1px solid var(--line);font-weight:700}
+ .pane .body{aspect-ratio:1/1;display:grid;place-items:center;background:#111315}
+ .pane img{width:100%;height:100%;object-fit:contain;display:block}
+ model-viewer{width:100%;height:100%;--poster-color:transparent;background:#111315}
+ .note{padding:12px 16px;font-size:13.5px;color:var(--dim);border-top:1px solid var(--line)}
+ .ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+ .btn{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+      background:transparent;color:var(--accent-ink);font:inherit;font-size:13.5px;
+      font-weight:700;cursor:pointer}
+ .btn:hover{background:#1c1f22;color:#fff}
+ .facts{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+ .facts h2{margin:0 0 12px;font-size:16px}
+ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0;font-size:14px}
+ dt{color:var(--dim)}
+ dd{margin:0;font-variant-numeric:tabular-nums}
+ .warn{margin-top:18px;border-left:3px solid var(--warn);background:#1a1613;
+       border-radius:0 10px 10px 0;padding:13px 16px;font-size:14px;color:#dcc3ab}
+ #status{font-size:13px;color:var(--accent-ink);padding:0 16px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>3D model test — pullover hoodie</h1>
+  <p class="lede">Drag the model to turn it. This is a generated 3D mesh built from four views of
+     the same garment, shown beside the flat product photo the studio uses today, so the two can
+     be compared directly. It is a test, not a live feature.</p>
+
+  <div class="grid">
+    <div class="pane">
+      <h2>Flat photo — what the studio uses now</h2>
+      <div class="body"><img src="/images/design/pullover-hoodie--bottle-green.webp"
+           alt="Bottle green pullover hoodie, flat product photograph, front view"></div>
+      <p class="note">15 KB. Sharp, correct proportions, real fabric shading. Front and back only —
+         it cannot be turned.</p>
+    </div>
+
+    <div class="pane">
+      <h2>3D model — drag to turn</h2>
+      <div class="body">
+        <model-viewer id="mv"
+          src="/models/pullover-hoodie--bottle-green.glb"
+          alt="Generated 3D model of a bottle green pullover hoodie"
+          camera-controls touch-action="pan-y" disable-zoom
+          environment-image="neutral" exposure="1.25" shadow-intensity="0.35"
+          camera-orbit="90deg 85deg 105%" field-of-view="28deg"
+          loading="eager"></model-viewer>
+      </div>
+      <div id="status">loading the model…</div>
+      <div class="ctl">
+        <button class="btn" data-deg="90">Front</button>
+        <button class="btn" data-deg="135">3/4</button>
+        <button class="btn" data-deg="180">Side</button>
+        <button class="btn" data-deg="270">Back</button>
+        <button class="btn" id="spin">Spin</button>
+      </div>
+      <p class="note">2.9 MB. Turns to any angle, but softer seams, shorter sleeves and a thinner
+         side profile than the photo.</p>
+    </div>
+  </div>
+
+  <div class="facts">
+    <h2>What this model actually is</h2>
+    <dl>
+      <dt>Built from</dt><dd>4 views (front, right, back, left) generated as one grid from the real front photo</dd>
+      <dt>Triangles</dt><dd>99,746</dd>
+      <dt>File size</dt><dd>2.90 MB — 97% geometry, 3% texture</dd>
+      <dt>At 20,000 faces</dt><dd>roughly 0.65 MB, which is the web-ready target</dd>
+      <dt>Per garment</dt><dd>one model covers every colour only if the colour is changed in code, not baked in</dd>
+    </dl>
+    <div class="warn"><strong>An earlier 2-view attempt failed.</strong> Built from the front and back
+      photos alone it put a kangaroo pocket on both faces and had no real side. Four views from a
+      single grid is what fixed it — views generated one at a time disagree with each other.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var mv = document.getElementById('mv'), st = document.getElementById('status');
+  mv.addEventListener('load', function(){ st.textContent = 'loaded — drag it'; });
+  mv.addEventListener('error', function(e){
+    st.textContent = 'could not load (' + ((e.detail && e.detail.type) || 'error') + ')';
+  });
+  document.querySelectorAll('.btn[data-deg]').forEach(function(b){
+    b.addEventListener('click', function(){
+      mv.cameraOrbit = b.getAttribute('data-deg') + 'deg 85deg 105%';
+    });
+  });
+  var spinning = false;
+  document.getElementById('spin').addEventListener('click', function(){
+    spinning = !spinning;
+    mv.autoRotate = spinning;
+    this.textContent = spinning ? 'Stop' : 'Spin';
+  });
+})();
+</script>
+</body>
+</html>
