@@ -65,6 +65,13 @@ ErrorDocument 404 /404.html
   # and must not quietly become private ones.
   RewriteRule ^capabilities/?$ https://fabrioza.com/portfolio [R=301,L]
   RewriteRule ^portfolio/?$ /portfolio/index.php [L]
+
+  # /unsubscribe is PHP-only, so rule 9 below cannot serve it: that rule
+  # requires folder/index.html to EXIST (-f), and a directory with only an
+  # index.php falls through to the directory itself, which Apache answers 403
+  # with "No matching DirectoryIndex". Same reason /portfolio needs its own
+  # line. The query string carries the token and RewriteRule keeps it.
+  RewriteRule ^unsubscribe/?$ /unsubscribe/index.php [L]
   RewriteRule ^our-work/?$  https://fabrioza.com/what-we-make [R=301,L]
   RewriteRule ^gallery/?$   https://fabrioza.com/what-we-make [R=301,L]
   RewriteRule ^services/?$ https://fabrioza.com/what-we-make                    [R=301,L]
