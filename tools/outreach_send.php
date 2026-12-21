@@ -50,10 +50,28 @@ $rows = $db->query("
      AND l.outreach_sent_at IS NULL
    ORDER BY l.id DESC")->fetchAll(PDO::FETCH_ASSOC);
 
+/**
+ * OUR OWN ADDRESSES AND TEST ROWS. The dry run put info@fabrioza.com in the
+ * queue three times - the business would have emailed itself, from itself,
+ * and every reply would have landed in the same inbox as the enquiry.
+ */
+$OWN = ['info@fabrioza.com', 'fabriozadotcom@gmail.com', 'yasinishfaqllc5@gmail.com',
+        'yaseenchoudhary898@gmail.com'];
+
 $queue = [];
+$seen  = [];          // one email address, one message
 foreach ($rows as $r) {
     if ((int)$r['replied'] > 0) continue;                       // human already on it
     if (!filter_var($r['email'], FILTER_VALIDATE_EMAIL)) continue;
+    $key = strtolower(trim($r['email']));
+    if (in_array($key, $OWN, true)) continue;
+    /* DEDUPE BY ADDRESS, NOT BY LEAD. The same person can fill the form more
+       than once - one address had THREE rows - and three identical emails in
+       one afternoon is how a warm lead decides you are a spammer. The rows
+       stay separate in the CRM; only the sending collapses. Rows arrive newest
+       first, so the first one seen is the most recent enquiry. */
+    if (isset($seen[$key])) continue;
+    $seen[$key] = true;
     // "apology" = we tried to reach them and every attempt failed
     $r['group'] = ((int)$r['mail_tried'] > 0 && (int)$r['mail_ok'] === 0) ? 'apology' : 'normal';
     if ($GROUP !== 'all' && $r['group'] !== $GROUP) continue;
@@ -141,7 +159,7 @@ foreach ($queue as $i => $L) {
 
     $token = ob_unsub_token($db, $id);
     $unsub = ob_unsub_url($token);
-    $cur   = ob_currency($L['country']);
+    $cur   = ob_currency($L['country'], $L['email']);
     $asked = ob_what_they_asked($L['product_type'], $L['quantity']);
 
     // reuse this lead's existing portfolio link, or make one

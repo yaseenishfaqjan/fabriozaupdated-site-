@@ -94,8 +94,18 @@ function ob_unsubscribe(PDO $db, string $token): int {
  * whichever currency the quote is written in, and inventing an exchange rate
  * to print "£2,370" would be a worse kind of wrong than a round figure.
  */
-function ob_currency(?string $country): string {
+function ob_currency(?string $country, ?string $email = null): string {
     $c = trim((string)$country);
+    /* The form did not ask for a country until 17 Dec, so most eligible leads
+       have none - and a .co.uk address knows its own currency perfectly well.
+       The domain is consulted ONLY when the country is BLANK: a country a
+       human typed always outranks a guess from a TLD. */
+    if ($c === '' && $email && strpos($email, '@') !== false) {
+        $host = strtolower(substr(strrchr($email, '@'), 1));
+        if (preg_match('/\.(co\.uk|uk)$/', $host)) return '£';
+        if (preg_match('/\.(de|fr|nl|it|es|be|ie|pt|at|fi|gr|sk|si|lv|lt|lu|ee|cy|mt|eu)$/', $host)) return '€';
+        return '$';
+    }
     if ($c === '') return '$';
     if (in_array($c, ['United Kingdom','UK','Great Britain','England','Scotland','Wales','Northern Ireland'], true)) return '£';
     $eu = ['Austria','Belgium','Bulgaria','Croatia','Cyprus','Czechia','Czech Republic','Denmark','Estonia',
