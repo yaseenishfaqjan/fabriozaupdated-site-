@@ -1,0 +1,193 @@
+<?php
+/**
+ * FABRIOZA portfolio outreach.
+ *
+ *   php outreach_send.php --limit=30 [--send] [--group=apology|normal|all]
+ *
+ * DRY RUN unless --send is passed. Prints exactly what it would do.
+ *
+ * Rules this enforces, each learned from something that went wrong here:
+ *
+ *  - CONSENT IS CHECKED, NOT ASSUMED. Only gdpr_consent=1 is ever eligible.
+ *    65 of the 158 unworked leads never consented and are untouchable.
+ *  - THE OPT-OUT GATE IS RE-READ BEFORE EVERY SINGLE SEND, never from the
+ *    list built at the start: somebody who unsubscribes during a 45-minute
+ *    batch must not receive the rest of it.
+ *  - A FAILURE NEVER PAUSES ANYBODY. The run stops instead, so a broken
+ *    mail path cannot silently burn through the list.
+ *  - ANYONE MID-CONVERSATION IS SKIPPED. A real inbox reply means a human is
+ *    already talking to them; a bulk mail would read as nobody listening.
+ */
+
+require_once '/var/www/html/api/outreach_lib.php';
+require_once '/var/www/html/api/mailer.php';
+require_once '/var/www/html/api/portfolio_lib.php';
+
+$opt    = getopt('', ['limit::', 'send', 'group::', 'min-gap::', 'max-gap::']);
+$LIMIT  = max(1, (int)($opt['limit'] ?? 30));
+$LIVE   = isset($opt['send']);
+$GROUP  = $opt['group'] ?? 'all';
+$MINGAP = max(1, (int)($opt['min-gap'] ?? 60));
+$MAXGAP = max($MINGAP, (int)($opt['max-gap'] ?? 90));
+
+$db = crm_db();
+ob_migrate($db);
+pf_migrate($db);
+
+/* ---------- who is eligible, and in what order -------------------------- */
+
+$rows = $db->query("
+  SELECT l.id, l.name, l.email, l.company, l.country, l.product_type, l.quantity,
+         l.created_at, l.lead_score,
+         (SELECT COUNT(*) FROM email_log e WHERE e.lead_id = l.id) mail_tried,
+         (SELECT COUNT(*) FROM email_log e WHERE e.lead_id = l.id AND e.status = 'sent') mail_ok,
+         (SELECT COUNT(*) FROM notes n WHERE n.lead_id = l.id AND n.author = 'inbox-import') replied
+    FROM leads l
+   WHERE (l.status IN ('new','') OR l.status IS NULL)
+     AND l.gdpr_consent = 1
+     AND COALESCE(l.unsubscribed,0) = 0
+     AND COALESCE(l.bounced,0) = 0
+     AND l.outreach_sent_at IS NULL
+   ORDER BY l.id DESC")->fetchAll(PDO::FETCH_ASSOC);
+
+$queue = [];
+foreach ($rows as $r) {
+    if ((int)$r['replied'] > 0) continue;                       // human already on it
+    if (!filter_var($r['email'], FILTER_VALIDATE_EMAIL)) continue;
+    // "apology" = we tried to reach them and every attempt failed
+    $r['group'] = ((int)$r['mail_tried'] > 0 && (int)$r['mail_ok'] === 0) ? 'apology' : 'normal';
+    if ($GROUP !== 'all' && $r['group'] !== $GROUP) continue;
+    $queue[] = $r;
+}
+// apology first - they asked and heard nothing, which is the debt we owe
+usort($queue, function ($a, $b) {
+    if ($a['group'] !== $b['group']) return $a['group'] === 'apology' ? -1 : 1;
+    return (int)$b['lead_score'] <=> (int)$a['lead_score'];
+});
+$queue = array_slice($queue, 0, $LIMIT);
+
+/* ---------- the message ------------------------------------------------- */
+
+function ob_email_html(array $L, string $link, string $unsub, string $cur): string {
+    $name  = trim((string)$L['name']);
+    $first = $name !== '' ? explode(' ', $name)[0] : 'there';
+    $asked = ob_what_they_asked($L['product_type'], $L['quantity']);
+    $when  = date('j F', strtotime($L['created_at']));
+    $e     = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+
+    $sorry = $L['group'] === 'apology'
+      ? "<p style=\"margin:0 0 16px\">I'm sorry we never came back to you. Our email system was failing at the time "
+      . "and our replies never left the building — that was our fault, not yours.</p>"
+      : '';
+
+    return '<!doctype html><html><body style="margin:0;padding:0;background:#f7f7f5">'
+      . '<div style="max-width:560px;margin:0 auto;padding:28px 22px;'
+      . 'font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;'
+      . 'font-size:15px;line-height:1.62;color:#1a1a1a">'
+
+      . '<p style="margin:0 0 18px">Hello ' . $e($first) . ',</p>'
+
+      . '<p style="margin:0 0 16px">You asked us about <strong>' . $e($asked)
+      . '</strong> on ' . $e($when) . '.</p>'
+
+      . $sorry
+
+      . '<p style="margin:0 0 18px">We have put our full factory portfolio online so you can see the actual '
+      . 'work before deciding anything — stitching, prints, finishing, and the garments we make every day:</p>'
+
+      . '<p style="margin:0 0 20px"><a href="' . $e($link) . '" '
+      . 'style="display:inline-block;background:#4A7C59;color:#fff;text-decoration:none;'
+      . 'padding:13px 24px;border-radius:8px;font-weight:600">View the FABRIOZA portfolio</a></p>'
+
+      . '<p style="margin:0 0 16px">The link is yours alone. You will be asked for your name and company, '
+      . 'then you can browse all sixteen sections.</p>'
+
+      . '<p style="margin:0 0 16px">If you do not see the exact product you have in mind in the portfolio, '
+      . 'that is no problem — we custom-make every piece to your own design, fabric and measurements.</p>'
+
+      . '<p style="margin:0 0 16px">Samples are ready within 7 days, and the sample cost is credited against '
+      . 'your bulk order: in full on orders of ' . $e($cur) . '3,000 or more, and 40% on smaller orders.</p>'
+
+      . '<p style="margin:0 0 18px">If you are still looking for a manufacturer, just reply to this email with '
+      . 'your fabric weight and print method and I will send pricing and a sample timeline the same day.</p>'
+
+      . '<p style="margin:0 0 4px">Best regards,</p>'
+      . '<p style="margin:0 0 2px"><strong>Yaseen</strong><br>CEO and Founder, FABRIOZA</p>'
+      . '<p style="margin:0 0 22px;font-size:14px;color:#5a5a55">'
+      . '<a href="mailto:info@fabrioza.com" style="color:#4A7C59">info@fabrioza.com</a> · '
+      . '<a href="https://wa.me/923124815601" style="color:#4A7C59">wa.me/923124815601</a></p>'
+
+      . '<p style="margin:0;padding-top:16px;border-top:1px solid #e6e6e2;font-size:12.5px;color:#7a7a74">'
+      . 'Would rather not hear from us? Reply "no thanks", or '
+      . '<a href="' . $e($unsub) . '" style="color:#7a7a74">unsubscribe here</a>. '
+      . 'You are receiving this because you contacted FABRIOZA through our website.</p>'
+
+      . '</div></body></html>';
+}
+
+/* ---------- run --------------------------------------------------------- */
+
+printf("%s  %d in the queue  (gap %d-%ds)\n\n",
+    $LIVE ? 'SENDING' : 'DRY RUN (nothing is sent)', count($queue), $MINGAP, $MAXGAP);
+printf("  %-5s %-9s %-30s %-22s %s\n", 'id', 'group', 'to', 'asked about', 'result');
+
+$sent = $failed = $skipped = 0;
+foreach ($queue as $i => $L) {
+    $id = (int)$L['id'];
+
+    // re-read the gate, every time, right before the send
+    [$may, $why] = ob_may_email($db, $id);
+    if (!$may) { $skipped++; printf("  %-5d %-9s %-30s %-22s SKIP (%s)\n", $id, $L['group'], '-', '-', $why); continue; }
+
+    $token = ob_unsub_token($db, $id);
+    $unsub = ob_unsub_url($token);
+    $cur   = ob_currency($L['country']);
+    $asked = ob_what_they_asked($L['product_type'], $L['quantity']);
+
+    // reuse this lead's existing portfolio link, or make one
+    $st = $db->prepare("SELECT token FROM portfolio_tokens WHERE label LIKE ? ORDER BY id DESC LIMIT 1");
+    $st->execute(['%#' . $id]);
+    $pt = (string)($st->fetchColumn() ?: '');
+    if ($pt === '') {
+        $label = trim(($L['company'] ?: $L['name'] ?: 'Lead') . ' - #' . $id);
+        $pt = pf_token_create($db, $label, null);
+    }
+    $link = 'https://fabrioza.com/portfolio?key=' . $pt;
+
+    $subject = 'Your ' . $asked . ' enquiry — FABRIOZA factory portfolio';
+    if (mb_strlen($subject) > 90) $subject = 'Your enquiry — FABRIOZA factory portfolio';
+    $html = ob_email_html($L, $link, $unsub, $cur);
+
+    $headers = [
+        'List-Unsubscribe'      => '<' . $unsub . '>, <mailto:info@fabrioza.com?subject=unsubscribe>',
+        'List-Unsubscribe-Post' => 'List-Unsubscribe=One-Click',
+    ];
+
+    if (!$LIVE) {
+        printf("  %-5d %-9s %-30s %-22s would send\n", $id, $L['group'], mb_substr($L['email'],0,30), mb_substr($asked,0,22));
+        continue;
+    }
+
+    [$ok, $note] = fab_send($L['email'], $L['name'], $subject, $html,
+                            'info@fabrioza.com', 'FABRIOZA', true, $headers);
+
+    $db->prepare('INSERT INTO email_log (lead_id, recipient, subject, status, error) VALUES (?,?,?,?,?)')
+       ->execute([$id, $L['email'], mb_substr('[outreach] ' . $subject, 0, 200),
+                  $ok ? 'sent' : 'failed', mb_substr((string)$note, 0, 500)]);
+
+    if ($ok) {
+        $sent++;
+        // NOT sequences_paused. A send is not a conversation.
+        $db->prepare("UPDATE leads SET outreach_sent_at = datetime('now') WHERE id = ?")->execute([$id]);
+        printf("  %-5d %-9s %-30s %-22s sent\n", $id, $L['group'], mb_substr($L['email'],0,30), mb_substr($asked,0,22));
+    } else {
+        $failed++;
+        printf("  %-5d %-9s %-30s %-22s FAILED: %s\n", $id, $L['group'], mb_substr($L['email'],0,30), mb_substr($asked,0,22), $note);
+        fwrite(STDERR, "\nSTOPPING: a send failed and the rest of the batch is cancelled.\n");
+        break;                               // stop the whole run, as instructed
+    }
+
+    if ($i < count($queue) - 1) sleep(random_int($MINGAP, $MAXGAP));
+}
+
+printf("\n  sent %d · failed %d · skipped %d · of %d queued\n", $sent, $failed, $skipped, count($queue));

@@ -87,7 +87,7 @@ function fab_resend_enabled(): bool {
  * Send one message through the Resend API.
  * @return array{0:bool,1:string} [ok, note-or-error]
  */
-function resendSend($to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName = ''): array {
+function resendSend($to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName = '', array $headers = []): array {
     $c = fab_resend_config();
     if ($c['key'] === '') { return [false, 'resend: RESEND_API_KEY not set']; }
 
@@ -97,6 +97,7 @@ function resendSend($to, $toName, $subject, $htmlBody, $replyTo = '', $replyToNa
         'subject' => $subject,
         'html'    => $htmlBody,
     ];
+    if ($headers) { $payload['headers'] = $headers; }
     if ($replyTo !== '') {
         $payload['reply_to'] = $replyToName !== ''
             ? sprintf('%s <%s>', $replyToName, $replyTo)
@@ -141,11 +142,11 @@ function resendSend($to, $toName, $subject, $htmlBody, $replyTo = '', $replyToNa
  *
  * @param bool $retrySmtp false = one SMTP attempt (an admin is waiting)
  */
-function fab_send($to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName = '', bool $retrySmtp = true): array {
+function fab_send($to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName = '', bool $retrySmtp = true, array $headers = []): array {
     $notes = [];
 
     if (fab_resend_enabled()) {
-        [$ok, $note] = resendSend($to, $toName, $subject, $htmlBody, $replyTo, $replyToName);
+        [$ok, $note] = resendSend($to, $toName, $subject, $htmlBody, $replyTo, $replyToName, $headers);
         if ($ok) { return [true, $note]; }
         $notes[] = $note;
     }
@@ -153,7 +154,7 @@ function fab_send($to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName
     $c = fab_smtp_config();
     $fn = $retrySmtp ? 'smtpSend' : 'smtpSendOnce';
     [$ok, $err] = $fn($c['host'], $c['port'], $c['user'], $c['pass'], $c['user'],
-                      $to, $toName, $subject, $htmlBody, $replyTo, $replyToName);
+                      $to, $toName, $subject, $htmlBody, $replyTo, $replyToName, $headers);
     if ($ok) {
         $notes[] = 'via smtp' . ($err !== '' ? " ($err)" : '');
         return [true, implode(' | ', $notes)];
@@ -162,13 +163,13 @@ function fab_send($to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName
     return [false, implode(' | ', $notes)];
 }
 
-function smtpSend($host, $port, $user, $pass, $from, $to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName = ''): array {
+function smtpSend($host, $port, $user, $pass, $from, $to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName = '', array $headers = []): array {
     // Retry up to 3 attempts. Delay is 3s (not 5s) and SMTP timeout 8s so the
     // absolute worst case (3x8s + 2x3s = 30s) stays inside PHP's request
     // budget - and the lead is already saved in SQLite before we ever get here.
     $attempts = 3; $delay = 3; $lastErr = '';
     for ($i = 1; $i <= $attempts; $i++) {
-        [$ok, $err] = smtpSendOnce($host, $port, $user, $pass, $from, $to, $toName, $subject, $htmlBody, $replyTo, $replyToName);
+        [$ok, $err] = smtpSendOnce($host, $port, $user, $pass, $from, $to, $toName, $subject, $htmlBody, $replyTo, $replyToName, $headers);
         if ($ok) { return [true, $i > 1 ? "succeeded on attempt $i" : '']; }
         $lastErr = $err;
         if ($i < $attempts) { sleep($delay); }
@@ -176,7 +177,7 @@ function smtpSend($host, $port, $user, $pass, $from, $to, $toName, $subject, $ht
     return [false, "after $attempts attempts: $lastErr"];
 }
 
-function smtpSendOnce($host, $port, $user, $pass, $from, $to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName = ''): array {
+function smtpSendOnce($host, $port, $user, $pass, $from, $to, $toName, $subject, $htmlBody, $replyTo = '', $replyToName = '', array $headers = []): array {
     try {
         $mail = new PHPMailer(true);
         $mail->isSMTP();
@@ -191,6 +192,10 @@ function smtpSendOnce($host, $port, $user, $pass, $from, $to, $toName, $subject,
         $mail->setFrom($from, 'FABRIOZA');
         $mail->addAddress($to, $toName);
         if ($replyTo !== '') { $mail->addReplyTo($replyTo, $replyToName); }
+        // List-Unsubscribe and friends. PHPMailer wants "Name: value" as one
+        // string, unlike Resend which takes a map, so the shapes differ here
+        // on purpose.
+        foreach ($headers as $hk => $hv) { $mail->addCustomHeader($hk, $hv); }
         $mail->isHTML(true);
         $mail->Subject = $subject;
         $mail->Body    = $htmlBody;
