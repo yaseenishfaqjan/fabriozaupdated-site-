@@ -95,6 +95,13 @@ var S = {
 SIZES.forEach(function(z){ S.sizes[z]=0; });
 
 /* ========================= derived ========================= */
+/* Garments we have a real 3D mesh for. Module scope on purpose: renderGarment
+   reads it to label the button and init() reads it to open the viewer, and the
+   two live in different functions. Declared inside init() it was invisible to
+   renderGarment, whose `typeof MODELS` guard then quietly failed closed - the
+   button kept saying "360 spin" over a garment that had a model. */
+var MODELS = { "pullover-hoodie": "/models/hoodie-neutral.glb" };
+
 function shape(){ return S.product.shape; }
 function coloursFor(){
   var only = D.colourByShape && D.colourByShape[S.product.slug];
@@ -306,6 +313,24 @@ function artNode(sp){
 
 /* ========================= 01 garment ========================= */
 function renderGarment(){
+  /* switching garment while the 3D panel is open would leave the WRONG model
+     sitting over the new garment's photo */
+  var open = document.getElementById("ds3d");
+  if(open && open.parentNode) open.parentNode.removeChild(open);
+  /* "360 spin" turns two photographs; "3D view" opens a real mesh. Calling
+     both the same thing would overstate what most garments actually do. */
+  var sp = document.getElementById("dsSpin");
+  if(sp){
+    var real = !!MODELS[S.product.slug] &&
+               !!(window.WebGLRenderingContext && (function(){
+                 try{ var c=document.createElement("canvas");
+                      return c.getContext("webgl")||c.getContext("experimental-webgl"); }
+                 catch(e){ return false; }
+               })());
+    sp.textContent = real ? "\u25c9 3D view" : "\u21bb 360\u00b0 spin";
+    sp.title = real ? "Open the 3D model and turn it by hand"
+                    : "Turn the garment to its other side";
+  }
   var tabs = $("#dsCatTabs"); tabs.innerHTML = "";
   CATEGORIES.forEach(function(c){
     var b = el("button","ds-chip ds-chip--tab", c.name);
@@ -390,6 +415,12 @@ function renderPlacements(){
     list.appendChild(el("p","ds-empty","Pick one or more places above. Each one gets its own decoration method."));
     return;
   }
+  /* A garment whose spots share one method printed the SAME paragraph once per
+     spot - three identical blocks on a tee, which reads as broken software.
+     The description belongs to the METHOD, so it is stated on the first spot
+     that uses it and referred to afterwards. Warnings stay per spot: a warning
+     is about THIS placement, not about the method in general. */
+  var described = {};
   S.spots.forEach(function(sp){
     var p = bySlug(D.placements, sp.placement);
     var row = el("div","ds-spot");
@@ -407,7 +438,12 @@ function renderPlacements(){
     top.appendChild(sel);
     row.appendChild(top);
     var t = bySlug(D.techniques, sp.technique);
-    if(t) row.appendChild(el("p","ds-spot-why", t.best || t.what));
+    if(t && !described[t.slug]){
+      row.appendChild(el("p","ds-spot-why", t.best || t.what));
+      described[t.slug] = p ? p.name : sp.placement;
+    } else if(t){
+      row.appendChild(el("p","ds-spot-same", "Same method as " + described[t.slug] + "."));
+    }
     var warn = spotWarning(sp);
     if(warn) row.appendChild(el("p","ds-spot-warn", warn));
     list.appendChild(row);
@@ -821,7 +857,134 @@ function init(){
 
   $("#dsFlip").onclick = function(){ S.view = (S.view==="back" ? "front" : "back"); renderStage(); };
   $("#dsZoom").onclick = function(){ S.zoom = !S.zoom; renderStage(); };
+
+  /* ------------------------------------------------------------------
+     REAL 3D, where we have a model for the garment.
+
+     Only the pullover hoodie has one. Every other garment keeps the photo
+     spin, which turns two flat photographs in 3D space - convincing at speed,
+     but there is no real side to it.
+
+     The model ships with a NEUTRAL (luminance) texture, not a green one, so a
+     single file serves all ten colourways: the colour is applied at runtime as
+     baseColorFactor. Baking the colour in would have meant one model per
+     colour, ten files for one garment.
+
+     glTF's baseColorFactor is LINEAR, our swatches are sRGB hex, so the
+     conversion below is required - passing sRGB straight through renders every
+     colour washed out and too light.
+     ------------------------------------------------------------------ */
+  var MV_SRC = "https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js";
+  var mvLoading = null;
+
+  function srgbToLinear(c){
+    return c <= 0.04045 ? c/12.92 : Math.pow((c+0.055)/1.055, 2.4);
+  }
+  function hexToLinear(hex){
+    var h = String(hex||"#888888").replace("#","");
+    if(h.length === 3) h = h[0]+h[0]+h[1]+h[1]+h[2]+h[2];
+    var r = parseInt(h.slice(0,2),16)/255,
+        g = parseInt(h.slice(2,4),16)/255,
+        b = parseInt(h.slice(4,6),16)/255;
+    return [srgbToLinear(r), srgbToLinear(g), srgbToLinear(b), 1];
+  }
+  /* A device with no WebGL is not an error case to report, it is a device that
+     cannot show a 3D model at all - so it gets the photo spin instead, with no
+     message and nothing to dismiss. Checked by actually asking for a context:
+     model-viewer THROWS inside its own constructor when there is none, which
+     never reaches its "error" event, so a handler alone leaves the panel stuck
+     on "Loading..." for ever. Measured here, where WebGL is switched off. */
+  var _webgl = null;
+  function hasWebGL(){
+    if(_webgl !== null) return _webgl;
+    try{
+      var c = document.createElement("canvas");
+      _webgl = !!(window.WebGLRenderingContext &&
+                  (c.getContext("webgl") || c.getContext("experimental-webgl")));
+    }catch(e){ _webgl = false; }
+    return _webgl;
+  }
+
+  function loadModelViewer(){
+    if(window.customElements && customElements.get("model-viewer")) return Promise.resolve();
+    if(mvLoading) return mvLoading;
+    mvLoading = new Promise(function(res, rej){
+      var sc = document.createElement("script");
+      sc.type = "module"; sc.src = MV_SRC;
+      sc.onload = function(){ res(); };
+      sc.onerror = function(){ mvLoading = null; rej(new Error("script")); };
+      document.head.appendChild(sc);
+    });
+    return mvLoading;
+  }
+  function tint3d(mv){
+    try{
+      var mats = mv.model && mv.model.materials;
+      if(!mats || !mats.length) return;
+      var f = hexToLinear(S.colour && S.colour.hex);
+      for(var i=0;i<mats.length;i++) mats[i].pbrMetallicRoughness.setBaseColorFactor(f);
+    }catch(e){ /* a tint failure must never blank the viewer */ }
+  }
+  function close3d(){
+    var o = $("#ds3d"); if(o){ o.parentNode.removeChild(o); }
+    document.removeEventListener("keydown", esc3d);
+  }
+  function esc3d(e){ if(e.key === "Escape") close3d(); }
+
+  function open3d(src){
+    close3d();
+    var o = el("div","ds-3d"); o.id = "ds3d";
+    var head = el("div","ds-3d-head");
+    head.appendChild(el("span","ds-3d-title", S.product.name + " \u00b7 " + (S.colour?S.colour.name:"")));
+    var x = el("button","ds-3d-x","Close"); x.type="button"; x.onclick = close3d;
+    head.appendChild(x);
+    o.appendChild(head);
+    var body = el("div","ds-3d-body");
+    var msg = el("p","ds-3d-msg","Loading the 3D model\u2026");
+    body.appendChild(msg);
+    o.appendChild(body);
+    o.appendChild(el("p","ds-3d-note",
+      "A real 3D model, turned by hand. The photographs above are sharper \u2014 "
+      + "this is for looking at the cut and the drape from any angle."));
+    $("#dsStage").appendChild(o);
+    document.addEventListener("keydown", esc3d);
+
+    loadModelViewer().then(function(){
+      var mv = document.createElement("model-viewer");
+      mv.setAttribute("src", src);
+      mv.setAttribute("alt", S.product.name + " three-dimensional model");
+      mv.setAttribute("camera-controls","");
+      mv.setAttribute("touch-action","pan-y");
+      mv.setAttribute("disable-zoom","");
+      mv.setAttribute("auto-rotate","");
+      mv.setAttribute("rotation-per-second","26deg");
+      mv.setAttribute("environment-image","neutral");
+      mv.setAttribute("exposure","1.35");
+      mv.setAttribute("shadow-intensity","0.3");
+      mv.setAttribute("camera-orbit","-40deg 82deg 105%");
+      mv.setAttribute("field-of-view","28deg");
+      mv.addEventListener("load", function(){ msg.style.display="none"; tint3d(mv); });
+      mv.addEventListener("error", function(){
+        clearTimeout(stall);
+        msg.textContent = "The 3D model could not load. The photographs above still work.";
+      });
+      /* Nothing guarantees either event arrives. A viewer stuck on "Loading"
+         with no way to tell is worse than an honest failure. */
+      var stall = setTimeout(function(){
+        if(msg.style.display !== "none"){
+          msg.textContent = "The 3D model is taking too long. Close this and use the photographs.";
+        }
+      }, 15000);
+      mv.addEventListener("load", function(){ clearTimeout(stall); });
+      body.appendChild(mv);
+    }, function(){
+      msg.textContent = "The 3D viewer could not load. The photographs above still work.";
+    });
+  }
+
   $("#dsSpin").onclick = function(){
+    var model = MODELS[S.product.slug];
+    if(model && hasWebGL()){ open3d(model); return; }
     var st = $("#dsStage");
     st.classList.remove("is-spin"); void st.offsetWidth;   /* restart the animation */
     st.classList.add("is-spin");

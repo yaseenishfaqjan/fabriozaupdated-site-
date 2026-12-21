@@ -248,3 +248,26 @@
   .ds-viewer.is-stuck .ds-badge{font-size:10px;padding:5px 8px}
   .ds-viewer.is-stuck .ds-tool{min-height:40px;font-size:12px}
 }
+
+/* ===== repeated-method note ===== */
+.ds-spot-same{font-size:13px;line-height:1.5;margin:8px 0 0;color:#6d7378;font-style:italic}
+
+/* ===== real 3D panel, over the stage ===== */
+.ds-3d{position:absolute;inset:0;z-index:30;background:#101214;border-radius:inherit;
+  display:flex;flex-direction:column;overflow:hidden}
+.ds-3d-head{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:9px 12px;border-bottom:1px solid var(--ds-line);background:#16181a;flex:0 0 auto}
+.ds-3d-title{font-size:12px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;
+  color:var(--ds-accent-ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ds-3d-x{flex:0 0 auto;min-height:34px;padding:0 13px;border-radius:999px;
+  border:1px solid var(--ds-line);background:transparent;color:var(--ds-ink);
+  font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.ds-3d-x:hover{background:#1f2225}
+.ds-3d-body{position:relative;flex:1 1 auto;min-height:0;display:grid;place-items:center}
+.ds-3d-body model-viewer{width:100%;height:100%;--poster-color:transparent;background:#101214}
+.ds-3d-msg{position:absolute;margin:0;font-size:13.5px;color:#9aa0a6;text-align:center;padding:0 16px}
+.ds-3d-note{margin:0;padding:9px 12px;border-top:1px solid var(--ds-line);background:#16181a;
+  font-size:12.5px;line-height:1.5;color:#8d9398;flex:0 0 auto}
+@media (max-width:900px){
+  .ds-viewer.is-stuck .ds-3d{display:none}   /* the stuck strip is 200px: too small for a model */
+}
