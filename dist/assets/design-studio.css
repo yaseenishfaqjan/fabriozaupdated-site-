@@ -250,6 +250,9 @@
 }
 
 /* ===== repeated-method note ===== */
+/* 43px measured on the live page: one short of the 44 the rest of the studio
+   clears, on the button that actually sends the enquiry. */
+@media (max-width:900px){ #dzSubmit{min-height:44px} }
 .ds-spot-same{font-size:13px;line-height:1.5;margin:8px 0 0;color:#6d7378;font-style:italic}
 
 /* ===== real 3D panel, over the stage ===== */
@@ -269,5 +272,13 @@
 .ds-3d-note{margin:0;padding:9px 12px;border-top:1px solid var(--ds-line);background:#16181a;
   font-size:12.5px;line-height:1.5;color:#8d9398;flex:0 0 auto}
 @media (max-width:900px){
-  .ds-viewer.is-stuck .ds-3d{display:none}   /* the stuck strip is 200px: too small for a model */
+  /* The stuck strip is 200px. Hiding the model there was wrong: the buyer opens
+     3D precisely to watch it change as they pick a colour, and every control
+     that changes it is BELOW the fold - so scrolling made the thing they came
+     for disappear. Keep the model, drop the footnote, and shrink the header so
+     Close stays reachable without scrolling back up. */
+  .ds-viewer.is-stuck .ds-3d-note{display:none}
+  .ds-viewer.is-stuck .ds-3d-head{padding:5px 10px}
+  .ds-viewer.is-stuck .ds-3d-title{font-size:11px}
+  .ds-viewer.is-stuck .ds-3d-x{min-height:28px;padding:0 10px;font-size:11.5px}
 }
