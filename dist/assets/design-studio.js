@@ -100,7 +100,23 @@ SIZES.forEach(function(z){ S.sizes[z]=0; });
    two live in different functions. Declared inside init() it was invisible to
    renderGarment, whose `typeof MODELS` guard then quietly failed closed - the
    button kept saying "360 spin" over a garment that had a model. */
-var MODELS = { "pullover-hoodie": "/models/hoodie-neutral.glb" };
+var MODELS = {
+  "classic-tee": "/models/classic-tee.glb",
+  "club-softshell": "/models/club-softshell.glb",
+  "club-tracksuit": "/models/club-tracksuit.glb",
+  "crew-sweatshirt": "/models/crew-sweatshirt.glb",
+  "fleece-lined-jacket": "/models/fleece-lined-jacket.glb",
+  "leavers-hoodie": "/models/leavers-hoodie.glb",
+  "long-sleeve-tee": "/models/long-sleeve-tee.glb",
+  "open-hem-joggers": "/models/open-hem-joggers.glb",
+  "oversized-tee": "/models/oversized-tee.glb",
+  "polo-shirt": "/models/polo-shirt.glb",
+  "pullover-hoodie": "/models/pullover-hoodie.glb",
+  "quarter-zip-sweatshirt": "/models/quarter-zip-sweatshirt.glb",
+  "tapered-joggers": "/models/tapered-joggers.glb",
+  "varsity-jacket": "/models/varsity-jacket.glb",
+  "zip-hoodie": "/models/zip-hoodie.glb"
+};
 
 function shape(){ return S.product.shape; }
 function coloursFor(){
