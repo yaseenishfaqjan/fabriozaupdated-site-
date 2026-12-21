@@ -94,31 +94,67 @@ function ob_unsubscribe(PDO $db, string $token): int {
  * whichever currency the quote is written in, and inventing an exchange rate
  * to print "£2,370" would be a worse kind of wrong than a round figure.
  */
+/**
+ * Which currency we QUOTE this customer in.
+ *
+ * THE RULE IS THE CURRENCY'S VALUE, NOT THE CUSTOMER'S REGION. We quote in a
+ * customer's own currency only where one unit of it is worth about a dollar
+ * or more - sterling, the euro, and the Gulf dinars. Everyone else is quoted
+ * in dollars, the Gulf included: a Saudi riyal is a quarter of a dollar and a
+ * Dirham about the same, so "SAR 11,250" is the same money as "$3,000" while
+ * reading as three times the price. Owner's rule, 22 Dec 2026.
+ *
+ * Returns a currency CODE. The sample-credit threshold is always written in
+ * US dollars whatever this returns - see the template - because converting it
+ * would need a live rate, and a figure that drifts with the market is worse
+ * in a quote than one that is plainly labelled.
+ */
 function ob_currency(?string $country, ?string $email = null): string {
     $c = trim((string)$country);
-    /* The form did not ask for a country until 17 Dec, so most eligible leads
-       have none - and a .co.uk address knows its own currency perfectly well.
-       The domain is consulted ONLY when the country is BLANK: a country a
-       human typed always outranks a guess from a TLD. */
-    if ($c === '' && $email && strpos($email, '@') !== false) {
-        $host = strtolower(substr(strrchr($email, '@'), 1));
-        if (preg_match('/\.(co\.uk|uk)$/', $host)) return '£';
-        if (preg_match('/\.(de|fr|nl|it|es|be|ie|pt|at|fi|gr|sk|si|lv|lt|lu|ee|cy|mt|eu)$/', $host)) return '€';
-        return '$';
+
+    // currencies worth at least roughly a dollar
+    $GBP = ['United Kingdom','UK','U.K.','Great Britain','England','Scotland','Wales',
+            'Northern Ireland','London','Gibraltar'];
+    $EUR = ['Austria','Belgium','Bulgaria','Croatia','Cyprus','Czechia','Czech Republic',
+            'Denmark','Estonia','Finland','France','Germany','Greece','Hungary','Iceland',
+            'Ireland','Italy','Latvia','Liechtenstein','Lithuania','Luxembourg','Malta',
+            'Monaco','Netherlands','Norway','Poland','Portugal','Romania','Slovakia',
+            'Slovenia','Spain','Sweden','Switzerland'];
+    $DINAR = ['Kuwait' => 'KWD', 'Bahrain' => 'BHD', 'Oman' => 'OMR', 'Jordan' => 'JOD'];
+
+    if ($c !== '') {
+        if (in_array($c, $GBP, true))  return 'GBP';
+        if (in_array($c, $EUR, true))  return 'EUR';
+        if (isset($DINAR[$c]))         return $DINAR[$c];
+        return 'USD';                  // USA, Saudi, UAE, Qatar, Pakistan, India, everywhere else
     }
-    if ($c === '') return '$';
-    if (in_array($c, ['United Kingdom','UK','Great Britain','England','Scotland','Wales','Northern Ireland'], true)) return '£';
-    $eu = ['Austria','Belgium','Bulgaria','Croatia','Cyprus','Czechia','Czech Republic','Denmark','Estonia',
-           'Finland','France','Germany','Greece','Hungary','Iceland','Ireland','Italy','Latvia','Liechtenstein',
-           'Lithuania','Luxembourg','Malta','Netherlands','Norway','Poland','Portugal','Romania','Slovakia',
-           'Slovenia','Spain','Sweden'];
-    return in_array($c, $eu, true) ? '€' : '$';
+
+    /* No country stored - the form did not ask for one until 17 Dec, so most
+       leads have none. A domain is a weaker signal than a human's answer and
+       is only read when there is no answer at all. */
+    if ($email && strpos($email, '@') !== false) {
+        $host = strtolower(substr(strrchr($email, '@'), 1));
+        if (preg_match('/\.(co\.uk|uk)$/', $host)) return 'GBP';
+        if (preg_match('/\.(de|fr|nl|it|es|be|ie|pt|at|fi|gr|sk|si|lv|lt|lu|ee|cy|mt|eu|ch)$/', $host)) return 'EUR';
+        if (preg_match('/\.kw$/', $host)) return 'KWD';
+        if (preg_match('/\.bh$/', $host)) return 'BHD';
+    }
+    return 'USD';
 }
 
-/**
- * "custom hoodies, 50-100 pieces" - or the neutral fallback when the form
- * never captured either. Never invents a product.
- */
+/** "in pounds" / "in euros" / "in Kuwaiti dinar" - or '' when we quote in USD. */
+function ob_quote_currency_phrase(string $code): string {
+    switch ($code) {
+        case 'GBP': return 'pounds';
+        case 'EUR': return 'euros';
+        case 'KWD': return 'Kuwaiti dinar';
+        case 'BHD': return 'Bahraini dinar';
+        case 'OMR': return 'Omani rial';
+        case 'JOD': return 'Jordanian dinar';
+        default:    return '';
+    }
+}
+
 function ob_what_they_asked(?string $product, ?string $quantity): string {
     $p = trim((string)$product);
     $q = trim((string)$quantity);

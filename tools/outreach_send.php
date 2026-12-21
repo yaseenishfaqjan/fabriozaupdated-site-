@@ -86,7 +86,7 @@ $queue = array_slice($queue, 0, $LIMIT);
 
 /* ---------- the message ------------------------------------------------- */
 
-function ob_email_html(array $L, string $link, string $unsub, string $cur): string {
+function ob_email_html(array $L, string $link, string $unsub, string $curPhrase): string {
     $name  = trim((string)$L['name']);
     $first = $name !== '' ? explode(' ', $name)[0] : 'there';
     $asked = ob_what_they_asked($L['product_type'], $L['quantity']);
@@ -124,7 +124,8 @@ function ob_email_html(array $L, string $link, string $unsub, string $cur): stri
       . 'that is no problem — we custom-make every piece to your own design, fabric and measurements.</p>'
 
       . '<p style="margin:0 0 16px">Samples are ready within 7 days, and the sample cost is credited against '
-      . 'your bulk order: in full on orders of ' . $e($cur) . '3,000 or more, and 40% on smaller orders.</p>'
+      . 'your bulk order: in full on orders of US$3,000 or more, and 40% on smaller orders.'
+      . ($curPhrase !== '' ? ' We quote in ' . $e($curPhrase) . ' for customers like you.' : '') . '</p>'
 
       . '<p style="margin:0 0 18px">If you are still looking for a manufacturer, just reply to this email with '
       . 'your fabric weight and print method and I will send pricing and a sample timeline the same day.</p>'
@@ -159,7 +160,7 @@ foreach ($queue as $i => $L) {
 
     $token = ob_unsub_token($db, $id);
     $unsub = ob_unsub_url($token);
-    $cur   = ob_currency($L['country'], $L['email']);
+    $curPhrase = ob_quote_currency_phrase(ob_currency($L['country'], $L['email']));
     $asked = ob_what_they_asked($L['product_type'], $L['quantity']);
 
     // reuse this lead's existing portfolio link, or make one
@@ -174,7 +175,7 @@ foreach ($queue as $i => $L) {
 
     $subject = 'Your ' . $asked . ' enquiry — FABRIOZA factory portfolio';
     if (mb_strlen($subject) > 90) $subject = 'Your enquiry — FABRIOZA factory portfolio';
-    $html = ob_email_html($L, $link, $unsub, $cur);
+    $html = ob_email_html($L, $link, $unsub, $curPhrase);
 
     $headers = [
         'List-Unsubscribe'      => '<' . $unsub . '>, <mailto:info@fabrioza.com?subject=unsubscribe>',
