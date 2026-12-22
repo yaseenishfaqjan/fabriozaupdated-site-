@@ -48,6 +48,19 @@ $rows = $db->query("
      AND COALESCE(l.unsubscribed,0) = 0
      AND COALESCE(l.bounced,0) = 0
      AND l.outreach_sent_at IS NULL
+     /* A PORTFOLIO SIGN-IN IS NOT A PROSPECT TO INVITE. Signing in creates a
+        lead row of its own, so these people already hold a working link and
+        most have already browsed. An email telling them we have put our
+        portfolio online, with their link, reads as if nobody here is paying
+        attention. */
+     AND COALESCE(l.form_type,'') <> 'Portfolio Access'
+     /* THE SAME ADDRESS MUST NOT BE EMAILED IN A LATER BATCH. The in-run
+        dedupe below only sees one run; outreach_sent_at is per LEAD, and two
+        leads can share an address. Two people were about to get a second copy
+        on a different day. */
+     AND NOT EXISTS (SELECT 1 FROM leads l2
+                      WHERE lower(l2.email) = lower(l.email)
+                        AND l2.outreach_sent_at IS NOT NULL)
    ORDER BY l.id DESC")->fetchAll(PDO::FETCH_ASSOC);
 
 /**
@@ -58,6 +71,33 @@ $rows = $db->query("
 $OWN = ['info@fabrioza.com', 'fabriozadotcom@gmail.com', 'yasinishfaqllc5@gmail.com',
         'yaseenchoudhary898@gmail.com'];
 
+/* Rows that are our own testing, by what somebody typed into the form rather
+   than by address: "Deploy Test", "tets", and anything naming this business or
+   the owner's other project. */
+$TEST_WORDS = '/\b(test|tets)\b|fabrioza|storehouse/i';
+
+/* ADDRESSES THE PROVIDER WILL NOT DELIVER TO. Resend keeps a suppression list
+   (a previous hard bounce or a spam complaint) and silently refuses anything
+   addressed to one - our log still records "sent", because the API accepted it.
+   Fetched live rather than hard-coded, since it grows on its own. Fails OPEN:
+   if the fetch breaks, the run continues, because sending to a suppressed
+   address is refused by Resend anyway and costs nothing. */
+$SUPPRESSED = [];
+$rkey = getenv('RESEND_API_KEY');
+if ($rkey) {
+    $ch = curl_init('https://api.resend.com/suppressions');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20,
+        CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $rkey]]);
+    $raw = curl_exec($ch);
+    if (curl_getinfo($ch, CURLINFO_HTTP_CODE) === 200) {
+        foreach ((json_decode((string)$raw, true)['data'] ?? []) as $x)
+            if (!empty($x['email'])) $SUPPRESSED[strtolower((string)$x['email'])] = true;
+        fwrite(STDERR, sprintf("  provider suppression list: %d address(es)\n", count($SUPPRESSED)));
+    } else {
+        fwrite(STDERR, "  WARNING: could not read the suppression list; continuing without it\n");
+    }
+}
+
 $queue = [];
 $seen  = [];          // one email address, one message
 foreach ($rows as $r) {
@@ -65,6 +105,8 @@ foreach ($rows as $r) {
     if (!filter_var($r['email'], FILTER_VALIDATE_EMAIL)) continue;
     $key = strtolower(trim($r['email']));
     if (in_array($key, $OWN, true)) continue;
+    if (isset($SUPPRESSED[$key])) continue;                     // provider refuses it
+    if (preg_match($TEST_WORDS, (string)$r['name'] . ' ' . (string)$r['company'])) continue;
     /* DEDUPE BY ADDRESS, NOT BY LEAD. The same person can fill the form more
        than once - one address had THREE rows - and three identical emails in
        one afternoon is how a warm lead decides you are a spammer. The rows
