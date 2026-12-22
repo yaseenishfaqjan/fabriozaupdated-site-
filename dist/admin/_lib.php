@@ -107,6 +107,7 @@ function adm_head(string $title): void {
           <a class="hover:text-emerald-400" href="/admin/followups.php">Follow-ups</a>
           <a class="hover:text-emerald-400" href="/admin/reports.php">Reports</a>
           <a class="hover:text-emerald-400" href="/admin/portfolio.php">Portfolio</a>
+          <a class="hover:text-emerald-400" href="/admin/emails.php">Emails</a>
             <a class="hover:text-emerald-400" href="/admin/errors.php">Errors</a>
           <a class="hover:text-emerald-400" href="/admin/add-lead.php">+ Add lead</a>
           <a class="hover:text-emerald-400 text-stone-400" href="/admin/logout.php">Log out</a>
