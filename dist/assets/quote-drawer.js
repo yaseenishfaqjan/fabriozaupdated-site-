@@ -252,7 +252,7 @@
       quantity: form.quantity.value.trim(),
       message: body,
       product_type: ctx.product || 'Custom clothing',
-      form_type: ctx.product ? 'Product Quote' : 'Quote Drawer',
+      form_type: ctx.formType || (ctx.product ? 'Product Quote' : 'Quote Drawer'),
       source_page: ctx.page || location.pathname,
       landing_page: location.pathname + location.search,
       referrer: document.referrer || '',
@@ -310,6 +310,9 @@
       open({
         product: t.getAttribute('data-fz-quote-product') || '',
         sku: t.getAttribute('data-fz-quote-sku') || '',
+        /* Optional. Lets one page label its own leads in the CRM
+           (the fabric library does). Absent = unchanged behaviour. */
+        formType: t.getAttribute('data-fz-quote-formtype') || '',
         page: location.pathname
       });
     });

@@ -1,0 +1,72 @@
+# FABRIOZA fabric library - 60 swatches read from the photos, 23 Dec 2026
+#
+# NOTHING IS PUBLISHED YET. Correct this sheet and send it back.
+# Columns you may change: clean_name, gsm, category, notes
+# label_as_written is what I can see on the sticker - do not edit it.
+#
+# TWO THINGS I NEED FROM YOU:
+#  1. What does the slash mean? e.g. "160/70" - is that 160-170 gsm?
+#     If so I will publish "160-170 gsm". Tell me if it means something else.
+#  2. The 6 rows marked LOW or med in the confidence column - confirm the name.
+#
+n	label_as_written	clean_name	gsm	category	confidence
+1	Round Mesh 220 GSM	Round Mesh	220	Mesh	high
+2	Design Mesh 160/70 GSM	Design Mesh	160/70	Mesh	high
+3	1 Tuk Special 180/40 GSM	1 Tuck Special	180/40	Interlock	high
+4	Heat Mesh 180/200 GSM	Heat Mesh	180/200	Mesh	high
+5	Micro P.K 160/70 GSM	Micro Pique	160/70	Pique	high
+6	Lajera Fleece 280/300 GSM	Layera Fleece	280/300	Fleece	med
+7	Foot Ball Mesh 160/70 GSM	Football Mesh	160/70	Mesh	high
+8	Computre Desigen 180/70 GSM	Computer Design	180/70	Jacquard / Computer Design	high
+9	Rubax 340/50 GSM	Rubax	340/50	Other	high
+10	Picque Mesh 180/40 GSM	Pique Mesh	180/40	Pique	high
+11	Thermal Jacqurad 160/70 GSM	Thermal Jacquard	160/70	Jacquard / Computer Design	high
+12	Jummh Jali 120 GSM	Jummah Jali Mesh	120	Mesh	LOW
+13	1 Tuk 130/40 GSM	1 Tuck	130/40	Interlock	high
+14	Bubble Mesh 220 GSM	Bubble Mesh	220	Mesh	high
+15	Dull Speedo 180/70 GSM	Dull Speedo	180/70	Other	high
+16	Pop Corn Fleece 280/300 GSM	Popcorn Fleece	280/300	Fleece	high
+17	Desigen Mesh 160/70 GSM	Design Mesh	160/70	Mesh	high
+18	Computre Desigen 160/70 GSM	Computer Design	160/70	Jacquard / Computer Design	high
+19	3 Tuk Special 160/70 GSM	3 Tuck Special	160/70	Interlock	high
+20	Hiro Fleece 280/70 GSM	Hiro Fleece	280/70	Fleece	LOW
+21	Computre Desigen 180/70 GSM	Computer Design	180/70	Jacquard / Computer Design	high
+22	Dull Speedo 220 GSM	Dull Speedo	220	Other	high
+23	Mix Tuk 180/70 GSM	Mix Tuck	180/70	Interlock	high
+24	Waffle 300 GSM	Waffle	300	Waffle	high
+25	Pe Towel 400 GSM	PE Towel Terry	400	Fleece	high
+26	W Mesh 160/70 GSM	W Mesh	160/70	Mesh	high
+27	BD Lajera 180/200 GSM	BD Layera	180/200	Other	med
+28	Hiro Towel 300 GSM	Hiro Towel Terry	300	Fleece	high
+29	Round Mesh 180/70 GSM	Round Mesh	180/70	Mesh	high
+30	3 Tuk Special 180/40 GSM	3 Tuck Special	180/40	Interlock	high
+31	Inter Lock Special 130/40 GSM	Interlock Special	130/40	Interlock	high
+32	Scuba 280/300 GSM	Scuba	280/300	Fleece	high
+33	Scuba Fleece 280/300 GSM	Scuba Fleece	280/300	Fleece	high
+34	Egg Hole 120 GSM	Egg Hole Mesh	120	Mesh	high
+35	Circular Design Mesh 160/70 GSM	Circular Design Mesh	160/70	Jacquard / Computer Design	high
+36	P.K Dull 220 GSM	Pique Dull	220	Pique	high
+37	Foot Ball 130/40 GSM	Football Mesh	130/40	Mesh	high
+38	3 Tuk Micro 220 GSM	3 Tuck Micro	220	Interlock	high
+39	Inter Lock Special 130/40 GSM	Interlock Special	130/40	Interlock	high
+40	Live Layera 180/200 GSM	Live Layera	180/200	Other	high
+41	Layera Jersey 160/70 GSM	Layera Jersey	160/70	Jersey	high
+42	11 Blinkey 220 GSM	11 Blinky	220	Other	med
+43	Scuba Fleece 280/300 GSM	Scuba Fleece	280/300	Fleece	high
+44	Dot Layera Jersey 160/70 GSM	Dot Layera Jersey	160/70	Jersey	high
+45	Heat Mesh 280/300 GSM	Heat Mesh	280/300	Mesh	high
+46	Computre Desigen 160/70 GSM	Computer Design	160/70	Jacquard / Computer Design	high
+47	Computre Desigen 160/70 GSM	Computer Design	160/70	Jacquard / Computer Design	high
+48	B Mesh Layera 160/70 GSM	B Mesh Layera	160/70	Mesh	high
+49	D Inter Lock 260/70 GSM	D Interlock	260/70	Interlock	high
+50	Squre Mesh 240/50 GSM	Square Mesh	240/50	Mesh	high
+51	Micro Towel 300 GSM	Micro Towel Terry	300	Fleece	high
+52	Micro Fleece 280/300 GSM	Micro Fleece	280/300	Fleece	high
+53	Computre Desigen 180/70 GSM	Computer Design	180/70	Jacquard / Computer Design	high
+54	Inter Lock 220 GSM	Interlock	220	Interlock	high
+55	Circular Desigen Mesh 140/50 GSM	Circular Design Mesh	140/50	Jacquard / Computer Design	high
+56	Inter Lock Special 160/70 GSM	Interlock Special	160/70	Interlock	high
+57	6 Tuk 220 GSM	6 Tuck	220	Interlock	high
+58	Circular Desigen 160/70 GSM	Circular Design	160/70	Jacquard / Computer Design	high
+59	Thermal Layera Fleece 350 GSM	Thermal Layera Fleece	350	Fleece	med
+60	1 Tuk 160/70 GSM	1 Tuck	160/70	Interlock	high

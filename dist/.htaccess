@@ -247,6 +247,11 @@ ErrorDocument 404 /404.html
   RewriteRule ^workwear-manufacturer-uae/?$                 https://fabrioza.com/custom-workwear [R=301,L]
   RewriteRule ^workwear-manufacturer-uk/?$                  https://fabrioza.com/custom-workwear [R=301,L]
   RewriteRule ^workwear-manufacturer-usa/?$                 https://fabrioza.com/custom-workwear [R=301,L]
+
+  # Fabric library aliases. A 301, not a second page: two URLs serving the
+  # same 53 swatches would compete with each other in search.
+  RewriteRule ^sportswear-fabrics/?$                       https://fabrioza.com/fabric-library [R=301,L]
+  RewriteRule ^fabric-swatches/?$                          https://fabrioza.com/fabric-library [R=301,L]
 </IfModule>
 
 # --- Compression (Gzip) ---
