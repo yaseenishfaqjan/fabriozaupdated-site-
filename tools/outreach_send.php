@@ -61,6 +61,15 @@ $rows = $db->query("
      AND NOT EXISTS (SELECT 1 FROM leads l2
                       WHERE lower(l2.email) = lower(l.email)
                         AND l2.outreach_sent_at IS NOT NULL)
+     /* ALREADY BROWSED THE PORTFOLIO. Seven people have signed in and looked
+        through it, some after sending a full spec. This email's whole premise
+        is that they can now see our work for themselves - saying that to
+        somebody who read the gallery two days ago tells them nobody here is
+        paying attention. They need a personal reply, not this. Matched on ADDRESS,
+        not lead id: a sign-in creates its own row, so the enquiry row and the
+        visit row are different leads for the same human. */
+     AND NOT EXISTS (SELECT 1 FROM portfolio_visitors pv
+                      WHERE lower(pv.email) = lower(l.email))
    ORDER BY l.id DESC")->fetchAll(PDO::FETCH_ASSOC);
 
 /**
@@ -128,17 +137,55 @@ $queue = array_slice($queue, 0, $LIMIT);
 
 /* ---------- the message ------------------------------------------------- */
 
+/**
+ * THE PRODUCT STRING AS A BUYER WOULD READ IT.
+ * "Custom clothing (UK)" is OUR form's name for a region selector; no customer
+ * ever typed it, and "your custom clothing (uk) enquiry" reads as a database
+ * field leaking into a sentence.
+ */
+function ob_pretty_product(?string $p): string {
+    $p = trim((string)$p);
+    return (string)preg_replace('/\s*\((uk|usa|us|eu|au|ca)\)\s*$/i', '', $p);
+}
+
+/**
+ * WHAT THEY ASKED, FOR PROSE. Quantity is included only when it is SHORT.
+ * One real row's quantity is "50 piece per garment style, (5) styles total" -
+ * a whole sentence. Pasted into a subject line it produced 110 characters,
+ * which every mail client truncates mid-word.
+ */
+function ob_asked_prose(array $L): string {
+    $p = ob_pretty_product($L['product_type'] ?? '');
+    if ($p === '' || strcasecmp($p, 'other') === 0) return '';
+    $out = strtolower($p);
+    $q = trim((string)($L['quantity'] ?? ''));
+    if ($q !== '' && mb_strlen($q) <= 22)
+        $out .= preg_match('/piece|pcs|unit/i', $q) ? ", $q" : ", $q pieces";
+    return $out;
+}
+
 function ob_email_html(array $L, string $link, string $unsub, string $curPhrase): string {
     $name  = trim((string)$L['name']);
     $first = $name !== '' ? explode(' ', $name)[0] : 'there';
-    $asked = ob_what_they_asked($L['product_type'], $L['quantity']);
-    $when  = date('j F', strtotime($L['created_at']));
+    $asked = ob_asked_prose($L);
     $e     = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 
+    /* THE OPENING NAMES WHAT THEY ASKED FOR, when we know it. A generic
+       "the clothing project you mentioned", sent to somebody who wrote
+       "t-shirts, 100-250 pieces", reads as a mail-merge; their own words
+       read as a reply. */
+    $open = $asked !== ''
+      ? "I hope you're well. You asked us about <strong>" . $e($asked) . '</strong>, and I '
+      . 'wanted to share a couple of things that may help.'
+      : "I hope you're well. I wanted to share a couple of things that may help with the "
+      . 'clothing project you mentioned to us.';
+
     $sorry = $L['group'] === 'apology'
-      ? "<p style=\"margin:0 0 16px\">I'm sorry we never came back to you. Our email system was failing at the time "
-      . "and our replies never left the building — that was our fault, not yours.</p>"
+      ? '<p style="margin:0 0 16px">I am sorry we never came back to you at the time. Our email '
+      . 'system was failing and our replies never left the building - that was our fault, not yours.</p>'
       : '';
+
+    $li = 'margin:0 0 14px;padding-left:2px';
 
     return '<!doctype html><html><body style="margin:0;padding:0;background:#f7f7f5">'
       . '<div style="max-width:560px;margin:0 auto;padding:28px 22px;'
@@ -146,36 +193,42 @@ function ob_email_html(array $L, string $link, string $unsub, string $curPhrase)
       . 'font-size:15px;line-height:1.62;color:#1a1a1a">'
 
       . '<p style="margin:0 0 18px">Hello ' . $e($first) . ',</p>'
-
-      . '<p style="margin:0 0 16px">You asked us about <strong>' . $e($asked)
-      . '</strong> on ' . $e($when) . '.</p>'
-
+      . '<p style="margin:0 0 16px">' . $open . '</p>'
       . $sorry
 
-      . '<p style="margin:0 0 18px">We have put our full factory portfolio online so you can see the actual '
-      . 'work before deciding anything — stitching, prints, finishing, and the garments we make every day:</p>'
+      . '<p style="margin:0 0 14px">You can now see our work for yourself:</p>'
+
+      . '<ul style="margin:0 0 18px;padding-left:20px">'
+      . '<li style="' . $li . '">Our <a href="' . $e($link) . '" style="color:#4A7C59;font-weight:600">'
+      . 'factory portfolio</a>, with real production photos of the cutting, sewing, printing, '
+      . 'embroidery and finishing on recent orders.</li>'
+      . '<li style="' . $li . '">Our <a href="https://fabrioza.com/fabric-library" '
+      . 'style="color:#4A7C59;font-weight:600">fabric library</a>, with the fabrics we work with '
+      . 'every day, photographed on the table, from lightweight mesh up to 400 GSM heavyweight terry.</li>'
+      . '</ul>'
 
       . '<p style="margin:0 0 20px"><a href="' . $e($link) . '" '
       . 'style="display:inline-block;background:#4A7C59;color:#fff;text-decoration:none;'
-      . 'padding:13px 24px;border-radius:8px;font-weight:600">View the FABRIOZA portfolio</a></p>'
+      . 'padding:13px 24px;border-radius:8px;font-weight:600">Open the portfolio</a></p>'
 
-      . '<p style="margin:0 0 16px">The link is yours alone. You will be asked for your name and company, '
-      . 'then you can browse all sixteen sections.</p>'
+      . '<p style="margin:0 0 16px">If you do not see the exact product you have in mind, that is no '
+      . 'problem. We custom-make every piece to your own design, fabric and measurements, starting '
+      . 'from 20 pieces.</p>'
 
-      . '<p style="margin:0 0 16px">If you do not see the exact product you have in mind in the portfolio, '
-      . 'that is no problem — we custom-make every piece to your own design, fabric and measurements.</p>'
+      . '<p style="margin:0 0 16px">Whenever you are ready, just reply with your design, artwork or '
+      . 'idea, the quantity and the sizes, and I will come back the same day with pricing and a sample '
+      . 'timeline. Samples are ready within 7 days, and the sample cost is credited against your bulk '
+      . 'order: in full on orders of US$3,000 or more, and 40% on smaller orders.'
+      . ($curPhrase !== '' ? ' We quote in ' . $e($curPhrase) . ' for customers like you.' : '')
+      . '</p>'
 
-      . '<p style="margin:0 0 16px">Samples are ready within 7 days, and the sample cost is credited against '
-      . 'your bulk order: in full on orders of US$3,000 or more, and 40% on smaller orders.'
-      . ($curPhrase !== '' ? ' We quote in ' . $e($curPhrase) . ' for customers like you.' : '') . '</p>'
-
-      . '<p style="margin:0 0 18px">If you are still looking for a manufacturer, just reply to this email with '
-      . 'your fabric weight and print method and I will send pricing and a sample timeline the same day.</p>'
+      . '<p style="margin:0 0 18px">If you have already found a supplier, or your plans have changed, '
+      . 'just reply "no thanks" and I will not write again.</p>'
 
       . '<p style="margin:0 0 4px">Best regards,</p>'
       . '<p style="margin:0 0 2px"><strong>Yaseen</strong><br>CEO and Founder, FABRIOZA</p>'
       . '<p style="margin:0 0 22px;font-size:14px;color:#5a5a55">'
-      . '<a href="mailto:info@fabrioza.com" style="color:#4A7C59">info@fabrioza.com</a> · '
+      . '<a href="mailto:info@fabrioza.com" style="color:#4A7C59">info@fabrioza.com</a> &middot; '
       . '<a href="https://wa.me/923124815601" style="color:#4A7C59">wa.me/923124815601</a></p>'
 
       . '<p style="margin:0;padding-top:16px;border-top:1px solid #e6e6e2;font-size:12.5px;color:#7a7a74">'
@@ -215,8 +268,13 @@ foreach ($queue as $i => $L) {
     }
     $link = 'https://fabrioza.com/portfolio?key=' . $pt;
 
-    $subject = 'Your ' . $asked . ' enquiry — FABRIOZA factory portfolio';
-    if (mb_strlen($subject) > 90) $subject = 'Your enquiry — FABRIOZA factory portfolio';
+    /* Product only. The quantity goes in the BODY - see ob_asked_prose(). */
+    $pp = ob_pretty_product($L['product_type'] ?? '');
+    $subject = ($pp === '' || strcasecmp($pp, 'other') === 0)
+        ? 'Your custom clothing project - our factory portfolio and fabric library'
+        : 'Your ' . strtolower($pp) . ' enquiry - our factory portfolio and fabric library';
+    if (mb_strlen($subject) > 90)
+        $subject = 'Your enquiry - our factory portfolio and fabric library';
     $html = ob_email_html($L, $link, $unsub, $curPhrase);
 
     $headers = [
