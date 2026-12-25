@@ -240,3 +240,47 @@ section p, section li {
    all 23 pages that define it. .footer-links a at .5 already passes (5.31:1)
    and is left alone. */
 .footer p { color: rgba(255, 255, 255, .58) !important; }   /* 6.77:1 */
+/* --- tables on a phone --------------------------------------
+   Measured 26 Dec 2026 at a 390px viewport on /blog/fabric-gsm-guide:
+   the PAGE itself scrolled sideways, documentElement.scrollWidth 466
+   against a 390 viewport, because two 4-column tables rendered 401px
+   and 428px wide inside a 354px container whose overflow-x was
+   "visible". The 3-column tables on the same page fit and were fine.
+
+   Site-wide at that moment: 147 tables sat in no scroll container at
+   all, 34 in a wrapper with an inline overflow-x:auto (those worked),
+   and 15 in a <div class="table-wrap"> -- A CLASS WITH NO CSS RULE
+   ANYWHERE IN THIS SITE. The comment a few blocks up this very file
+   has asserted since 6 Dec 2026 that "tables sit inside .table-wrap so
+   narrowing the column is safe". The wrapper was written, the claim
+   was written down, and the rule that would have made either true was
+   never added. .table-wrap is defined below, so those 15 now behave
+   the way this file already said they did.
+
+   WHY A BARE `table` SELECTOR, not .content table: 35 of the 136 pages
+   holding a table have no .content, .content-container, <main> or
+   <article> wrapper at all -- /activewear-manufacturer and every
+   /custom-* sport page among them. This file's own heading note
+   records scoping to <main> and silently matching nothing; scoping
+   here would have missed a quarter of the pages the same way.
+
+   WHY display:block: without a wrapper element there is nothing else
+   to make a scroll container out of, and this stylesheet reaches all
+   173 pages while their markup does not. Confined to <=768px, which
+   is where every mobile split in this site sits, so the desktop
+   layout of all 196 tables is untouched.                           */
+.table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+
+@media (max-width: 768px) {
+  table {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

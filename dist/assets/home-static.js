@@ -445,11 +445,55 @@
     });
   })();
 
-  /* --------------------------------------------------- hero video */
+  /* --------------------------------------------------- video
+   *
+   * Two videos live on this page and they want OPPOSITE behaviour, which one
+   * blanket play() could never give them:
+   *
+   *   vid-1.mp4         the hero. Above the fold, autoplays muted on load.
+   *   factory-overview  1.2 MB, sits about 11,700px down - fourteen phone
+   *                     screens. It carries preload="none" in the HTML and
+   *                     the old play() OVERRODE that, so every mobile visit
+   *                     fetched 1.2 MB for a video almost nobody scrolls to.
+   *                     Measured 26 Dec 2026: 1,667 KB of the homepage's
+   *                     1,839 KB on a 390px viewport was video.
+   *
+   * So preload="none" is now honoured as the signal it is: that video starts
+   * when it actually reaches the screen, and pauses when it leaves.
+   *
+   * It also carries cursor-pointer and had NO click handler anywhere in the
+   * codebase - clicking it did nothing, and only the blanket play() ever
+   * started it. The click toggles it now, so the pointer cursor finally means
+   * something. The toggle is deliberately NOT given to the hero: that one is
+   * an absolute inset-0 background, and a stray click on it would pause the
+   * page's backdrop.
+   */
   $$('video').forEach(function (v) {
     v.muted = true;
     v.setAttribute('playsinline', '');
-    var p = v.play();
-    if (p && p.catch) { p.catch(function () {}); }
+
+    var start = function () {
+      var p = v.play();
+      if (p && p.catch) { p.catch(function () {}); }
+    };
+
+    if (v.getAttribute('preload') !== 'none') { start(); return; }
+
+    if (typeof IntersectionObserver === 'function') {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { start(); }
+          else if (!v.paused) { v.pause(); }
+        });
+      }, { threshold: 0.25 }).observe(v);
+    } else {
+      /* No observer: fall back to the old behaviour rather than leaving a
+       * poster that never plays. Costs the 1.2 MB on that browser only. */
+      start();
+    }
+
+    v.addEventListener('click', function () {
+      if (v.paused) { start(); } else { v.pause(); }
+    });
   });
 })();
