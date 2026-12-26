@@ -27,3 +27,8 @@ assets-master/
 # Greek status dashboard: 580 KB of embedded base64, regenerable from
 # tools/greek/ + the live site. Published as a Claude artifact, not to the site.
 docs/greek-apparel/STATUS.html
+
+# Every quoted lead with name, email and the words they wrote. Same category
+# as the LEADS files above. The GENERATOR (tools/quoted-leads.php) is
+# committed; its output never is.
+QUOTED-92-WORKED.md
