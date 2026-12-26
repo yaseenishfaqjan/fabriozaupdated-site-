@@ -32,3 +32,7 @@ docs/greek-apparel/STATUS.html
 # as the LEADS files above. The GENERATOR (tools/quoted-leads.php) is
 # committed; its output never is.
 QUOTED-92-WORKED.md
+
+# Drafted replies quoting four named buyers' own emails verbatim, with their
+# addresses and our pricing to them. Same category as the LEADS files above.
+REPLIES-PRICE-OBJECTIONS.md
