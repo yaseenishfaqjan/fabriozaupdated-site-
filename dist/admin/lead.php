@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/_lib.php';
 require __DIR__ . '/../api/uploads.php';   // lead attachments
+require_once __DIR__ . '/../api/portfolio_lib.php';  // this lead's private link
 adm_require_login();
 $db = crm_db();
 $id = (int)($_GET['id'] ?? $_POST['lead_id'] ?? 0);
@@ -93,6 +94,16 @@ $L = $st->fetch();
 if (!$L) { http_response_code(404); adm_head('Not found'); echo '<p>Lead not found. <a class="text-emerald-700" href="/admin/leads.php">Back</a></p>'; adm_foot(); exit; }
 $notes = $db->prepare('SELECT * FROM notes WHERE lead_id = ? ORDER BY created_at DESC'); $notes->execute([$id]); $notes = $notes->fetchAll();
 $emails = $db->prepare('SELECT * FROM email_log WHERE lead_id = ? ORDER BY sent_at DESC'); $emails->execute([$id]); $emails = $emails->fetchAll();
+
+/* This lead's private portfolio link. Read-only: the admin page reports what
+   exists, it does not mint keys - creating one here would hand a key to a lead
+   that pf_lead_may_get_link() deliberately excludes. */
+$pfTok = $pfWhy = null;
+try {
+    pf_migrate($db);
+    $pfTok = pf_lead_token($db, (int)$id, (string)($L['email'] ?? ''));
+    if (!$pfTok) { [, $pfWhy] = pf_lead_may_get_link($db, is_array($L) ? $L : []); }
+} catch (Throwable $e) { $pfWhy = 'lookup failed: ' . $e->getMessage(); }
 $files = $db->prepare('SELECT * FROM lead_files WHERE lead_id = ? ORDER BY uploaded_at'); $files->execute([$id]); $files = $files->fetchAll();
 
 $PIPE = ['new' => 'New', 'quoted' => 'Quoted', 'sample' => 'Sample', 'trial' => 'Trial', 'bulk_negotiation' => 'Bulk', 'won' => 'Won'];
@@ -178,6 +189,44 @@ adm_head('Lead #' . $L['id']);
         <div class="border-t py-3 text-sm"><span class="text-stone-400"><?= e($n['created_at']) ?> &middot; <?= e($n['author']) ?></span>
           <div class="mt-1"><?= e($n['body']) ?></div></div>
       <?php endforeach; if (!$notes) { echo '<p class="text-sm text-stone-400">No notes yet.</p>'; } ?>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow p-6">
+      <h2 class="font-bold mb-4">Private portfolio link</h2>
+      <?php if ($pfTok):
+        $pfUrl  = pf_token_url($pfTok);
+        $uses   = (int)$pfTok['uses'];
+        $exp    = $pfTok['expires_at'];
+        /* Days left, not a bare date: "expires 2027-01-13" needs arithmetic
+           from whoever reads it, and the whole point of the panel is to be
+           read at a glance. pf_token_valid treats the expiry date as running
+           to its own 23:59:59, so the maths matches what the gate does. */
+        $left   = $exp ? (int)floor((strtotime($exp . ' 23:59:59') - time()) / 86400) : null;
+      ?>
+        <div class="text-sm break-all bg-stone-50 border rounded-lg p-3 mb-3"><?= e($pfUrl) ?></div>
+        <div class="flex flex-wrap gap-2 text-xs mb-3">
+          <span class="px-2 py-1 rounded-full <?= $uses > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-stone-100 text-stone-600' ?> font-semibold">
+            <?= $uses > 0 ? 'Opened &middot; ' . $uses . ' visit' . ($uses === 1 ? '' : 's') : 'Not opened yet' ?>
+          </span>
+          <span class="px-2 py-1 rounded-full bg-stone-100 text-stone-600">
+            <?php if ($left === null): ?>No expiry
+            <?php elseif ($left < 0): ?><span class="text-red-600 font-semibold">Expired <?= e($exp) ?></span>
+            <?php else: ?><?= $left ?> day<?= $left === 1 ? '' : 's' ?> left &middot; <?= e($exp) ?><?php endif; ?>
+          </span>
+          <?php if ($pfTok['last_used_at']): ?>
+            <span class="px-2 py-1 rounded-full bg-stone-100 text-stone-600">Last opened <?= e($pfTok['last_used_at']) ?></span>
+          <?php endif; ?>
+          <?php if ((int)$pfTok['lead_id'] !== (int)$id): ?>
+            <span class="px-2 py-1 rounded-full bg-amber-100 text-amber-800">Shared with lead #<?= (int)$pfTok['lead_id'] ?> &middot; same email</span>
+          <?php endif; ?>
+        </div>
+        <p class="text-xs text-stone-400">Revoke or re-label it in <a class="underline" href="/admin/portfolio.php">Portfolio</a>.</p>
+      <?php else: ?>
+        <p class="text-sm text-stone-500">No link for this lead.<?= $pfWhy ? ' <span class="text-stone-400">(' . e($pfWhy) . ')</span>' : '' ?></p>
+        <?php if (!pf_auto_link_enabled($db)): ?>
+          <p class="text-xs text-amber-700 mt-2">Automatic links are switched off.</p>
+        <?php endif; ?>
+      <?php endif; ?>
     </div>
 
     <div class="bg-white rounded-2xl shadow p-6">

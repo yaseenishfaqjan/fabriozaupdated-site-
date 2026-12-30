@@ -89,6 +89,35 @@ function pf_migrate(PDO $db): void {
         path      TEXT PRIMARY KEY,
         hidden_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         reason    TEXT)');
+
+    /* WHICH LEAD DOES THIS KEY BELONG TO?
+     *
+     * Until now: nobody knew. The outreach tool wrote the id into the LABEL
+     * ("Acme - #123") and admin/emails.php reconstructs the owner from that
+     * string plus an address match, with its own comment recording the cost:
+     * "0 of 462 email rows could ever match" the obvious join, and "21 of 93
+     * tokens predate the #id label format".
+     *
+     * A label is a human caption. Reusing a lead's existing key, deciding
+     * whether THAT lead has opened it, and showing it on the lead page all
+     * need a real foreign key, so here it is. Additive and nullable: every
+     * existing token keeps working and the old heuristics still cover the
+     * ones that predate this. */
+    $cols = [];
+    foreach ($db->query('PRAGMA table_info(portfolio_tokens)') as $c) {
+        $cols[] = $c['name'];
+    }
+    if (!in_array('lead_id', $cols, true)) {
+        $db->exec('ALTER TABLE portfolio_tokens ADD COLUMN lead_id INTEGER');
+        /* Backfill from the only mapping that ever existed. Anchored to the
+           END of the label, because a company name may contain a #. */
+        $db->exec("UPDATE portfolio_tokens
+                      SET lead_id = CAST(replace(substr(label, instr(label, '#') + 1), ' ', '') AS INTEGER)
+                    WHERE lead_id IS NULL
+                      AND label LIKE '%#%'
+                      AND CAST(replace(substr(label, instr(label, '#') + 1), ' ', '') AS INTEGER) > 0");
+    }
+    $db->exec('CREATE INDEX IF NOT EXISTS pf_tokens_lead ON portfolio_tokens(lead_id)');
 }
 
 function pf_get(PDO $db, string $k, ?string $default = null): ?string {
@@ -266,6 +295,256 @@ function pf_token_used(PDO $db, int $id): void {
     $db->prepare('UPDATE portfolio_tokens
                   SET uses = uses + 1, last_used_at = CURRENT_TIMESTAMP
                   WHERE id = ?')->execute([$id]);
+}
+
+/* ---------- one private link per lead ---------------------------------- *
+ *
+ * Everything below exists so that a lead has ONE key for its whole life.
+ * The thank-you email, a later outreach email and a sequence follow-up all
+ * call pf_token_for_lead() and all get the same string back. Three different
+ * links to the same person is how somebody decides the first one was a fake.
+ *
+ * OFF BY DEFAULT. pf_auto_link_enabled() is the switch, and nothing sends a
+ * link until it is turned on.
+ */
+
+/** Master switch. Default OFF: a new deployment must opt in deliberately. */
+function pf_auto_link_enabled(PDO $db): bool {
+    return pf_get($db, 'auto_link_enabled', '0') === '1';
+}
+
+/** Days a thank-you link stays usable. */
+function pf_auto_link_days(PDO $db): int {
+    $d = (int)pf_get($db, 'auto_link_days', '14');
+    return ($d > 0 && $d <= 365) ? $d : 14;
+}
+
+/** Leads scoring below this get the ordinary thank-you and no link. */
+function pf_auto_link_min_score(PDO $db): int {
+    return max(0, (int)pf_get($db, 'auto_link_min_score', '0'));
+}
+
+/* OUR OWN ADDRESSES, AND ROWS THAT ARE OUR OWN TESTING.
+ *
+ * This is the canonical copy. tools/outreach_send.php held the only version
+ * until now, and that file is NOT in the Docker image - it is copied in and
+ * run by hand - so nothing shipped could import it. A second hand-written
+ * copy here is exactly how the two drift and somebody's own inbox ends up
+ * on a customer mailing. */
+const PF_OWN_ADDRESSES = ['info@fabrioza.com', 'fabriozadotcom@gmail.com',
+                          'yasinishfaqllc5@gmail.com', 'yaseenchoudhary898@gmail.com'];
+const PF_TEST_WORDS    = '/\b(test|tets)\b|fabrioza|storehouse/i';
+
+/* Addresses that are machinery, not people. Mailing one is how a loop starts. */
+const PF_ROLE_LOCALPARTS = ['noreply', 'no-reply', 'donotreply', 'do-not-reply',
+                            'mailer-daemon', 'postmaster', 'abuse', 'bounce', 'bounces'];
+
+/**
+ * May this lead be sent a private portfolio link?
+ *
+ * Returns [bool $ok, string $reason]. The reason is for the log and the admin
+ * page; it is never shown to the lead.
+ */
+function pf_lead_may_get_link(PDO $db, array $lead): array {
+    $email = strtolower(trim((string)($lead['email'] ?? '')));
+    if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        return [false, 'no usable email address'];
+    }
+    [$local, $domain] = array_pad(explode('@', $email, 2), 2, '');
+
+    if ($domain === 'fabrioza.com')                             return [false, 'our own domain'];
+    if (in_array($email, PF_OWN_ADDRESSES, true))               return [false, 'our own address'];
+    if (in_array($local, PF_ROLE_LOCALPARTS, true))             return [false, 'role address'];
+    if (strtolower((string)($lead['status'] ?? '')) === 'spam') return [false, 'marked spam'];
+
+    /* Matches on what somebody TYPED, not on the address, which is how the
+       internal rows are actually recognisable. */
+    if (preg_match(PF_TEST_WORDS, (string)($lead['name'] ?? '') . ' ' . (string)($lead['company'] ?? ''))) {
+        return [false, 'internal or test row'];
+    }
+
+    $min = pf_auto_link_min_score($db);
+    if ($min > 0 && (int)($lead['lead_score'] ?? 0) < $min) {
+        return [false, 'score ' . (int)($lead['lead_score'] ?? 0) . ' below floor ' . $min];
+    }
+    return [true, ''];
+}
+
+/**
+ * The existing usable token for this PERSON, or null. Never creates one.
+ *
+ * Keyed on the lead id AND on every other lead row carrying the same address,
+ * because one person is routinely several rows: the outreach tool's own
+ * comment records "one address had THREE rows". Keying on the id alone would
+ * hand somebody who enquires twice two different private links, and a second
+ * link that looks nothing like the first is how a real buyer decides the
+ * first one was a phishing attempt.
+ *
+ * $email is optional so a caller holding only an id still works.
+ */
+function pf_lead_token(PDO $db, int $leadId, string $email = ''): ?array {
+    $email = strtolower(trim($email));
+    if ($leadId <= 0 && $email === '') { return null; }
+
+    if ($email !== '') {
+        $s = $db->prepare('SELECT t.* FROM portfolio_tokens t
+                            WHERE t.revoked_at IS NULL
+                              AND (t.lead_id = ?
+                                   OR t.lead_id IN (SELECT id FROM leads
+                                                     WHERE lower(trim(email)) = ?))
+                            ORDER BY t.id DESC');
+        $s->execute([$leadId, $email]);
+    } else {
+        $s = $db->prepare('SELECT * FROM portfolio_tokens
+                            WHERE lead_id = ? AND revoked_at IS NULL
+                            ORDER BY id DESC');
+        $s->execute([$leadId]);
+    }
+    $rows = $s->fetchAll(PDO::FETCH_ASSOC);
+    $s->closeCursor();
+
+    foreach ($rows as $r) {
+        /* Reuse pf_token_valid rather than re-testing expiry here: one place
+           decides what "usable" means, so a change to that rule cannot leave
+           this function behind. */
+        if (pf_token_valid($db, (string)$r['token'])) { return $r; }
+    }
+    return null;
+}
+
+/**
+ * The lead's link, reused if it has one and created if not.
+ *
+ * Returns the token row, or null when the lead is not eligible. Never throws:
+ * a thank-you email that fails to send because the link lookup broke is a far
+ * worse outcome than one without a link.
+ */
+function pf_token_for_lead(PDO $db, int $leadId, array $lead): ?array {
+    try {
+        if ($leadId <= 0) { return null; }
+        [$ok, ] = pf_lead_may_get_link($db, $lead);
+        if (!$ok) { return null; }
+
+        $existing = pf_lead_token($db, $leadId, (string)($lead['email'] ?? ''));
+        if ($existing) { return $existing; }
+
+        /* Same label shape the outreach tool writes, so the admin list reads
+           the same whichever path created the key, and so the pre-lead_id
+           heuristics in admin/emails.php still recognise it. */
+        $label   = trim(((string)($lead['company'] ?: $lead['name']) ?: 'lead') . ' - #' . $leadId);
+        $expires = date('Y-m-d', time() + pf_auto_link_days($db) * 86400);
+        $token   = pf_token_create($db, $label, $expires);
+        $db->prepare('UPDATE portfolio_tokens SET lead_id = ? WHERE token = ?')
+           ->execute([$leadId, $token]);
+
+        return pf_token_valid($db, $token);
+    } catch (Throwable $e) {
+        error_log('pf_token_for_lead failed for lead ' . $leadId . ': ' . $e->getMessage());
+        return null;
+    }
+}
+
+/** The full URL for a token row. */
+function pf_token_url(array $tok): string {
+    return 'https://fabrioza.com/portfolio?key=' . (string)$tok['token'];
+}
+
+/**
+ * Has this lead opened its link?
+ *
+ * Reads the token's own use counter, not the "Portfolio Access" lead that a
+ * sign-in creates. That row belongs to a different lead id, which is why the
+ * obvious join in admin/emails.php returns zero rows.
+ */
+function pf_lead_opened(PDO $db, int $leadId, string $email = ''): bool {
+    $t = pf_lead_token($db, $leadId, $email);
+    return $t !== null && (int)$t['uses'] > 0;
+}
+
+/* ---------- ONE shared link, for replies typed by hand ------------------ *
+ *
+ * The per-lead keys above are for mail the SYSTEM sends: it knows the lead id
+ * and can mint a key. Replying to an incoming email in Gmail, by hand, is a
+ * different job - there is no lead id in your hand and no admin page open, and
+ * minting a key per reply means a trip to the admin before every single one.
+ *
+ * So there is one durable link, created once and reused forever, that can be
+ * pasted into any reply.
+ *
+ * WHAT IT COSTS, stated plainly rather than buried: a shared link is only as
+ * private as the people who hold it. Anyone who is forwarded it can open it.
+ * Two things limit the damage, and neither is an accident:
+ *   - the sign-in form still demands a name, an email and a country before
+ *     anything is shown, token or no token, so every visitor is still
+ *     identified and still appears in the CRM;
+ *   - it is a normal row in portfolio_tokens, so revoking it in
+ *     /admin/portfolio.php kills it everywhere at once, and issuing a fresh
+ *     one is one click.
+ * If a link does leak, revoke and re-issue; do not hand out per-lead keys to
+ * compensate, because that puts you back to minting one per reply.
+ */
+const PF_SHARED_LABEL = 'Shared - email replies';
+
+/**
+ * The shared link, created on first use and reused after that.
+ *
+ * lead_id stays NULL deliberately: it belongs to no one lead, and writing a
+ * lead id on it would make pf_lead_token() hand this shared key to that lead
+ * as though it were private.
+ */
+function pf_shared_token(PDO $db): ?array {
+    try {
+        $s = $db->prepare('SELECT * FROM portfolio_tokens
+                            WHERE label = ? AND lead_id IS NULL AND revoked_at IS NULL
+                            ORDER BY id DESC');
+        $s->execute([PF_SHARED_LABEL]);
+        $rows = $s->fetchAll(PDO::FETCH_ASSOC);
+        $s->closeCursor();
+        foreach ($rows as $r) {
+            if (pf_token_valid($db, (string)$r['token'])) { return $r; }
+        }
+        /* No expiry. A link pasted into an email thread months ago should still
+           work when the buyer finally comes back to it; the revoke button is
+           the control here, not a clock. */
+        $t = pf_token_create($db, PF_SHARED_LABEL, null);
+        return pf_token_valid($db, $t);
+    } catch (Throwable $e) {
+        error_log('pf_shared_token failed: ' . $e->getMessage());
+        return null;
+    }
+}
+
+/** The shared link as a URL, or '' if it could not be made. */
+function pf_shared_link(PDO $db): string {
+    $t = pf_shared_token($db);
+    return $t ? pf_token_url($t) : '';
+}
+
+/**
+ * The portfolio paragraph, as HTML, for any email that offers the link.
+ *
+ * ONE copy. send-email.php, custom-fabric.php and team-design.php all render
+ * this, so the wording of a promise made to a customer cannot drift between
+ * three files - which is exactly how the two halves of this product drifted
+ * before.
+ */
+function pf_link_block_html(string $link, bool $compact = false): string {
+    if ($link === '') { return ''; }
+    $u = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
+    /* A follow-up is a nudge, not a first introduction: one sentence, no
+       button. The wording still says the link is personal, because it is. */
+    if ($compact) {
+        return "<p>If it helps, here is your private link to our factory "
+             . "portfolio - photos and video of real production. It is personal "
+             . "to you: <a href='$u' style='color:#4A7C59'>$u</a></p>\n";
+    }
+    return "<p>In the meantime, you can see our previous production through your "
+         . "private portfolio link below. The link is personal to you, so please "
+         . "don't share it:</p>\n"
+         . "<p style='margin:18px 0'><a href='$u' style='display:inline-block;padding:13px 22px;"
+         . "background:#4A7C59;color:#ffffff;text-decoration:none;font-weight:600;"
+         . "font-size:14px;border-radius:5px'>Open my private portfolio</a></p>\n"
+         . "<p style='font-size:12px;color:#5b6168;word-break:break-all'>$u</p>\n";
 }
 
 /* ---------- signed media URLs ------------------------------------------ */

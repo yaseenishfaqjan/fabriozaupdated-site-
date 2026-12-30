@@ -23,6 +23,7 @@ require __DIR__ . '/db.php';
 // PHPMailer files with require_once, and a plain require of them later
 // would fatal on "cannot redeclare".
 require_once __DIR__ . '/mailer.php';   // fab_send(): Resend first, SMTP fallback
+require_once __DIR__ . '/portfolio_lib.php'; // the lead's private portfolio link
 
 
 /* Sequence config: form_type => list of [day_offset, template, only_status] */
@@ -77,6 +78,36 @@ foreach ($SEQUENCES as $formType => $rules) {
         foreach ($st->fetchAll() as $lead) {
             $make = require __DIR__ . "/email-templates/$tpl.php";
             $mail = $make($lead);
+
+            /* ONE line with the portfolio link, and ONLY for a lead who has
+               not opened it yet. Somebody who already looked does not need
+               telling again, and a follow-up that repeats what you have
+               already done reads as automated - which is the one thing a
+               follow-up must not read as.
+               The link is the SAME one the thank-you email carried: a second,
+               different "personal" link is how a real buyer decides the first
+               was a phishing attempt. */
+            try {
+                if (pf_auto_link_enabled($db)
+                    && !pf_lead_opened($db, (int)$lead['id'], (string)$lead['email'])) {
+                    $tok = pf_token_for_lead($db, (int)$lead['id'], $lead);
+                    if ($tok) {
+                        $sig  = '<p>Best regards,<br><strong>The FABRIOZA Team</strong></p>';
+                        $line = pf_link_block_html(pf_token_url($tok), true);
+                        /* Inserted before the signature, not appended after it:
+                           the wrapper puts the address block and the unsubscribe
+                           line below that, and a link under those reads as
+                           footer furniture nobody clicks. */
+                        if (strpos($mail['body'], $sig) !== false) {
+                            $mail['body'] = str_replace($sig, $line . $sig, $mail['body']);
+                        } else {
+                            $mail['body'] .= $line;   // wrapper changed; still send it
+                        }
+                    }
+                }
+            } catch (Throwable $e) {
+                error_log('sequence portfolio line skipped for lead ' . $lead['id'] . ': ' . $e->getMessage());
+            }
             $subject = $tag . ' ' . $mail['subject'];
             if ($dry) { echo "DRY: would send $tpl to lead #{$lead['id']} <{$lead['email']}>\n"; continue; }
             if ($pass === '') { fwrite(STDERR, "SMTP not configured\n"); exit(1); }

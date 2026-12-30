@@ -18,6 +18,7 @@ use PHPMailer\PHPMailer\Exception;
 require __DIR__. '/mailer.php';   // shared mailer: smtpSend, logEmail, buildNotificationEmail
 require __DIR__. '/db.php';
 require __DIR__. '/uploads.php';  // lead attachments (base64 -> /var/data/uploads)
+require_once __DIR__. '/portfolio_lib.php'; // pf_token_for_lead: the visitor's private link
 
 /* The homepage lead magnet. Its form_type is set by the data-fab-form
    attribute the static homepage carries, and it is the string the CRM has
@@ -261,11 +262,43 @@ if (fab_resend_enabled() || $SMTP_PASS !== '') {
     // The guide form promises a PDF and tells the visitor to check their
     // email. A subject saying "we will respond within 24 hours" does not
     // look like the thing they asked for, so it would not get opened.
+    /* THE VISITOR'S PRIVATE PORTFOLIO LINK.
+     *
+     * Reused if this person already has one - including from an earlier lead
+     * row under the same address, which happens often - and created only if
+     * not. Excluded leads (our own addresses, role addresses, spam, internal
+     * test rows, and anything under the score floor) get '' and therefore the
+     * byte-identical email they got before this feature existed.
+     *
+     * Wrapped, and OFF unless the setting says otherwise: the thank-you email
+     * is the one message every single visitor receives, and a link lookup must
+     * never be the reason it fails to go out. */
+    $pfLink = '';
+    if ($leadId !== null && $formType !== FAB_GUIDE_FORM) {
+        try {
+            if (pf_auto_link_enabled($db)) {
+                pf_migrate($db);
+                $tok = pf_token_for_lead($db, (int)$leadId, [
+                    'email'      => $clientEmail,
+                    'name'       => $clientName,
+                    'company'    => $company,
+                    'lead_score' => $score ?? 0,
+                ]);
+                if ($tok) { $pfLink = pf_token_url($tok); }
+            }
+        } catch (Throwable $e) {
+            crm_file_log('portfolio link skipped for lead ' . $leadId . ': ' . $e->getMessage());
+            $pfLink = '';
+        }
+    }
+
     $autoSubject = ($formType === FAB_GUIDE_FORM)
         ? 'Your 2026 FABRIOZA Pricing Guide (PDF inside)'
-        : 'Thank you for contacting FABRIOZA - We will respond within 24 hours';
+        : ($pfLink !== ''
+            ? 'Thank you for contacting FABRIOZA - your private portfolio'
+            : 'Thank you for contacting FABRIOZA - We will respond within 24 hours');
     [$autoSent, $autoErr] = fab_send($clientEmail, $clientName ?: 'there', $autoSubject,
-        getAutoReplyTemplate($clientName, $formType), $TO_EMAIL, 'FABRIOZA');
+        getAutoReplyTemplate($clientName, $formType, $pfLink, $productType), $TO_EMAIL, 'FABRIOZA');
     logEmail($db, $leadId, $clientEmail, $autoSubject, $autoSent, $autoErr);
 } else {
     logEmail($db, $leadId, implode(',', $TO_EMAILS), $notifSubject, false,
@@ -311,8 +344,31 @@ function sanitize($str) {
 }
 
 
-function getAutoReplyTemplate($name, $formType) {
-    $firstName = explode(' ', $name)[0] ?: 'there';
+/**
+ * The automatic reply a visitor gets within seconds of using a form.
+ *
+ * $portfolioLink is '' for anyone pf_lead_may_get_link() excluded - our own
+ * addresses, role addresses, spam and internal test rows - and those people
+ * get EXACTLY the email they got before this feature existed. A new code path
+ * for the included case is deliberate: the excluded case cannot regress if it
+ * is not touched.
+ */
+function getAutoReplyTemplate($name, $formType, $portfolioLink = '', $product = '') {
+    /* The guide email promises a PDF and nothing else. Its caller already
+       withholds the link, but a template that changes when a FUTURE caller
+       forgets is a trap, so it is refused here too. */
+    if ($formType === FAB_GUIDE_FORM) { $portfolioLink = ''; }
+    $firstName = explode(' ', trim((string)$name))[0] ?: '';
+    /* "Hi there," is the old fallback and stays for the no-link path. The
+       spec's own fallback for the link path is a bare "Hello," - a greeting
+       with a guessed name in it is worse than one without. */
+    $greetLink = $firstName !== '' ? 'Hello ' . h($firstName) . ',' : 'Hello,';
+    $firstName = $firstName ?: 'there';
+    /* NO PLACEHOLDER MAY EVER REACH A CLIENT. An empty product_type is common
+       (the portfolio and quote-drawer forms do not collect one), so the
+       sentence has to read correctly with nothing in it. */
+    $product   = trim((string)$product);
+    $about     = $product !== '' ? 'your enquiry about ' . h($product) : 'your enquiry';
     return "<!DOCTYPE html>
 <html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><style>
 body{margin:0;padding:0;background:#f4f4f2;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:#23262b;line-height:1.65}
@@ -339,7 +395,7 @@ body{margin:0;padding:0;background:#f4f4f2;font-family:-apple-system,BlinkMacSys
 <p>Custom clothing manufacturer &middot; Sialkot, Pakistan</p>
 </div>
 <div class='content'>
-<p>Hi ". h($firstName). ",</p>
+<p>". ($portfolioLink !== '' ? $greetLink : 'Hi ' . h($firstName) . ',') . "</p>
 ". ($formType === FAB_GUIDE_FORM ? "
 <p>Here is the guide &mdash; 12 pages, and the price list in it is the same one we quote from. No form behind it, no 'contact us for pricing'.</p>
 <div class='links'>
@@ -352,21 +408,29 @@ body{margin:0;padding:0;background:#f4f4f2;font-family:-apple-system,BlinkMacSys
 </div>
 <p>If you already know what you want made, reply to this email with the garment, the quantity and any artwork you have &mdash; a logo, a sketch, or a photo of something similar. We come back within one working day with a real quote, not an auto-generated one.</p>
 " : "
-<p>Thanks for getting in touch. Your enquiry has reached us and a real person will reply within <strong>one working day</strong> &mdash; not an auto-quote, an actual answer to what you asked.</p>
+<p>". ($portfolioLink !== ''
+   ? "Thank you for contacting FABRIOZA. We've received " . $about . ", and our team will reply within <strong>24 hours</strong> with answers and pricing."
+   : 'Thanks for getting in touch. Your enquiry has reached us and a real person will reply within <strong>one working day</strong> &mdash; not an auto-quote, an actual answer to what you asked.'). "</p>
 <div class='facts'>
 <div><b>Minimum order:</b> from 20 pieces</div>
 <div><b>Made by us:</b> cut and sewn in our own factory, not brokered out</div>
 <div><b>Delivery:</b> DDP, so the price we quote is the price landed</div>
 </div>
-<p>While you wait, two things that might save us both a round of emails:</p>
+". ($portfolioLink !== '' ? "<p>In the meantime, you can see our previous production through your private portfolio link below. The link is personal to you, so please don't share it:</p>
+<div class='links'>
+<a href='". h($portfolioLink). "'>Open my private portfolio</a>
+</div>
+<p style='font-size:12px;color:#5b6168;word-break:break-all;margin-top:-4px'>". h($portfolioLink). "</p>
+<p>If you have designs, tech packs, logos or reference photos, just reply to this email with them, so we can prepare your quotation faster.</p>
+" : "<p>While you wait, two things that might save us both a round of emails:</p>
 <div class='links'>
 <a href='https://fabrioza.com/design'>Design it and see a preview</a>
 <a class='alt' href='https://fabrioza.com/brand-launch'>Starting a brand from scratch?</a>
 </div>
-<p>If you already have artwork, reply to this email and attach it &mdash; a logo, a sketch or a photo of something similar all work.</p>
+<p>If you already have artwork, reply to this email and attach it &mdash; a logo, a sketch or a photo of something similar all work.</p>"). "
 "). "
 <div class='sig'>
-<b>The FABRIOZA team</b><br>
+<b>". ($portfolioLink !== '' ? 'Yaseen &mdash; CEO and Founder, FABRIOZA' : 'The FABRIOZA team'). "</b><br>
 info@fabrioza.com &middot; +92 312 4815601<br>
 Saro Street, near Fateh Garh Road, Sialkot 51310, Pakistan<br>
 USA office: McDonough, Georgia (by appointment)

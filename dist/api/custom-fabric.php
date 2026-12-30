@@ -17,6 +17,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/uploads.php';
 require_once __DIR__ . '/mailer.php';
+require_once __DIR__ . '/portfolio_lib.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -211,6 +212,24 @@ foreach (fab_mail_to() as $to) {
 }
 
 /* ---- confirm to the customer -------------------------------------------- */
+/* The visitor's private portfolio link - reused if they already have one.
+   See pf_token_for_lead(); excluded leads get '' and an unchanged email. */
+$pfLink = '';
+if (!empty($leadId)) {
+    try {
+        if (pf_auto_link_enabled($db)) {
+            pf_migrate($db);
+            $tok = pf_token_for_lead($db, (int)$leadId, [
+                'email' => $email, 'name' => $name,
+                'company' => $brand ?? '', 'lead_score' => $score ?? 0,
+            ]);
+            if ($tok) { $pfLink = pf_token_url($tok); }
+        }
+    } catch (Throwable $e) {
+        error_log('portfolio link skipped for lead ' . $leadId . ': ' . $e->getMessage());
+    }
+}
+
 $client = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1a1a1a">'
     . '<p>Hello ' . $esc($name) . ',</p>'
     . '<p>Thank you &mdash; <strong>we will confirm your fabric specification within 24 '
@@ -220,6 +239,7 @@ $client = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;lin
     . 'anything is cut.</p>'
     . '<table style="border-collapse:collapse;font-size:14px">' . $rows . '</table>'
     . '<p>If anything above is wrong, just reply to this email.</p>'
+    . pf_link_block_html($pfLink)
     . '<p>FABRIOZA<br>Saro Street, near Fateh Garh Road, Sialkot 51310, Punjab, Pakistan<br>'
     . '<a href="mailto:info@fabrioza.com">info@fabrioza.com</a> &middot; +92 312 4815601</p></div>';
 
