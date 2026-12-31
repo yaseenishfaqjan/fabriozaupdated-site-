@@ -35,6 +35,13 @@ services:
       WHATSAPP_CALLMEBOT_PHONE: ${WHATSAPP_CALLMEBOT_PHONE:-}
       WHATSAPP_CALLMEBOT_APIKEY: ${WHATSAPP_CALLMEBOT_APIKEY:-}
       CRM_INBOX_SKIP: ${CRM_INBOX_SKIP:-}
+      # Guards /indexnow.php, which submits all ~171 sitemap URLs on every
+      # request. Unset means HTTP is REFUSED (fail closed), not open; the CLI
+      # form still works:
+      #   docker exec fabrioza-web php /var/www/html/indexnow.php
+      # Same trap as RESEND_API_KEY above: the value lives in .env but only
+      # reaches PHP because it is listed HERE.
+      INDEXNOW_TOKEN: ${INDEXNOW_TOKEN:-}
       # Mailbox read by api/import-inbox.php. DELIBERATELY SEPARATE from the
       # SMTP pair above: sending goes through Resend, so SMTP_USER/SMTP_PASS
       # describe the cPanel mailbox and nothing else. Keeping these apart is
