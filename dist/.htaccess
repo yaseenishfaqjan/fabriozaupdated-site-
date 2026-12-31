@@ -309,6 +309,17 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.html$">
     Header set Cache-Control "public, max-age=0, stale-while-revalidate=600"
   </FilesMatch>
+
+  # robots.txt and the sitemaps are CONTROL FILES, not content. They had no
+  # Cache-Control of their own, so Cloudflare applied its default 4-hour TTL
+  # and kept serving a stale robots.txt for hours after a deploy - measured
+  # 31 Dec 2026: cf-cache-status HIT, Age 3800, while the container already
+  # held the corrected file. A crawler cannot be told to re-read these, and
+  # unlike the JS assets there is no ?v= to bump, so the only lever is a
+  # short TTL set here.
+  <FilesMatch "^(robots\.txt|sitemap.*\.xml|llms.*\.txt)$">
+    Header set Cache-Control "public, max-age=300, must-revalidate"
+  </FilesMatch>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set X-XSS-Protection "1; mode=block"
