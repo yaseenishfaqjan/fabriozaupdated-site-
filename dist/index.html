@@ -36,6 +36,7 @@
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      /* Consent Mode v2. Default DENIED and set BEFORE config, so no analytics or ad cookie can be written before a choice exists. A stored choice is replayed at once; the banner's localStorage write is picked up live, so no reload is needed. Key is shared with the banner in assets/home-static.js. */gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});(function(){var K='fabrioza_cookie_consent';function ap(v){var g=v==='accepted'?'granted':'denied';gtag('consent','update',{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g});}try{var s=localStorage.getItem(K);if(s)ap(s);}catch(e){}try{var o=localStorage.setItem.bind(localStorage);localStorage.setItem=function(k,v){o(k,v);if(k===K){try{ap(v);}catch(e){}}};}catch(e){}window.addEventListener('storage',function(e){if(e.key===K&&e.newValue)ap(e.newValue);});})();
       gtag('js', new Date());
       gtag('config', 'G-714NBVRE2V', { send_page_view: true });
     </script>
@@ -689,6 +690,15 @@ a.fixed.bottom-36.right-6,.fixed.bottom-36.right-6{bottom:168px!important}
   t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
   y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 })(window, document, "clarity", "script", "ze5wn6at0r");
+/* Clarity records SESSION REPLAY, so it is gated on the same choice as GA4.
+   Clarity assumes consent unless told otherwise, and its own queue accepts
+   this call before the tag has loaded. Key is shared with the banner. */
+(function(){var K='fabrioza_cookie_consent';
+ function cc(){try{clarity('consent',localStorage.getItem(K)==='accepted');}catch(e){}}
+ cc();
+ try{var o=localStorage.setItem.bind(localStorage);
+  localStorage.setItem=function(k,v){o(k,v);if(k===K){setTimeout(cc,0);}};}catch(e){}
+ window.addEventListener('storage',function(e){if(e.key===K)cc();});})();
 </script>
 <link rel="stylesheet" href="/assets/home-static.css?v=20261217"><link rel="stylesheet" href="/assets/contact-fab.css?v=20261212"><script>window.__fabErrQ=[];(function(){function q(t,e){try{if(window.__fabErrDrain){window.__fabErrDrain(t,e);return}if(window.__fabErrQ.length<20){window.__fabErrQ.push({type:t,e:e})}}catch(x){}}addEventListener('error',function(e){q('error',e)},true);addEventListener('unhandledrejection',function(e){q('unhandledrejection',e)})})();</script><link rel="stylesheet" href="/assets/site-nav.css?v=20261217"><link rel="stylesheet" href="/assets/site-motion.css?v=20261203">  <link rel="stylesheet" href="/assets/typography.css?v=20261226a">
 </head>
@@ -1027,7 +1037,15 @@ if(window.FAB_RECAPTCHA_KEY){var s=document.createElement("script");s.src="https
           o=Object.assign({},o,{body:JSON.stringify(body),credentials:"same-origin"});
         }catch(e){}
         var p=origFetch.call(self,u,o);
-        p.then(function(r){if(r&&r.ok&&typeof gtag==="function"){gtag("event","generate_lead",{event_category:"contact",event_label:"quote_form"});}}).catch(function(){});
+        /* Count a lead only when the server says it was STORED. r.ok and
+           j.success are both true for a blocked bot by design, so neither can
+           gate this. clone() so the form's own handler still reads the body. */
+        p.then(function(r){
+          if(!r||!r.ok||typeof gtag!=="function")return;
+          return r.clone().json().then(function(j){
+            if(j&&j.stored===true){gtag("event","generate_lead",{event_category:"contact",event_label:"quote_form"});}
+          });
+        }).catch(function(){});
         return p;
       });
     });

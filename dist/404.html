@@ -34,7 +34,7 @@ p{color:rgba(255,255,255,0.6);font-size:.9rem;margin-bottom:30px;line-height:1.6
 </style>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-714NBVRE2V"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-714NBVRE2V');</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}/* Consent Mode v2. Default DENIED and set BEFORE config, so no analytics or ad cookie can be written before a choice exists. A stored choice is replayed at once; the banner's localStorage write is picked up live, so no reload is needed. Key is shared with the banner in assets/home-static.js. */gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});(function(){var K='fabrioza_cookie_consent';function ap(v){var g=v==='accepted'?'granted':'denied';gtag('consent','update',{ad_storage:g,ad_user_data:g,ad_personalization:g,analytics_storage:g});}try{var s=localStorage.getItem(K);if(s)ap(s);}catch(e){}try{var o=localStorage.setItem.bind(localStorage);localStorage.setItem=function(k,v){o(k,v);if(k===K){try{ap(v);}catch(e){}}};}catch(e){}window.addEventListener('storage',function(e){if(e.key===K&&e.newValue)ap(e.newValue);});})();gtag('js',new Date());gtag('config','G-714NBVRE2V');</script>
 <script>
 /* First-touch attribution. Captured on whatever page the visitor lands on
    and never overwritten, so an ad click that converts three pages later is
@@ -77,6 +77,15 @@ p{color:rgba(255,255,255,0.6);font-size:.9rem;margin-bottom:30px;line-height:1.6
   t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
   y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
 })(window, document, "clarity", "script", "ze5wn6at0r");
+/* Clarity records SESSION REPLAY, so it is gated on the same choice as GA4.
+   Clarity assumes consent unless told otherwise, and its own queue accepts
+   this call before the tag has loaded. Key is shared with the banner. */
+(function(){var K='fabrioza_cookie_consent';
+ function cc(){try{clarity('consent',localStorage.getItem(K)==='accepted');}catch(e){}}
+ cc();
+ try{var o=localStorage.setItem.bind(localStorage);
+  localStorage.setItem=function(k,v){o(k,v);if(k===K){setTimeout(cc,0);}};}catch(e){}
+ window.addEventListener('storage',function(e){if(e.key===K)cc();});})();
 </script>
 </head>
 <body>

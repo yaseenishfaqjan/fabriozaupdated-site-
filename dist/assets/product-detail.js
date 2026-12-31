@@ -163,13 +163,12 @@
           '<div class="fz-facts">' + facts + '</div>' +
           '<p class="fz-note">Minimum 20 pieces per style for a trial run; the MOQ above is the ' +
           'bulk-pricing quantity. Your own labels and tags, sampled before production.</p>' +
-          /* The PRIMARY action now keeps the buyer on this page. Measured
-             against the live CRM on 12 Nov 2026: 73 of ~89 web leads came
-             from the homepage, because the homepage was the only page with
-             a form; every other page handed the visitor to WhatsApp or a
-             mail client at peak intent. And 65% of all leads never named a
-             product, so the first reply was spent asking - the drawer knows
-             the product and the SKU already.
+          /* The PRIMARY action now keeps the buyer on this page. The
+             homepage used to be the only page with a form; every other page
+             handed the visitor to WhatsApp or a mail client at peak intent.
+             And an enquiry that never names a product costs a round trip
+             before it can be answered - the drawer knows the product and
+             the SKU already.
 
              It is a real link to the homepage form, so it still works if
              quote-drawer.js never loads; the drawer intercepts the click.

@@ -1,22 +1,20 @@
 /* Quote drawer - capture the enquiry on the page the buyer is looking at.
  *
- * WHY THIS EXISTS, measured against the live CRM on 12 Nov 2026:
- *   * 73 of ~89 web leads came from the HOMEPAGE (/#contact and /).
- *     All 160 other pages produced about 16 between them - because the
- *     homepage is the only page with a form on it. Every other page hands
- *     the visitor off to WhatsApp, their mail client, or back to the
- *     homepage, at the exact moment of peak intent.
- *   * 145 of 224 leads (65%) never said what they wanted to make, so the
- *     first reply is spent asking - and that round trip is where people
- *     go cold. On this drawer the product is already known.
- *   * 0 leads carried the ?from= page attribution. It is in the URL on
- *     every CTA and the CRM was storing source_page=/#contact, so the
+ * WHY THIS EXISTS:
+ *   * The homepage was the only page carrying a form, so nearly every web
+ *     enquiry came from it. Every other page hands the visitor off to
+ *     WhatsApp, their mail client, or back to the homepage, at the exact
+ *     moment of peak intent.
+ *   * An enquiry that never says what the buyer wants to make costs a
+ *     round trip before it can be answered - and that round trip is where
+ *     people go cold. On this drawer the product is already known.
+ *   * The ?from= page attribution was being discarded. It is in the URL on
+ *     every CTA, but source_page was stored as /#contact, so the
  *     originating page was thrown away. The drawer sends the real path.
  *
  * IT FEEDS THE EXISTING PIPELINE, it does not bypass it. The same
- * /api/send-email.php endpoint, the same CSRF token from /api/csrf.php,
- * the same honeypot, GDPR consent, MX check, spam heuristics and
- * rate limit as the homepage form. A second lead path with weaker guards
+ * /api/send-email.php endpoint and the same consent, CSRF and anti-spam
+ * protections as the homepage form. A second lead path with weaker guards
  * would be a spam hole, and the CRM would hold two kinds of lead.
  *
  * PROGRESSIVE ENHANCEMENT. Every trigger is a real link that already works.
@@ -239,7 +237,7 @@
     btn.textContent = 'Sending...';
 
     /* The product and the page are the whole point of this drawer: they are
-       exactly what 65% of leads arrive missing. */
+       exactly what an enquiry most often arrives missing. */
     var note = form.message.value.trim();
     var body = ctx.product
       ? ('Enquiry about: ' + ctx.product + (ctx.sku ? ' (SKU ' + ctx.sku + ')' : '') +

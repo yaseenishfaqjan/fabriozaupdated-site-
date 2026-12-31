@@ -17,8 +17,8 @@
  * An earlier version of this file carried its own CSRF layer and a comment
  * claiming both homepage forms had been 403-ing since July. That was wrong:
  * the guard was added by the same commit as the requirement, and the contact
- * form has 79 leads on file. Two consent gates on one page is the bug that
- * change would have introduced.
+ * form has been taking enquiries throughout. Two consent gates on one page
+ * is the bug that change would have introduced.
  *
  * WHAT IT DOES DO, where the React version did it and the markup cannot:
  * the cost calculator, the two forms (including their file attachments),

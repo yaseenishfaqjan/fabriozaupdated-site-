@@ -1,10 +1,27 @@
 # ============================================
 # FABRIOZA - robots.txt
 # SEO + AI Crawler Optimized
-# Updated: 2026-07-01
+# Updated: 2026-12-31
 # ============================================
+#
+# EVERY GROUP RESTATES THE SAME DISALLOW SET, ON PURPOSE.
+# robots.txt has no inheritance: a crawler obeys only the single most
+# specific group that matches its token and ignores every other group,
+# the * group included. The named groups below used to carry "Allow: /"
+# and nothing else, so BingBot and twelve AI crawlers were being told
+# they could fetch /api/, /admin and all 160 ?from= duplicates - the
+# exact paths the * group exists to keep them out of. Adding a rule to
+# one group only is therefore not a fix; it has to go in all of them.
+#
+# /portfolio is DELIBERATELY NOT DISALLOWED HERE. It is password-gated,
+# carries noindex in both a meta tag and an X-Robots-Tag header, and is
+# absent from every sitemap. A crawler has to be ALLOWED to fetch it in
+# order to read that noindex; blocking it here would leave the bare URL
+# eligible to appear in results with no way to withdraw it. Disallow is
+# a crawl instruction, never an index instruction and never access
+# control.
 
-# --- Main Crawlers ---
+# --- Main crawlers ---
 User-agent: *
 Allow: /
 Allow: /images/
@@ -20,68 +37,240 @@ Disallow: /tmp/
 Disallow: /*.pdf$
 Disallow: /?s=
 Disallow: /*?s=
-
-# Attribution-only duplicates of the homepage.
-# Every Get a Quote button links to /?from=<that page>#contact so the
-# enquiry form knows which page produced the lead. They are the homepage
-# and they say so with a canonical, but Google was still crawling 160 of
-# them - on a site with 161 real pages that is half the crawl budget spent
-# re-reading the homepage. Measured in Search Console 10 Nov 2026 as 89
-# URLs under Alternative page with proper canonical tag.
-# The parameter must keep working for humans; only crawling stops.
 Disallow: /?from=
 Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
-# --- AI Crawlers (GEO Optimization) ---
+# --- Named search and AI crawlers ---
+# Same policy as *, restated because it is not inherited. These groups
+# exist to say explicitly that these agents are welcome on the public
+# pages; the Disallow lines keep them off the private and duplicate ones.
+
 User-agent: GPTBot
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: anthropic-ai
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: BingBot
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: Applebot
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: OAI-SearchBot
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: Perplexity-User
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: Meta-ExternalAgent
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: Amazonbot
 Allow: /
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
+Disallow: /3d-preview
+Disallow: /api/portfolio-media.php
+Disallow: /api/portfolio-track.php
 
 User-agent: DuckAssistBot
 Allow: /
-
-# --- Private portfolio ---
-# Password-gated, noindex, and never in the sitemap. Listed here so a
-# crawler does not spend budget on a page it can never read.
-Disallow: /portfolio
+Disallow: /api/
+Disallow: /cgi-bin/
+Disallow: /private/
+Disallow: /admin
+Disallow: /admin/
+Disallow: /tmp/
+Disallow: /*.pdf$
+Disallow: /?s=
+Disallow: /*?s=
+Disallow: /?from=
+Disallow: /*?from=
 Disallow: /3d-preview
 Disallow: /api/portfolio-media.php
 Disallow: /api/portfolio-track.php
 
 # --- Sitemap ---
-# Declared FIRST on purpose. The three LLMs pointers below are not
+# Declared BEFORE the LLMs pointers on purpose. Those three are not
 # standard robots.txt directives and Bing's robots.txt Tester reports
 # each one as an error (3 errors, 15 Nov 2026). Every major parser
 # ignores a directive it does not know, so they are harmless - but a

@@ -313,4 +313,27 @@ ErrorDocument 404 /404.html
   Header always set X-Frame-Options "SAMEORIGIN"
   Header always set X-XSS-Protection "1; mode=block"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
+  # Content-Security-Policy in REPORT-ONLY. It blocks nothing: the browser
+  # reports a violation and still loads the resource. That is deliberately
+  # the first step - enforcing a policy over 174 hand-authored pages before
+  # seeing what it would have broken is how a working site goes dark.
+  #
+  # Sources were inventoried from the markup, not guessed: GA4
+  # (googletagmanager + google-analytics), Microsoft Clarity and Google
+  # Fonts are the only third parties that load. Calendly, WhatsApp and the
+  # social profiles are plain links, which CSP does not govern.
+  #
+  # 'unsafe-inline' is REQUIRED, and is why this policy is weak against XSS:
+  # the pages carry inline <script> and style attributes throughout. Moving
+  # to nonces is the work that makes enforcing it worth doing. There is no
+  # 'unsafe-eval' because nothing on the site calls eval.
+  #
+  # The Facebook Pixel and reCAPTCHA are commented out in the markup and are
+  # left out of this policy on purpose, so that re-enabling either shows up
+  # as a report instead of passing unnoticed.
+  #
+  # TO ENFORCE LATER: read the reports first, then rename the header to
+  # Content-Security-Policy. Do not rename it before reading them.
+  Header always set Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.clarity.ms https://*.clarity.ms; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://www.googletagmanager.com https://*.google-analytics.com https://*.clarity.ms; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://*.clarity.ms; worker-src 'self' blob:; frame-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
 </IfModule>

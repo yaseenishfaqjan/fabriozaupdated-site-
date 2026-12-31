@@ -308,7 +308,12 @@ if (fab_resend_enabled() || $SMTP_PASS !== '') {
 /* ---- 8. Respond. The lead is stored; email failure is an internal problem. ---- */
 crm_file_log('LEAD'. ($leadId ? " #$leadId" : ' (DB-FAILED)'). " form=$formType email=$clientEmail notif=". ($notifSent ? 'sent' : 'FAILED'));
 if ($leadId !== null || $notifSent) {
-    echo json_encode(['success' => true, 'message' => 'Thank you! We will get back to you within 24 hours.']);
+    /* 'stored' is the ONLY field that separates a real enquiry from a blocked
+       bot. The honeypot, heuristic and reCAPTCHA paths above each answer 200
+       with success:true on purpose, so that a bot learns nothing - which means
+       neither the status code nor 'success' can be used to count a lead.
+       Analytics keys on this field. Do not add it to those paths. */
+    echo json_encode(['success' => true, 'stored' => true, 'message' => 'Thank you! We will get back to you within 24 hours.']);
 } else {
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => 'Something went wrong - please email us directly at info@fabrioza.com']);
