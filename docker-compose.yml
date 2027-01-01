@@ -63,6 +63,17 @@ services:
       IMAP_HOSTINGER_HOST: ${IMAP_HOSTINGER_HOST:-imap.hostinger.com}
       IMAP_HOSTINGER_USER: ${IMAP_HOSTINGER_USER:-}
       IMAP_HOSTINGER_PASS: ${IMAP_HOSTINGER_PASS:-}
+      # The Google Workspace mailbox on getfabrioza.com, read by
+      #   docker exec fabrioza-web php api/import-inbox.php --mailbox=getfabrioza
+      # so replies to OUTBOUND outreach reach the CRM the same way inbound
+      # ones already do. Deliberately a SEPARATE mailbox, not a change to
+      # IMAP_USER: info@fabrioza.com keeps its own 30-minute cron, and one
+      # mailbox failing must not silence the other.
+      # IMAP_GETFABRIOZA_PASS is a Google APP PASSWORD, never the account
+      # password - Workspace refuses the real one over IMAP.
+      IMAP_GETFABRIOZA_HOST: ${IMAP_GETFABRIOZA_HOST:-imap.gmail.com}
+      IMAP_GETFABRIOZA_USER: ${IMAP_GETFABRIOZA_USER:-yaseen@getfabrioza.com}
+      IMAP_GETFABRIOZA_PASS: ${IMAP_GETFABRIOZA_PASS:-}
     volumes:
       # CRM SQLite database - OUTSIDE the web root, survives rebuilds
       - crm_data:/var/data
